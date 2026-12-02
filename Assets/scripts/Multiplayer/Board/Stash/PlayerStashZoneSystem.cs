@@ -89,6 +89,7 @@ namespace MonopolyGame.Stash
             {
                 session.EconomyChanged -= Refresh;
                 session.TurnChanged -= HandleTurnChanged;
+                session.ParticipantsChanged -= Refresh;
             }
 
             if (bindRoutine != null)
@@ -239,6 +240,7 @@ namespace MonopolyGame.Stash
 
             session.EconomyChanged += Refresh;
             session.TurnChanged += HandleTurnChanged;
+            session.ParticipantsChanged += Refresh;
 
             float wait = 0f;
             float nextCheck = 0f;
@@ -305,8 +307,9 @@ namespace MonopolyGame.Stash
                 string displayName = string.IsNullOrEmpty(stateName) ? pawnName : stateName;
                 int balance = hasState ? state.Balance : 0;
                 bool occupied = hasState || !string.IsNullOrEmpty(pawnName);
+                bool bankrupt = session.GetParticipantStatus(slot) == ParticipantSessionStatus.Bankrupt;
 
-                zone.Apply(balance, displayName, GetPlayerColor(template, slot), occupied);
+                zone.Apply(balance, displayName, GetPlayerColor(template, slot), occupied, bankrupt);
             }
         }
 

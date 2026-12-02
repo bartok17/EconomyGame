@@ -658,6 +658,16 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             ResetTransientTurnState();
+
+            if (IsGameOver)
+            {
+                gameOverNet.Value = false;
+                gameWinnerNameNet.Value = default;
+                gameOverMessageNet.Value = default;
+                roundNumberNet.Value = 1;
+                GameOverChanged?.Invoke();
+            }
+
             if (turnStateMachine.ParticipantCount == 0)
             {
                 turnStateMachine.SetParticipants(Registry.BuildParticipants());
@@ -706,6 +716,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 $"Turn: {DebugPlayerName(CurrentTurnIndex)} (slot {CurrentTurnIndex})  Phase: {CurrentPhase}  Dice: {LastDiceRoll}",
                 $"Card resolving: {(isResolvingCard ? "yes" : "no")}  Pending payment: {(HasPendingPayment ? "yes" : "no")}  Queued payments: {queuedPayments.Count}",
+                $"Round: {RoundNumber}/{MatchLengthRules.Normalize(RoundLimit)}  Game over: {(IsGameOver ? $"yes (winner: {GameWinnerName})" : "no")}",
                 DescribePile("Action", actionCardPileStateNet.Value),
                 DescribePile("Event", eventCardPileStateNet.Value),
                 "Players:"
@@ -823,6 +834,123 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             return DebugCommandResult.OkLines(lines);
+        }
+
+        public DebugCommandResult DebugForceDebt(int payerSlot, int amount)
+        {
+            if (!TryPrepareDebug(out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            if (IsGameOver)
+            {
+                return DebugCommandResult.Fail("The match is over — run 'restart' for a rematch.");
+            }
+
+            if (!IsSeated(payerSlot) || amount <= 0)
+            {
+                return DebugCommandResult.Fail("Usage: debt <amount> [player]");
+            }
+
+            QueuePendingPayment(payerSlot, -1, amount, "Debug debt");
+            return DebugCommandResult.Ok($"Forced a {amount} debt on {DebugPlayerName(payerSlot)}.");
+        }
+
+        public DebugCommandResult DebugSellProperty(int spaceIndex)
+        {
+            if (!TryPrepareDebug(out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            if (boardManager == null || spaceIndex < 0 || spaceIndex >= boardManager.SpaceCount)
+            {
+                return DebugCommandResult.Fail("That space does not exist.");
+            }
+
+            int ownerSlot = _economyService.GetPropertyOwnerPawnSlot(spaceIndex);
+            if (ownerSlot < 0)
+            {
+                return DebugCommandResult.Fail("That property has no owner.");
+            }
+
+            BoardSpaceView space = boardManager.GetSpace(spaceIndex);
+            string spaceName = space != null ? space.displayName : $"Space {spaceIndex}";
+
+            return SellPropertyOnServer(ownerSlot, spaceIndex)
+                ? DebugCommandResult.Ok($"{DebugPlayerName(ownerSlot)} sold {spaceName} for {PropertyBuildingRules.PropertySellRefund(space != null ? space.price : 0)}.")
+                : DebugCommandResult.Fail($"{spaceName} could not be sold.");
+        }
+
+        public DebugCommandResult DebugBankruptPlayer(int slotIndex)
+        {
+            if (!TryPrepareDebug(out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            if (!IsSeated(slotIndex))
+            {
+                return DebugCommandResult.Fail("Unknown player.");
+            }
+
+            if (turnStateMachine.IsParticipantEliminated(slotIndex))
+            {
+                return DebugCommandResult.Fail($"{DebugPlayerName(slotIndex)} is already out of the match.");
+            }
+
+            BankruptPlayerOnServer(slotIndex, "debug command");
+            return DebugCommandResult.Ok($"{DebugPlayerName(slotIndex)} went bankrupt.");
+        }
+
+        public DebugCommandResult DebugSetRoundLimit(int limit)
+        {
+            if (!TryPrepareDebug(out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            int normalized = MatchLengthRules.Normalize(limit);
+            roundLimitNet.Value = normalized;
+
+            return DebugCommandResult.Ok(normalized > MatchLengthRules.Unlimited
+                ? $"Round limit set to {normalized}."
+                : "Round limit disabled.");
+        }
+
+        public DebugCommandResult DebugForceEndGame()
+        {
+            if (!TryPrepareDebug(out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            if (IsGameOver)
+            {
+                return DebugCommandResult.Fail("The match is already over.");
+            }
+
+            TurnParticipant best = FindHighestNetWorthParticipant();
+            string winnerName = best != null ? best.DisplayName : "Nobody";
+            EndGameServer(winnerName, "Debug: match ended on demand.");
+            return DebugCommandResult.Ok($"Match ended. Winner: {winnerName}.");
+        }
+
+        public DebugCommandResult DebugRestartMatch()
+        {
+            if (!TryPrepareDebug(out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            if (!IsGameOver)
+            {
+                return DebugCommandResult.Fail("The match is still running — use 'forceend' first.");
+            }
+
+            ResetMatchForRetryServer();
+            return DebugCommandResult.Ok("Rematch started.");
         }
 
         private bool TryPrepareDebug(out string error)

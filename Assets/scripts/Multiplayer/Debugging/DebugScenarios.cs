@@ -28,11 +28,30 @@ namespace MonopolyGame.Multiplayer.Debugging
 
                 new DebugScenario(
                     "bankrupt",
-                    "Player 0 lands on player 1's property with 25 left, so a manual payment is due.",
+                    "Player 0 lands on player 1's property with 25 left: forced sale, then bankruptcy once nothing is left.",
                     "reset turn",
                     "money 0 25",
                     "own 6 1",
                     "land 0 6"),
+
+                new DebugScenario(
+                    "broke-but-solvent",
+                    "Player 0 is broke but owns a full colour set, so the debt must be covered by selling houses.",
+                    "reset turn",
+                    "money 0 0",
+                    "money 1 900",
+                    "own 1 0",
+                    "own 3 0",
+                    "sethouses 1 2",
+                    "sethouses 3 2",
+                    "turn 0",
+                    "debt 600 0"),
+
+                new DebugScenario(
+                    "rematch",
+                    "Ends the match by round limit so the game-over overlay and rematch flow can be checked.",
+                    "gamelimit 1",
+                    "forceend"),
 
                 new DebugScenario(
                     "cardlab",

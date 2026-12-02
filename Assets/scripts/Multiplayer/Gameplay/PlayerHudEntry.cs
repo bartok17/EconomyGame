@@ -26,20 +26,23 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 {
                     ParticipantSessionStatus.Disconnected => $"{displayName} (Offline)",
                     ParticipantSessionStatus.Eliminated   => $"{displayName} (Left)",
+                    ParticipantSessionStatus.Bankrupt     => $"{displayName} (Bankrupt)",
                     _                                     => displayName
                 };
             }
 
             if (balanceLabel != null)
             {
-                balanceLabel.text = status == ParticipantSessionStatus.Eliminated
-                    ? "—"
-                    : balance.ToString("N0");
+                bool outOfMatch = status == ParticipantSessionStatus.Eliminated ||
+                                  status == ParticipantSessionStatus.Bankrupt;
+                balanceLabel.text = outOfMatch ? "—" : balance.ToString("N0");
             }
 
             if (turnMarker != null)
             {
-                turnMarker.SetActive(isActivePlayer && status != ParticipantSessionStatus.Eliminated);
+                turnMarker.SetActive(isActivePlayer &&
+                                     status != ParticipantSessionStatus.Eliminated &&
+                                     status != ParticipantSessionStatus.Bankrupt);
             }
 
             if (canvasGroup != null)
@@ -47,6 +50,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 canvasGroup.alpha = status switch
                 {
                     ParticipantSessionStatus.Eliminated   => EliminatedAlpha,
+                    ParticipantSessionStatus.Bankrupt     => EliminatedAlpha,
                     ParticipantSessionStatus.Disconnected => OfflineAlpha,
                     _                                     => isActivePlayer ? 1f : InactiveAlpha
                 };

@@ -27,6 +27,7 @@ namespace MonopolyGame.Stash
         private string displayName = string.Empty;
         private int balance;
         private bool isOccupied;
+        private bool isBankrupt;
 
         public int PawnSlot => pawnSlot;
         public string DisplayName => displayName;
@@ -63,29 +64,43 @@ namespace MonopolyGame.Stash
             Apply(0, string.Empty, Color.white, false);
         }
 
-        public void Apply(int newBalance, string playerName, Color playerColor, bool occupied)
+        public void Apply(int newBalance, string playerName, Color playerColor, bool occupied, bool bankrupt = false)
         {
             balance = Mathf.Max(0, newBalance);
             displayName = playerName ?? string.Empty;
             isOccupied = occupied;
+            isBankrupt = bankrupt;
 
-            Color plateColor = isOccupied
-                ? Color.Lerp(config.neutralBase, playerColor, config.occupiedTint)
-                : config.neutralBase;
-            Color accentColor = isOccupied ? playerColor : config.emptyAccent;
+            Color plateColor;
+            Color accentColor;
+
+            if (isBankrupt)
+            {
+                plateColor = Color.Lerp(config.neutralBase, Color.black, 0.35f);
+                accentColor = Color.Lerp(config.neutralBase, playerColor, 0.15f);
+            }
+            else
+            {
+                plateColor = isOccupied
+                    ? Color.Lerp(config.neutralBase, playerColor, config.occupiedTint)
+                    : config.neutralBase;
+                accentColor = isOccupied ? playerColor : config.emptyAccent;
+            }
 
             SetRendererColor(baseRenderer, baseBlock, plateColor);
             SetRendererColor(accentRenderer, accentBlock, accentColor);
 
             if (nameLabel != null)
             {
-                bool showLabel = isOccupied && !string.IsNullOrEmpty(displayName);
+                bool showLabel = isOccupied && (!string.IsNullOrEmpty(displayName) || isBankrupt);
                 nameLabel.gameObject.SetActive(showLabel);
 
                 if (showLabel)
                 {
-                    nameLabel.text = displayName;
-                    nameLabel.color = Color.Lerp(playerColor, Color.white, 0.4f);
+                    nameLabel.text = isBankrupt ? "BANKRUPT" : displayName;
+                    nameLabel.color = isBankrupt
+                        ? Color.Lerp(config.neutralBase, Color.white, 0.85f)
+                        : Color.Lerp(playerColor, Color.white, 0.4f);
                     nameLabel.ForceMeshUpdate();
                 }
             }
@@ -94,11 +109,11 @@ namespace MonopolyGame.Stash
             {
                 if (piles[i] != null)
                 {
-                    piles[i].gameObject.SetActive(isOccupied);
+                    piles[i].gameObject.SetActive(isOccupied && !isBankrupt);
                 }
             }
 
-            if (!isOccupied)
+            if (!isOccupied || isBankrupt)
             {
                 for (int i = 0; i < piles.Length; i++)
                 {

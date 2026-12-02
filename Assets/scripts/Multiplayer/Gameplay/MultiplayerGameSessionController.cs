@@ -182,6 +182,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             eventCardPileStateNet.OnValueChanged += HandleEventCardPileStateChanged;
             cardResolutionNet.OnValueChanged += HandleCardResolutionChanged;
             pendingPaymentNet.OnValueChanged += HandlePendingPaymentChanged;
+            gameOverNet.OnValueChanged += HandleGameOverChanged;
+            roundNumberNet.OnValueChanged += HandleRoundNumberChanged;
             
             InitializeReconnectCallbacks();
 
@@ -210,6 +212,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             eventCardPileStateNet.OnValueChanged -= HandleEventCardPileStateChanged;
             cardResolutionNet.OnValueChanged -= HandleCardResolutionChanged;
             pendingPaymentNet.OnValueChanged -= HandlePendingPaymentChanged;
+            gameOverNet.OnValueChanged -= HandleGameOverChanged;
+            roundNumberNet.OnValueChanged -= HandleRoundNumberChanged;
             
             CleanupReconnectCallbacks();
             localActionCardHand.Clear();
@@ -441,7 +445,24 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
                 return payment.HasPayment &&
                        !IsResolvingCardAction &&
-                       payment.PayerPawnSlot == GetLocalPawnSlot();
+                       payment.PayerPawnSlot == GetLocalPawnSlot() &&
+                       _economyService != null &&
+                       _economyService.GetBalance(payment.PayerPawnSlot) >= payment.Amount;
+            }
+        }
+
+        public bool IsLocalPlayerShortOnPayment
+        {
+            get
+            {
+                PendingPaymentState payment = pendingPaymentNet.Value;
+
+                if (!payment.HasPayment || _economyService == null || payment.PayerPawnSlot != GetLocalPawnSlot())
+                {
+                    return false;
+                }
+
+                return _economyService.GetBalance(payment.PayerPawnSlot) < payment.Amount;
             }
         }
 
@@ -452,6 +473,13 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (!payment.HasPayment)
             {
                 return "Pay";
+            }
+
+            int balance = _economyService != null ? _economyService.GetBalance(payment.PayerPawnSlot) : 0;
+
+            if (balance < payment.Amount)
+            {
+                return $"Raise {payment.Amount - balance}";
             }
 
             return $"Pay {payment.Amount}";
@@ -622,7 +650,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         {
             get
             {
-                if (!IsLocalPlayersTurn || IsResolvingCardAction || HasPendingPayment)
+                if (!IsLocalPlayersTurn || IsResolvingCardAction || HasPendingPayment || IsGameOver)
                 {
                     return false;
                 }
@@ -870,7 +898,12 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             if (pendingPaymentNet.Value.HasPayment)
             {
-                return "Payment due";
+                PendingPaymentState payment = pendingPaymentNet.Value;
+                int payerBalance = _economyService != null ? _economyService.GetBalance(payment.PayerPawnSlot) : 0;
+
+                return payerBalance < payment.Amount && payment.PayerPawnSlot == GetLocalPawnSlot()
+                    ? "Raise funds to pay"
+                    : "Payment due";
             }
 
             return CurrentPhase switch
@@ -880,6 +913,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 TurnPhase.MovingPawn        => "Moving pawn",
                 TurnPhase.ResolvingSpace    => "Resolving space",
                 TurnPhase.WaitingForEndTurn => "Waiting for end turn",
+                TurnPhase.GameOver          => "Game over",
                 _                           => "Unknown"
             };
         }
@@ -1180,6 +1214,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 InitializeEconomyState();
                 _actionCardService.Initialize(Registry.Count);
                 _eventCardService.Initialize();
+                InitializeMatchLengthServer();
                 turnStateMachine.StartGame(0);
                 lastResolvedSpaceIndexNet.Value = startSpaceIndex;
                 lastEconomyMessageNet.Value = new FixedString128Bytes("Game started.");
@@ -1209,6 +1244,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         private void HandleRollOnServer(ulong senderClientId)
         {
             if (!EnsureReadyForTurn()) return;
+            if (IsGameOver) return;
             if (isResolvingCard) return;
             if (HasPendingPayment) return;
             if (CurrentPhase != TurnPhase.AwaitingRoll) return;
@@ -1239,6 +1275,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         private void HandleEndTurnOnServer(ulong senderClientId)
         {
             if (!EnsureReadyForTurn()) return;
+            if (IsGameOver) return;
             if (isResolvingCard) return;
             if (HasPendingPayment) return;
             if (CurrentPhase != TurnPhase.WaitingForEndTurn) return;
@@ -1260,7 +1297,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             turnStateMachine.BeginWaitingForEndTurn();
             SetServerState(turnStateMachine.State);
 
-            if (autoAdvanceTurns) AdvanceTurnServer();
+            // Auto-advance must not skip an unpaid debt; AdvanceTurnServer clears payments.
+            if (autoAdvanceTurns && !HasPendingPayment) AdvanceTurnServer();
 
             turnCoroutine = null;
         }
@@ -1311,6 +1349,15 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 _turnResolution.ResolveTaxPayment(activePawn, result);
                 _turnResolution.ResolveRent(activePawn, result);
+
+                // A debt that triggered bankruptcy ends the landing here; the turn
+                // was already handed to the next player by the elimination path.
+                if (IsServer && activePawn != null && IsParticipantEliminated(activePawn.PawnSlot))
+                {
+                    yield return new WaitForSeconds(resolveDelay);
+                    yield break;
+                }
+
                 _turnResolution.ResolveSpecialSpaceMessage(result);
                 ResolveActionCardLanding(activePawn, result);
                 ResolveEventCardLanding(activePawn, result);
@@ -1323,6 +1370,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
         private void AdvanceTurnServer()
         {
             if (!IsInitialized || Registry.Count == 0) return;
+            if (IsGameOver) return;
+
+            int previousTurnIndex = turnStateMachine.State.TurnIndex;
             
             pendingPurchaseSpaceIndexNet.Value = -1;
             pendingCardMoves.Clear();
@@ -1353,6 +1403,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
             
             SetServerState(turnStateMachine.State);
+            HandleGamePhaseAdvanceServer(previousTurnIndex);
         }
 
         private void SetServerState(TurnState state)
@@ -1649,6 +1700,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             PendingPaymentState next = queuedPayments[0];
             queuedPayments.RemoveAt(0);
             pendingPaymentNet.Value = next;
+            HandlePaymentPromotedServer(next);
         }
 
         private void HandlePayPendingPaymentServer(ulong senderClientId)
@@ -1672,16 +1724,17 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 return;
             }
 
-            int amount = Mathf.Min(payment.Amount, _economyService.GetBalance(payerSlot));
-
-            if (amount > 0)
+            if (_economyService.GetBalance(payerSlot) < payment.Amount)
             {
-                _economyService.DeductBalance(payerSlot, amount);
+                TryBankruptInsolventPayerServer(payment);
+                return;
+            }
 
-                if (payment.RecipientPawnSlot >= 0)
-                {
-                    _economyService.AddBalance(payment.RecipientPawnSlot, amount);
-                }
+            _economyService.DeductBalance(payerSlot, payment.Amount);
+
+            if (payment.RecipientPawnSlot >= 0)
+            {
+                _economyService.AddBalance(payment.RecipientPawnSlot, payment.Amount);
             }
 
             PlayerEconomyState payer = _economyService.GetPlayerState(payerSlot);
@@ -1690,8 +1743,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 : payer.DisplayName.ToString();
 
             string message = payment.RecipientPawnSlot >= 0
-                ? $"{payerName} paid {amount} to {RecipientName(payment.RecipientPawnSlot)}. {payment.Reason}"
-                : $"{payerName} paid {amount}. {payment.Reason}";
+                ? $"{payerName} paid {payment.Amount} to {RecipientName(payment.RecipientPawnSlot)}. {payment.Reason}"
+                : $"{payerName} paid {payment.Amount}. {payment.Reason}";
             _turnResolution.SetEconomyMessage(message);
             EconomyChanged?.Invoke();
             PromoteNextPayment();
@@ -1708,7 +1761,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         private void HandleBuyPropertyOnServer(ulong senderClientId)
         {
             if (!EnsureReadyForTurn()) return;
-            if (isResolvingCard) return;
+            if (isResolvingCard || IsGameOver) return;
             if (CurrentPhase != TurnPhase.WaitingForEndTurn && CurrentPhase != TurnPhase.AwaitingRoll) return;
             if (!turnStateMachine.IsAuthorizedTurnRequest(senderClientId)) return;
 
@@ -1738,9 +1791,15 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         private void HandleSellHouseOnServer(ulong senderClientId, int spaceIndex)
         {
-            if (!CanManageBuildingsOnServer(senderClientId)) return;
+            if (!EnsureReadyForTurn()) return;
+            if (isResolvingCard || IsGameOver) return;
 
-            PlayerPawnNetworkSync pawn = Registry.GetAtTurnIndex(CurrentTurnIndex);
+            int pawnSlot = GetPawnSlotForClient(senderClientId);
+            bool isPendingPayer = HasPendingPayment && PendingPayment.PayerPawnSlot == pawnSlot;
+
+            if (!isPendingPayer && !CanManageBuildingsOnServer(senderClientId)) return;
+
+            PlayerPawnNetworkSync pawn = Registry.FindBySlot(pawnSlot);
             if (pawn == null) return;
 
             BuildingService.TrySell(spaceIndex, pawn, out string message);
@@ -1749,12 +1808,14 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 _turnResolution.SetEconomyMessage(message);
             }
+
+            AfterLiquidationSaleServer(pawnSlot);
         }
 
         private bool CanManageBuildingsOnServer(ulong senderClientId)
         {
             if (!EnsureReadyForTurn()) return false;
-            if (isResolvingCard || HasPendingPayment) return false;
+            if (isResolvingCard || HasPendingPayment || IsGameOver) return false;
             if (CurrentPhase != TurnPhase.AwaitingRoll && CurrentPhase != TurnPhase.WaitingForEndTurn) return false;
 
             return turnStateMachine.IsAuthorizedTurnRequest(senderClientId);
@@ -1764,7 +1825,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         {
             if (IsServer && turnStateMachine.ParticipantCount > 0)
             {
-                TurnParticipant connected = turnStateMachine.FindConnectedParticipantByClientId(clientId);
+                TurnParticipant connected = turnStateMachine.FindConnectedSpectatorOrParticipantByClientId(clientId);
                 return connected != null ? connected.TurnIndex : -1;
             }
 

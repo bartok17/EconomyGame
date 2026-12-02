@@ -63,6 +63,12 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 return;
             }
 
+            if (queuePayment != null)
+            {
+                queuePayment(pawnSlot, -1, amount, "Card fee");
+                return;
+            }
+
             int deduction = Mathf.Min(amount, economy.GetBalance(pawnSlot));
 
             if (deduction <= 0)
@@ -83,19 +89,18 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 return;
             }
 
-            int transfer = Mathf.Min(amount, economy.GetBalance(fromSlot));
-
-            if (transfer <= 0)
+            if (economy.GetBalance(fromSlot) <= 0)
             {
                 return;
             }
 
             if (queuePayment != null)
             {
-                queuePayment(fromSlot, toSlot, transfer, "Card payment");
+                queuePayment(fromSlot, toSlot, amount, "Card payment");
                 return;
             }
 
+            int transfer = Mathf.Min(amount, economy.GetBalance(fromSlot));
             economy.DeductBalance(fromSlot, transfer);
             economy.AddBalance(toSlot, transfer);
             onEconomyChanged?.Invoke();

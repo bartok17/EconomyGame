@@ -146,7 +146,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         public void SetParticipantConnected(int slotIndex, bool isConnected)
         {
             TurnParticipant participant = GetParticipant(slotIndex);
-            if (participant != null && !participant.IsEliminated)
+            if (participant != null && (!participant.IsEliminated || participant.IsBankrupt))
             {
                 participant.IsConnected = isConnected;
             }
@@ -181,10 +181,34 @@ namespace MonopolyGame.Multiplayer.Gameplay
             participant.IsConnected = false;
         }
 
+        public void MarkParticipantBankrupt(int slotIndex)
+        {
+            TurnParticipant participant = GetParticipant(slotIndex);
+            if (participant == null)
+            {
+                return;
+            }
+
+            participant.IsBankrupt = true;
+            participant.IsEliminated = true;
+            // IsConnected stays true: bankrupt players keep spectating the rest of the match.
+        }
+        public void ReviveParticipant(int slotIndex)
+        {
+            TurnParticipant participant = GetParticipant(slotIndex);
+            if (participant == null)
+            {
+                return;
+            }
+
+            participant.IsEliminated = false;
+            participant.IsBankrupt = false;
+        }
+
         public bool UpdateParticipantClientId(int slotIndex, ulong newClientId)
         {
             TurnParticipant participant = GetParticipant(slotIndex);
-            if (participant == null || participant.IsEliminated)
+            if (participant == null || (participant.IsEliminated && !participant.IsBankrupt))
             {
                 return false;
             }
@@ -220,6 +244,20 @@ namespace MonopolyGame.Multiplayer.Gameplay
             return null;
         }
 
+        public TurnParticipant FindConnectedSpectatorOrParticipantByClientId(ulong clientId)
+        {
+            for (int i = 0; i < participants.Count; i++)
+            {
+                TurnParticipant p = participants[i];
+                if (p.IsBankrupt && p.IsConnected && p.ClientId == clientId)
+                {
+                    return p;
+                }
+            }
+
+            return FindConnectedParticipantByClientId(clientId);
+        }
+
         public TurnParticipant FindReconnectCandidate(string authPlayerId, string displayName)
         {
             bool anyAuthIds = participants.Any(p => !string.IsNullOrWhiteSpace(p.AuthPlayerId));
@@ -234,7 +272,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 for (int i = 0; i < participants.Count; i++)
                 {
                     TurnParticipant p = participants[i];
-                    if (!p.IsEliminated && string.Equals(p.AuthPlayerId, authPlayerId, StringComparison.Ordinal))
+                    if (IsReconnectable(p) && string.Equals(p.AuthPlayerId, authPlayerId, StringComparison.Ordinal))
                     {
                         return p;
                     }
@@ -251,7 +289,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             for (int i = 0; i < participants.Count; i++)
             {
                 TurnParticipant p = participants[i];
-                if (!p.IsEliminated &&
+                if (IsReconnectable(p) &&
                     !p.IsConnected &&
                     string.Equals(p.DisplayName, displayName, StringComparison.OrdinalIgnoreCase))
                 {
@@ -260,6 +298,12 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             return null;
+        }
+
+        // Bankrupt players are out of the turn rotation but may still reconnect as spectators.
+        private static bool IsReconnectable(TurnParticipant participant)
+        {
+            return !participant.IsEliminated || participant.IsBankrupt;
         }
 
         public bool IsAuthorizedTurnRequest(ulong senderClientId)

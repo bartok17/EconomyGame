@@ -32,6 +32,7 @@ namespace MonopolyGame.Multiplayer.Debugging
             AddMovementCommands(session, console);
             AddPropertyCommands(session, console);
             AddTurnCommands(session, console);
+            AddMatchCommands(session, console);
             AddResetCommands(session, console);
 
             return console;
@@ -292,6 +293,122 @@ namespace MonopolyGame.Multiplayer.Debugging
                 DebugCommandExecutionMode.Server,
                 args => session.DebugEndTurn(),
                 "end"));
+        }
+
+        private static void AddMatchCommands(MultiplayerGameSessionController session, DebugConsole console)
+        {
+            console.Add(Command(
+                "debt",
+                "Push a debt onto a player to exercise the forced-sale flow.",
+                "debt <amount> [player]",
+                "Match",
+                DebugCommandExecutionMode.Server,
+                args => ForceDebt(session, args)));
+
+            console.Add(Command(
+                "bankrupt",
+                "Bankrupt a player without waiting for a debt.",
+                "bankrupt <player>",
+                "Match",
+                DebugCommandExecutionMode.Server,
+                args => Bankrupt(session, args),
+                "eliminate"));
+
+            console.Add(Command(
+                "sellproperty",
+                "Sell an owned property back to the bank for half price.",
+                "sellproperty <space>",
+                "Match",
+                DebugCommandExecutionMode.Server,
+                args => SellProperty(session, args),
+                "selldeed"));
+
+            console.Add(Command(
+                "gamelimit",
+                "Set the round limit (0 or 'unlimited' disables it).",
+                "gamelimit <rounds|unlimited>",
+                "Match",
+                DebugCommandExecutionMode.Server,
+                args => SetGameLimit(session, args),
+                "roundlimit"));
+
+            console.Add(Command(
+                "forceend",
+                "End the match now; the highest net worth wins.",
+                "forceend",
+                "Match",
+                DebugCommandExecutionMode.Server,
+                args => session.DebugForceEndGame()));
+
+            console.Add(Command(
+                "restart",
+                "Start a rematch after the match has ended.",
+                "restart",
+                "Match",
+                DebugCommandExecutionMode.Server,
+                args => session.DebugRestartMatch(),
+                "playagain"));
+        }
+
+        private static DebugCommandResult ForceDebt(MultiplayerGameSessionController session, DebugConsoleArgs args)
+        {
+            if (!args.TryGetInt(0, out int amount) || amount <= 0)
+            {
+                return DebugCommandResult.Fail("Usage: debt <amount> [player]");
+            }
+
+            if (!args.TryGet(1, out string token))
+            {
+                token = DebugTargets.SelfKeyword;
+            }
+
+            if (!TryResolveSinglePlayer(session, token, out int slot, out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            return session.DebugForceDebt(slot, amount);
+        }
+
+        private static DebugCommandResult Bankrupt(MultiplayerGameSessionController session, DebugConsoleArgs args)
+        {
+            if (!TryReadPlayer(session, args, 0, out int slot, out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            return session.DebugBankruptPlayer(slot);
+        }
+
+        private static DebugCommandResult SellProperty(MultiplayerGameSessionController session, DebugConsoleArgs args)
+        {
+            if (!TryReadSpace(session, args, 0, out int spaceIndex, out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            return session.DebugSellProperty(spaceIndex);
+        }
+
+        private static DebugCommandResult SetGameLimit(MultiplayerGameSessionController session, DebugConsoleArgs args)
+        {
+            if (!args.TryGet(0, out string token))
+            {
+                return DebugCommandResult.Fail("Usage: gamelimit <rounds|unlimited>");
+            }
+
+            if (string.Equals(token, "unlimited", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(token, "off", StringComparison.OrdinalIgnoreCase))
+            {
+                return session.DebugSetRoundLimit(0);
+            }
+
+            if (!args.TryGetInt(0, out int limit) || limit < 0)
+            {
+                return DebugCommandResult.Fail("Expected a round count of 0 or more.");
+            }
+
+            return session.DebugSetRoundLimit(limit);
         }
 
         private static void AddResetCommands(MultiplayerGameSessionController session, DebugConsole console)

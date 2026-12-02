@@ -24,8 +24,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
         private TextMeshProUGUI statusText;
         private Button buildButton;
         private Button sellButton;
+        private Button sellPropertyButton;
         private TextMeshProUGUI buildLabel;
         private TextMeshProUGUI sellLabel;
+        private TextMeshProUGUI sellPropertyLabel;
         private BoardSpaceView currentSpace;
         private bool isOpen;
 
@@ -195,10 +197,12 @@ namespace MonopolyGame.Multiplayer.Gameplay
             RectTransform buttons = CreateRow("Buttons", 44f);
             ConfigureHorizontal(buttons, 12f, expandWidth: true);
 
-            buildButton = CreateButton(buttons, "Build", "Build", ButtonRole.Primary, new Vector2(160f, 40f), HandleBuildClicked);
+            buildButton = CreateButton(buttons, "Build", "Build", ButtonRole.Primary, new Vector2(108f, 40f), HandleBuildClicked);
             buildLabel = buildButton.GetComponentInChildren<TextMeshProUGUI>();
-            sellButton = CreateButton(buttons, "Sell", "Sell", ButtonRole.Danger, new Vector2(160f, 40f), HandleSellClicked);
+            sellButton = CreateButton(buttons, "Sell", "Sell", ButtonRole.Danger, new Vector2(108f, 40f), HandleSellClicked);
             sellLabel = sellButton.GetComponentInChildren<TextMeshProUGUI>();
+            sellPropertyButton = CreateButton(buttons, "SellProperty", "Sell deed", ButtonRole.Danger, new Vector2(108f, 40f), HandleSellPropertyClicked);
+            sellPropertyLabel = sellPropertyButton.GetComponentInChildren<TextMeshProUGUI>();
 
             panelObject.SetActive(false);
         }
@@ -221,6 +225,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 SetStatus("Only properties can be built on.", allowed: false, sheet);
                 buildButton.gameObject.SetActive(false);
                 sellButton.gameObject.SetActive(false);
+                sellPropertyButton.gameObject.SetActive(false);
                 return;
             }
 
@@ -251,6 +256,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             buildButton.gameObject.SetActive(ownsProperty);
             sellButton.gameObject.SetActive(ownsProperty);
+            sellPropertyButton.gameObject.SetActive(ownsProperty);
 
             if (!ownsProperty)
             {
@@ -260,6 +266,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             PropertyBuildCheck buildCheck = session.GetBuildStatus(spaceIndex);
             PropertyBuildCheck sellCheck = session.GetSellStatus(spaceIndex);
+            PropertyBuildCheck propertySellCheck = session.GetPropertySellStatus(spaceIndex);
+            int propertyRefund = PropertyBuildingRules.PropertySellRefund(currentSpace.price);
 
             if (buildLabel != null)
             {
@@ -275,9 +283,24 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 sellLabel.text = sellCheck.Allowed ? $"Sell (+{sellCheck.Amount})" : "Sell";
             }
 
+            if (sellPropertyLabel != null)
+            {
+                sellPropertyLabel.text = propertySellCheck.Allowed ? $"Sell deed (+{propertyRefund})" : "Sell deed";
+            }
+
             bool turnReady = session.CanManageBuildings;
+            bool sellingForDebt = session.IsLocalPlayerSellingForDebt;
             buildButton.interactable = turnReady && buildCheck.Allowed;
-            sellButton.interactable = turnReady && sellCheck.Allowed;
+            sellButton.interactable = (turnReady || sellingForDebt) && sellCheck.Allowed;
+            sellPropertyButton.interactable = (turnReady || sellingForDebt) && propertySellCheck.Allowed;
+
+            if (sellingForDebt)
+            {
+                PendingPaymentState debt = session.PendingPayment;
+                int balance = session.GetLocalPlayerBalance();
+                SetStatus($"You owe {debt.Amount} but hold {balance}. Sell assets to cover it, or the match ends your run.", allowed: false, sheet);
+                return;
+            }
 
             if (!turnReady)
             {
@@ -352,6 +375,14 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (currentSpace != null)
             {
                 session.RequestSellHouse(currentSpace.index);
+            }
+        }
+
+        private void HandleSellPropertyClicked()
+        {
+            if (currentSpace != null)
+            {
+                session.RequestSellProperty(currentSpace.index);
             }
         }
 
