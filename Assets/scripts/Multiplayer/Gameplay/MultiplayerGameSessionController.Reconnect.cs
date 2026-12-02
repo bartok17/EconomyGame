@@ -12,7 +12,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
     {
         Connected = 0,
         Disconnected = 1,
-        Eliminated = 2
+        Eliminated = 2,
+        Bankrupt = 3
     }
 
     public struct ParticipantNetState : INetworkSerializable, IEquatable<ParticipantNetState>
@@ -117,8 +118,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 TurnParticipant participant = turnStateMachine.GetParticipant(pawnSlot);
                 if (participant != null)
                 {
-                    if (participant.IsEliminated) return ParticipantSessionStatus.Eliminated;
-                    return participant.IsConnected ? ParticipantSessionStatus.Connected : ParticipantSessionStatus.Disconnected;
+                    return ToSessionStatus(participant);
                 }
             }
 
@@ -138,7 +138,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         public bool IsParticipantEliminated(int pawnSlot)
         {
-            return GetParticipantStatus(pawnSlot) == ParticipantSessionStatus.Eliminated;
+            ParticipantSessionStatus status = GetParticipantStatus(pawnSlot);
+            return status == ParticipantSessionStatus.Eliminated || status == ParticipantSessionStatus.Bankrupt;
         }
 
         public string GetRoomCode()
@@ -189,12 +190,17 @@ namespace MonopolyGame.Multiplayer.Gameplay
             for (int i = 0; i < turnStateMachine.Participants.Count; i++)
             {
                 TurnParticipant p = turnStateMachine.Participants[i];
-                ParticipantSessionStatus status = p.IsEliminated
-                    ? ParticipantSessionStatus.Eliminated
-                    : (p.IsConnected ? ParticipantSessionStatus.Connected : ParticipantSessionStatus.Disconnected);
+                ParticipantSessionStatus status = ToSessionStatus(p);
 
                 participantStatesNet.Add(new ParticipantNetState(p.TurnIndex, p.ClientId, status));
             }
+        }
+
+        private static ParticipantSessionStatus ToSessionStatus(TurnParticipant participant)
+        {
+            if (participant.IsBankrupt) return ParticipantSessionStatus.Bankrupt;
+            if (participant.IsEliminated) return ParticipantSessionStatus.Eliminated;
+            return participant.IsConnected ? ParticipantSessionStatus.Connected : ParticipantSessionStatus.Disconnected;
         }
 
         private void SyncParticipantNetState(int slotIndex)
@@ -210,9 +216,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 return;
             }
 
-            ParticipantSessionStatus status = p.IsEliminated
-                ? ParticipantSessionStatus.Eliminated
-                : (p.IsConnected ? ParticipantSessionStatus.Connected : ParticipantSessionStatus.Disconnected);
+            ParticipantSessionStatus status = ToSessionStatus(p);
 
             ParticipantNetState updated = new ParticipantNetState(p.TurnIndex, p.ClientId, status);
 
@@ -235,7 +239,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 for (int i = 0; i < participantStatesNet.Count; i++)
                 {
                     ParticipantNetState state = participantStatesNet[i];
-                    if (state.SessionStatus == ParticipantSessionStatus.Connected && state.ClientId == clientId)
+                    if ((state.SessionStatus == ParticipantSessionStatus.Connected ||
+                         state.SessionStatus == ParticipantSessionStatus.Bankrupt) &&
+                        state.ClientId == clientId)
                     {
                         pawnSlot = state.PawnSlot;
                         return true;
@@ -327,7 +333,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         {
             TurnParticipant participant = turnStateMachine.FindReconnectCandidate(authPlayerId, displayName);
 
-            if (participant == null || participant.IsEliminated)
+            if (participant == null || (participant.IsEliminated && !participant.IsBankrupt))
             {
                 Debug.LogWarning($"[Reconnect] Rejected client {newClientId} ('{displayName}', auth='{authPlayerId}').");
                 RejectReconnectClientRpc(
@@ -351,7 +357,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             PlayerPawnNetworkSync pawnSync = Registry.FindBySlot(slot);
             if (pawnSync != null)
             {
-                pawnSync.SetEliminated(false);
+                pawnSync.SetEliminated(participant.IsBankrupt);
 
                 if (pawnSync.NetworkObject != null && pawnSync.NetworkObject.IsSpawned)
                 {
@@ -363,7 +369,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     }
                 }
 
-                pawnSync.ForceSpaceIndex(pawnSync.CurrentSpaceIndex);
+                if (!participant.IsBankrupt)
+                {
+                    pawnSync.ForceSpaceIndex(pawnSync.CurrentSpaceIndex);
+                }
             }
 
             if (CurrentTurnIndex == slot)
@@ -425,7 +434,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     return;
                 }
 
-                TurnParticipant participant = turnStateMachine.FindConnectedParticipantByClientId(disconnectedClientId);
+                TurnParticipant participant = turnStateMachine.FindConnectedSpectatorOrParticipantByClientId(disconnectedClientId);
                 if (participant != null)
                 {
                     HandlePlayerDisconnectedOnServer(participant.TurnIndex);
@@ -449,8 +458,28 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         private void HandlePlayerDisconnectedOnServer(int slotIndex)
         {
-            if (isEndingGame || turnStateMachine.IsParticipantEliminated(slotIndex))
+            if (isEndingGame)
             {
+                return;
+            }
+
+            TurnParticipant participant = turnStateMachine.GetParticipant(slotIndex);
+
+            if (participant == null || (participant.IsEliminated && !participant.IsBankrupt))
+            {
+                return;
+            }
+
+            if (IsGameOver || participant.IsBankrupt)
+            {
+                // Nothing left to forfeit once the match is decided.
+                if (participant.IsConnected)
+                {
+                    turnStateMachine.SetParticipantConnected(slotIndex, false);
+                    SyncParticipantNetState(slotIndex);
+                    ParticipantsChanged?.Invoke();
+                }
+
                 return;
             }
 
@@ -501,7 +530,17 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         private void EliminatePlayerOnServer(int slotIndex, string reason)
         {
-            if (!IsServer || isEndingGame || turnStateMachine.IsParticipantEliminated(slotIndex))
+            EliminatePlayerInternal(slotIndex, reason, bankrupt: false);
+        }
+
+        private void BankruptPlayerOnServer(int slotIndex, string reason)
+        {
+            EliminatePlayerInternal(slotIndex, reason, bankrupt: true);
+        }
+
+        private void EliminatePlayerInternal(int slotIndex, string reason, bool bankrupt)
+        {
+            if (!IsServer || isEndingGame || IsGameOver || turnStateMachine.IsParticipantEliminated(slotIndex))
             {
                 return;
             }
@@ -513,7 +552,16 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             string playerName = turnStateMachine.GetParticipantName(slotIndex);
-            turnStateMachine.MarkParticipantEliminated(slotIndex);
+
+            if (bankrupt)
+            {
+                turnStateMachine.MarkParticipantBankrupt(slotIndex);
+            }
+            else
+            {
+                turnStateMachine.MarkParticipantEliminated(slotIndex);
+            }
+
             SyncParticipantNetState(slotIndex);
 
             CleanupPaymentsForEliminatedPlayer(slotIndex);
@@ -549,15 +597,15 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 }
             }
 
-            _turnResolution?.SetEconomyMessage($"{playerName} eliminated ({reason}).");
+            string outcome = bankrupt ? "went bankrupt" : "eliminated";
+            _turnResolution?.SetEconomyMessage($"{playerName} {outcome} ({reason}).");
             ParticipantsChanged?.Invoke();
 
             if (turnStateMachine.ActiveParticipantCount <= 1)
             {
                 TurnParticipant winner = turnStateMachine.GetFirstActiveParticipant();
-                string winnerName = winner != null ? winner.DisplayName : "None";
-                _turnResolution?.SetEconomyMessage($"Game Over! Winner: {winnerName}!");
-                StartCoroutine(EndGameDelayedRoutine(4f, winnerName));
+                string winnerName = winner != null ? winner.DisplayName : "Nobody";
+                EndGameServer(winnerName, "Last player standing.");
                 return;
             }
 
@@ -624,11 +672,21 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 return;
             }
 
-            TurnParticipant participant = turnStateMachine.FindConnectedParticipantByClientId(serverRpcParams.Receive.SenderClientId);
-            if (participant != null)
+            TurnParticipant participant = turnStateMachine.FindConnectedSpectatorOrParticipantByClientId(serverRpcParams.Receive.SenderClientId);
+            if (participant == null)
             {
-                EliminatePlayerOnServer(participant.TurnIndex, "left the game");
+                return;
             }
+
+            if (IsGameOver || participant.IsBankrupt)
+            {
+                turnStateMachine.SetParticipantConnected(participant.TurnIndex, false);
+                SyncParticipantNetState(participant.TurnIndex);
+                ParticipantsChanged?.Invoke();
+                return;
+            }
+
+            EliminatePlayerOnServer(participant.TurnIndex, "left the game");
         }
 
         private IEnumerator EndGameDelayedRoutine(float delay, string winnerName)

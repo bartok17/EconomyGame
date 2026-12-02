@@ -115,19 +115,18 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             PlayerEconomyState state = _economy.GetPlayerState(pawn.PawnSlot);
-            int taxToPay = Mathf.Min(result.Price, state.Balance);
 
-            if (taxToPay <= 0)
+            if (result.Price <= 0)
             {
                 return;
             }
 
-            _economy.DeductBalance(pawn.PawnSlot, taxToPay);
+            // Taxes go through the pending-payment path so an unaffordable tax
+            // triggers the same forced-sale / bankruptcy flow as rent.
+            _onPaymentDue?.Invoke(pawn.PawnSlot, -1, result.Price, $"Tax on {result.DisplayName}");
 
-            SetEconomyMessage($"{state.DisplayName} paid {taxToPay} tax on {result.DisplayName}.");
-            Debug.Log($"[Economy] {state.DisplayName} paid {taxToPay} tax on {result.DisplayName}.");
-
-            _onEconomyChanged?.Invoke();
+            SetEconomyMessage($"{state.DisplayName} owes {result.Price} tax on {result.DisplayName}.");
+            Debug.Log($"[Economy] {state.DisplayName} owes {result.Price} tax on {result.DisplayName}.");
         }
 
         /// <summary>
@@ -150,8 +149,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             PlayerEconomyState payer = _economy.GetPlayerState(pawn.PawnSlot);
             PlayerEconomyState owner = _economy.GetPlayerState(ownerSlot);
 
-            int rent = PropertyBuildingRules.CalculateRent(result.BaseRent, result.HousesBuilt, _rentMultipliers);
-            int rentToPay = Mathf.Min(rent, payer.Balance);
+            int rentToPay = PropertyBuildingRules.CalculateRent(result.BaseRent, result.HousesBuilt, _rentMultipliers);
             if (rentToPay <= 0)
             {
                 return;

@@ -95,6 +95,26 @@ namespace MonopolyGame.Board
             return houseCost > 0 ? houseCost / 2 : 0;
         }
 
+        public static int PropertySellRefund(int price)
+        {
+            return price > 0 ? price / 2 : 0;
+        }
+
+        public static PropertyBuildCheck CheckSellProperty(int level, bool ownsProperty)
+        {
+            if (!ownsProperty)
+            {
+                return PropertyBuildCheck.Denied("You do not own this property.");
+            }
+
+            if (level > 0)
+            {
+                return PropertyBuildCheck.Denied("Sell the houses first.");
+            }
+
+            return PropertyBuildCheck.Permitted(0, 0);
+        }
+
         public static PropertyBuildCheck CheckBuild(
             int level,
             int lowestLevelInGroup,

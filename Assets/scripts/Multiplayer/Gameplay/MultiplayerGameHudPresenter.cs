@@ -43,6 +43,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
         [SerializeField] private Button leaveButton;
 
         private Button payButton;
+        private GameEndOverlayView gameEndOverlay;
+        private BankruptPlayerCardView bankruptCard;
 
         [Header("Overlays")]
         [SerializeField] private GameObject cardInspectionPanel;
@@ -77,6 +79,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             ResolvePlayerEntries();
             EnsurePayButton();
             EnsureLeaveButton();
+            EnsureResultViews();
             BindSession();
             RefreshFromSession();
         }
@@ -199,6 +202,23 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
         }
 
+        private void EnsureResultViews()
+        {
+            if (gameEndOverlay == null)
+            {
+                var overlayObject = new GameObject("GameEndOverlay");
+                overlayObject.transform.SetParent(transform, false);
+                gameEndOverlay = overlayObject.AddComponent<GameEndOverlayView>();
+            }
+
+            if (bankruptCard == null)
+            {
+                var cardObject = new GameObject("BankruptPlayerCard");
+                cardObject.transform.SetParent(transform, false);
+                bankruptCard = cardObject.AddComponent<BankruptPlayerCardView>();
+            }
+        }
+
         private void BindSession()
         {
             if (session == null || isSessionBound)
@@ -215,6 +235,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
             session.CardResolutionChanged += HandleCardResolutionChanged;
             session.PaymentsChanged += HandlePaymentsChanged;
             session.ParticipantsChanged += HandleParticipantsChanged;
+            session.GameOverChanged += HandleGameOverChanged;
+            session.RoundChanged += HandleRoundChanged;
+
+            gameEndOverlay?.Bind(session);
+            bankruptCard?.Bind(session);
 
             if (rollButton != null)
             {
@@ -255,7 +280,12 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 session.CardResolutionChanged -= HandleCardResolutionChanged;
                 session.PaymentsChanged -= HandlePaymentsChanged;
                 session.ParticipantsChanged -= HandleParticipantsChanged;
+                session.GameOverChanged -= HandleGameOverChanged;
+                session.RoundChanged -= HandleRoundChanged;
             }
+
+            gameEndOverlay?.Bind(null);
+            bankruptCard?.Bind(null);
 
             if (rollButton != null)
             {
@@ -334,6 +364,20 @@ namespace MonopolyGame.Multiplayer.Gameplay
         {
             RefreshDashboard();
             UpdateControls();
+        }
+
+        private void HandleGameOverChanged()
+        {
+            RefreshDashboard();
+            UpdateControls();
+        }
+
+        private void HandleRoundChanged()
+        {
+            if (session != null)
+            {
+                UpdateTurnText(session.CurrentTurnIndex, session.ActivePlayerName);
+            }
         }
 
         private void HandlePaymentsChanged()
@@ -496,7 +540,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             string playerName = string.IsNullOrWhiteSpace(activePlayerName) ? "Waiting" : activePlayerName;
             string roomCode = session != null ? session.GetRoomCode() : string.Empty;
             string roomSuffix = string.IsNullOrWhiteSpace(roomCode) ? string.Empty : $"  ·  Room: {roomCode}";
-            turnText.text = $"Turn {turnIndex + 1} — {playerName}{roomSuffix}";
+            string roundLabel = session != null ? session.GetRoundLabel() : $"Turn {turnIndex + 1}";
+            turnText.text = $"{roundLabel}  ·  Turn {turnIndex + 1} — {playerName}{roomSuffix}";
         }
 
         private void UpdatePhaseText()
@@ -526,7 +571,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : ulong.MaxValue;
-            bool isMyTurn = session.IsInitialized && session.ActiveClientId == localClientId;
+            bool gameOver = session.IsGameOver;
+            bool isMyTurn = session.IsInitialized && session.ActiveClientId == localClientId && !gameOver;
             bool resolvingCard = session.IsResolvingCardAction;
             bool paying = session.HasPendingPayment;
             bool canRoll = isMyTurn && !resolvingCard && !paying && session.CurrentPhase == TurnPhase.AwaitingRoll;
@@ -544,16 +590,20 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             if (turnHintText != null)
             {
-                turnHintText.text = isMyTurn
-                    ? "Your turn"
-                    : string.IsNullOrWhiteSpace(session.ActivePlayerName)
-                        ? "Waiting for players…"
-                        : $"Waiting for {session.ActivePlayerName}…";
+                turnHintText.text = gameOver
+                    ? "The match has ended."
+                    : session.IsLocalPlayerShortOnPayment
+                        ? $"You owe {session.PendingPayment.Amount} but hold {session.GetLocalPlayerBalance()} — sell assets to pay."
+                        : isMyTurn
+                            ? "Your turn"
+                            : string.IsNullOrWhiteSpace(session.ActivePlayerName)
+                                ? "Waiting for players…"
+                                : $"Waiting for {session.ActivePlayerName}…";
             }
 
             if (buyButton != null)
             {
-                buyButton.interactable = session.CanBuyCurrentProperty();
+                buyButton.interactable = !gameOver && session.CanBuyCurrentProperty();
 
                 TextMeshProUGUI buyLabel = buyButton.GetComponentInChildren<TextMeshProUGUI>();
                 if (buyLabel != null)
@@ -564,7 +614,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             if (payButton != null)
             {
-                payButton.interactable = session.CanPayPendingPayment;
+                payButton.interactable = !gameOver && session.CanPayPendingPayment;
 
                 TextMeshProUGUI payLabel = payButton.GetComponentInChildren<TextMeshProUGUI>();
                 if (payLabel != null)

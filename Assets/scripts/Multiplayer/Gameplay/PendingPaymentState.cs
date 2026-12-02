@@ -5,8 +5,9 @@ using Unity.Netcode;
 namespace MonopolyGame.Multiplayer.Gameplay
 {
     /// <summary>
-    /// A payment a player owes to another player. It stays pending until the
-    /// payer confirms it, so cards can react before the money moves.
+    /// A payment a player owes. It stays pending until the payer confirms it, so
+    /// cards can react before the money moves. A negative recipient means the bank,
+    /// which is also how taxes and card fees settle.
     /// </summary>
     public struct PendingPaymentState : INetworkSerializable, IEquatable<PendingPaymentState>
     {

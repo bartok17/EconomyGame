@@ -6,6 +6,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         AwaitingRoll,
         MovingPawn,
         ResolvingSpace,
-        WaitingForEndTurn
+        WaitingForEndTurn,
+        GameOver
     }
 }

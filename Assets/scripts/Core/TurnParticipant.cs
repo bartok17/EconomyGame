@@ -8,7 +8,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             ulong clientId,
             string authPlayerId = "",
             bool isConnected = true,
-            bool isEliminated = false)
+            bool isEliminated = false,
+            bool isBankrupt = false)
         {
             TurnIndex = turnIndex;
             DisplayName = displayName ?? string.Empty;
@@ -16,6 +17,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             AuthPlayerId = authPlayerId ?? string.Empty;
             IsConnected = isConnected;
             IsEliminated = isEliminated;
+            IsBankrupt = isBankrupt;
         }
 
         public int TurnIndex { get; }
@@ -24,5 +26,6 @@ namespace MonopolyGame.Multiplayer.Gameplay
         public ulong ClientId { get; set; }
         public bool IsConnected { get; set; }
         public bool IsEliminated { get; set; }
+        public bool IsBankrupt { get; set; }
     }
 }
