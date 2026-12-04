@@ -7,6 +7,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         MovingPawn,
         ResolvingSpace,
         WaitingForEndTurn,
-        GameOver
+        GameOver,
+        InJail
     }
 }

@@ -9,7 +9,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             string authPlayerId = "",
             bool isConnected = true,
             bool isEliminated = false,
-            bool isBankrupt = false)
+            bool isBankrupt = false,
+            int jailTurnsRemaining = 0)
         {
             TurnIndex = turnIndex;
             DisplayName = displayName ?? string.Empty;
@@ -18,6 +19,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             IsConnected = isConnected;
             IsEliminated = isEliminated;
             IsBankrupt = isBankrupt;
+            JailTurnsRemaining = jailTurnsRemaining < 0 ? 0 : jailTurnsRemaining;
         }
 
         public int TurnIndex { get; }
@@ -27,5 +29,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         public bool IsConnected { get; set; }
         public bool IsEliminated { get; set; }
         public bool IsBankrupt { get; set; }
+        public int JailTurnsRemaining { get; set; }
+        public bool IsInJail => JailTurnsRemaining > 0;
     }
 }
