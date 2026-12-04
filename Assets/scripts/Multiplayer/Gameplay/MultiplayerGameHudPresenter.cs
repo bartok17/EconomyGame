@@ -346,10 +346,18 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         private void HandlePayClicked()
         {
-            if (session != null)
+            if (session == null)
             {
-                session.RequestPayPendingPayment();
+                return;
             }
+
+            if (session.IsLocalPlayerInJailTurn)
+            {
+                session.RequestPayBail();
+                return;
+            }
+
+            session.RequestPayPendingPayment();
         }
         
         private void HandleLeaveClicked()
@@ -514,7 +522,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                                       session.ActivePlayerName == displayName;
 
                 ParticipantSessionStatus status = session.GetParticipantStatus(state.PawnSlot);
-                playerEntries[entryIndex].Apply(displayName, state.Balance, isActivePlayer, status);
+                int jailTurns = session.GetParticipantJailTurnsRemaining(state.PawnSlot);
+                playerEntries[entryIndex].Apply(displayName, state.Balance, isActivePlayer, status, jailTurns);
                 playerEntries[entryIndex].SetVisible(true);
                 entryIndex++;
             }
@@ -560,7 +569,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
         }
 
-        private void UpdateControls()
+                private void UpdateControls()
         {
             if (session == null)
             {
@@ -575,8 +584,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
             bool isMyTurn = session.IsInitialized && session.ActiveClientId == localClientId && !gameOver;
             bool resolvingCard = session.IsResolvingCardAction;
             bool paying = session.HasPendingPayment;
+            bool inJailTurn = isMyTurn && !resolvingCard && !paying && session.CurrentPhase == TurnPhase.InJail;
             bool canRoll = isMyTurn && !resolvingCard && !paying && session.CurrentPhase == TurnPhase.AwaitingRoll;
-            bool canEnd = isMyTurn && !resolvingCard && !paying && session.CurrentPhase == TurnPhase.WaitingForEndTurn;
+            bool canEnd = isMyTurn && !resolvingCard && !paying &&
+                          (session.CurrentPhase == TurnPhase.WaitingForEndTurn || session.CurrentPhase == TurnPhase.InJail);
 
             if (rollButton != null)
             {
@@ -586,19 +597,51 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (endTurnButton != null)
             {
                 endTurnButton.interactable = canEnd;
+
+                TextMeshProUGUI endTurnLabel = endTurnButton.GetComponentInChildren<TextMeshProUGUI>();
+                if (endTurnLabel != null)
+                {
+                    endTurnLabel.text = inJailTurn ? "Skip Turn" : "End Turn";
+                }
             }
 
             if (turnHintText != null)
             {
-                turnHintText.text = gameOver
-                    ? "The match has ended."
-                    : session.IsLocalPlayerShortOnPayment
-                        ? $"You owe {session.PendingPayment.Amount} but hold {session.GetLocalPlayerBalance()} — sell assets to pay."
-                        : isMyTurn
-                            ? "Your turn"
-                            : string.IsNullOrWhiteSpace(session.ActivePlayerName)
-                                ? "Waiting for players…"
-                                : $"Waiting for {session.ActivePlayerName}…";
+                string hint;
+
+                if (gameOver)
+                {
+                    hint = "The match has ended.";
+                }
+                else if (session.IsLocalPlayerShortOnPayment)
+                {
+                    hint = $"You owe {session.PendingPayment.Amount} but hold {session.GetLocalPlayerBalance()} — sell assets to pay.";
+                }
+                else if (inJailTurn)
+                {
+                    int turnsLeft = session.GetLocalJailTurnsRemaining();
+                    int bail = session.JailBailCost;
+                    string turnsLabel = $"{turnsLeft} {(turnsLeft == 1 ? "turn" : "turns")} left";
+                    hint = session.CanPayBail
+                        ? $"In Jail ({turnsLabel}) — pay {bail} bail or skip turn."
+                        : $"In Jail ({turnsLabel}) — insufficient funds for {bail} bail, skip turn.";
+                }
+                else if (isMyTurn)
+                {
+                    hint = "Your turn";
+                }
+                else if (string.IsNullOrWhiteSpace(session.ActivePlayerName))
+                {
+                    hint = "Waiting for players…";
+                }
+                else
+                {
+                    hint = session.CurrentPhase == TurnPhase.InJail
+                        ? $"{session.ActivePlayerName} is in Jail…"
+                        : $"Waiting for {session.ActivePlayerName}…";
+                }
+
+                turnHintText.text = hint;
             }
 
             if (buyButton != null)
@@ -614,12 +657,12 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             if (payButton != null)
             {
-                payButton.interactable = !gameOver && session.CanPayPendingPayment;
+                payButton.interactable = !gameOver && (inJailTurn ? session.CanPayBail : session.CanPayPendingPayment);
 
                 TextMeshProUGUI payLabel = payButton.GetComponentInChildren<TextMeshProUGUI>();
                 if (payLabel != null)
                 {
-                    payLabel.text = session.GetPayButtonLabel();
+                    payLabel.text = inJailTurn ? session.GetBailButtonLabel() : session.GetPayButtonLabel();
                 }
             }
         }

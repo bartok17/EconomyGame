@@ -602,7 +602,7 @@ namespace MonopolyGame.Multiplayer.Debugging
                 return DebugCommandResult.Fail(error);
             }
 
-            return session.DebugTeleport(slot, session.JailSpaceIndex);
+            return session.DebugSendToJail(slot);
         }
 
         private static DebugCommandResult Own(MultiplayerGameSessionController session, DebugConsoleArgs args)

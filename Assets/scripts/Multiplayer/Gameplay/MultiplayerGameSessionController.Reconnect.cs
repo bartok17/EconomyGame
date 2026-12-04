@@ -21,28 +21,33 @@ namespace MonopolyGame.Multiplayer.Gameplay
         public int PawnSlot;
         public ulong ClientId;
         public byte Status;
+        public int JailTurnsRemaining;
 
-        public ParticipantNetState(int pawnSlot, ulong clientId, ParticipantSessionStatus status)
+        public ParticipantNetState(int pawnSlot, ulong clientId, ParticipantSessionStatus status, int jailTurnsRemaining = 0)
         {
             PawnSlot = pawnSlot;
             ClientId = clientId;
             Status = (byte)status;
+            JailTurnsRemaining = jailTurnsRemaining;
         }
 
         public ParticipantSessionStatus SessionStatus => (ParticipantSessionStatus)Status;
+        public bool IsInJail => JailTurnsRemaining > 0;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref PawnSlot);
             serializer.SerializeValue(ref ClientId);
             serializer.SerializeValue(ref Status);
+            serializer.SerializeValue(ref JailTurnsRemaining);
         }
 
         public bool Equals(ParticipantNetState other)
         {
             return PawnSlot == other.PawnSlot &&
                    ClientId == other.ClientId &&
-                   Status == other.Status;
+                   Status == other.Status &&
+                   JailTurnsRemaining == other.JailTurnsRemaining;
         }
     }
 
@@ -141,6 +146,27 @@ namespace MonopolyGame.Multiplayer.Gameplay
             ParticipantSessionStatus status = GetParticipantStatus(pawnSlot);
             return status == ParticipantSessionStatus.Eliminated || status == ParticipantSessionStatus.Bankrupt;
         }
+        
+        public int GetParticipantJailTurnsRemaining(int pawnSlot)
+        {
+            if (IsServer && turnStateMachine.ParticipantCount > 0)
+            {
+                return turnStateMachine.GetJailTurnsRemaining(pawnSlot);
+            }
+
+            if (participantStatesNet != null)
+            {
+                for (int i = 0; i < participantStatesNet.Count; i++)
+                {
+                    if (participantStatesNet[i].PawnSlot == pawnSlot)
+                    {
+                        return participantStatesNet[i].JailTurnsRemaining;
+                    }
+                }
+            }
+
+            return 0;
+        }
 
         public string GetRoomCode()
         {
@@ -192,7 +218,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 TurnParticipant p = turnStateMachine.Participants[i];
                 ParticipantSessionStatus status = ToSessionStatus(p);
 
-                participantStatesNet.Add(new ParticipantNetState(p.TurnIndex, p.ClientId, status));
+                participantStatesNet.Add(new ParticipantNetState(p.TurnIndex, p.ClientId, status, p.JailTurnsRemaining));
             }
         }
 
@@ -217,8 +243,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             ParticipantSessionStatus status = ToSessionStatus(p);
-
-            ParticipantNetState updated = new ParticipantNetState(p.TurnIndex, p.ClientId, status);
+            ParticipantNetState updated = new ParticipantNetState(p.TurnIndex, p.ClientId, status, p.JailTurnsRemaining);
 
             for (int i = 0; i < participantStatesNet.Count; i++)
             {

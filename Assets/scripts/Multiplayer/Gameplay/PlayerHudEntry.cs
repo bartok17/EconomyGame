@@ -18,7 +18,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             string displayName,
             int balance,
             bool isActivePlayer,
-            ParticipantSessionStatus status = ParticipantSessionStatus.Connected)
+            ParticipantSessionStatus status = ParticipantSessionStatus.Connected, int jailTurnsRemaining = 0)
         {
             if (nameLabel != null)
             {
@@ -27,6 +27,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     ParticipantSessionStatus.Disconnected => $"{displayName} (Offline)",
                     ParticipantSessionStatus.Eliminated   => $"{displayName} (Left)",
                     ParticipantSessionStatus.Bankrupt     => $"{displayName} (Bankrupt)",
+                    _ when jailTurnsRemaining > 0         => $"{displayName} (Jail: {jailTurnsRemaining})",
                     _                                     => displayName
                 };
             }
