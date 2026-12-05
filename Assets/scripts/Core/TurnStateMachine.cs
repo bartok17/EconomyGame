@@ -39,23 +39,21 @@ namespace MonopolyGame.Multiplayer.Gameplay
         public void StartGame(int startingTurnIndex = 0)
         {
             int resolvedIndex = startingTurnIndex;
-            
-            if (participants.Count > 0)
+            TurnParticipant target = participants.Count > 0 ? GetParticipant(startingTurnIndex) : null;
+
+            if (participants.Count > 0 && (target == null || target.IsEliminated))
             {
-                TurnParticipant requested = GetParticipant(startingTurnIndex);
-                if (requested == null || requested.IsEliminated)
+                TurnParticipant firstActive = GetFirstActiveParticipant();
+                if (firstActive != null)
                 {
-                    TurnParticipant firstActive = GetFirstActiveParticipant();
-                    if (firstActive != null)
-                    {
-                        resolvedIndex = firstActive.TurnIndex;
-                    }
+                    resolvedIndex = firstActive.TurnIndex;
+                    target = firstActive;
                 }
             }
 
             State = new TurnState(
                 resolvedIndex,
-                TurnPhase.AwaitingRoll,
+                ResolveStartPhase(target),
                 0,
                 GetParticipantName(resolvedIndex),
                 GetParticipantClientId(resolvedIndex),
@@ -84,7 +82,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 StartGame(State.TurnIndex);
                 return;
             }
-            
+
             int currentListIndex = participants.FindIndex(p => p.TurnIndex == State.TurnIndex);
             if (currentListIndex < 0)
             {
@@ -107,10 +105,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 return;
             }
-            
+
             State = new TurnState(
                 nextParticipant.TurnIndex,
-                TurnPhase.AwaitingRoll,
+                ResolveStartPhase(nextParticipant),
                 0,
                 GetParticipantName(nextParticipant.TurnIndex),
                 nextParticipant.ClientId,
@@ -176,9 +174,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 return;
             }
-
+            
             participant.IsEliminated = true;
             participant.IsConnected = false;
+            participant.JailTurnsRemaining = 0;
         }
 
         public void MarkParticipantBankrupt(int slotIndex)
@@ -191,6 +190,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             participant.IsBankrupt = true;
             participant.IsEliminated = true;
+            participant.JailTurnsRemaining = 0;
             // IsConnected stays true: bankrupt players keep spectating the rest of the match.
         }
         public void ReviveParticipant(int slotIndex)
@@ -203,6 +203,64 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             participant.IsEliminated = false;
             participant.IsBankrupt = false;
+            participant.JailTurnsRemaining = 0;
+        }
+        
+        public void SendToJail(int slotIndex, int turns)
+        {
+            TurnParticipant participant = GetParticipant(slotIndex);
+            if (participant == null || participant.IsEliminated)
+            {
+                return;
+            }
+            
+            participant.JailTurnsRemaining = turns < 0 ? 0 : turns;
+        }
+        
+        public int ConsumeJailTurn(int slotIndex)
+        {
+            TurnParticipant participant = GetParticipant(slotIndex);
+            if (participant == null || participant.JailTurnsRemaining <= 0)
+            {
+                return 0;
+            }
+            
+            participant.JailTurnsRemaining--;
+            return participant.JailTurnsRemaining;
+        }
+        
+        public void ReleaseFromJail(int slotIndex)
+        {
+            TurnParticipant participant = GetParticipant(slotIndex);
+            if (participant == null)
+            {
+                return;
+            }
+            
+            participant.JailTurnsRemaining = 0;
+            if (State != null && State.TurnIndex == slotIndex && State.Phase == TurnPhase.InJail)
+            {
+                State = new TurnState(
+                    State.TurnIndex,
+                    TurnPhase.AwaitingRoll,
+                    State.DiceRoll,
+                    State.ActivePlayerName,
+                    State.ActiveClientId,
+                    State.IsInitialized);
+            }
+        }
+        
+        public int GetJailTurnsRemaining(int slotIndex)
+        {
+            TurnParticipant participant = GetParticipant(slotIndex);
+            return participant != null ? participant.JailTurnsRemaining : 0;
+        }
+        
+        private static TurnPhase ResolveStartPhase(TurnParticipant participant)
+        {
+            return participant != null && participant.IsInJail
+                ? TurnPhase.InJail
+                : TurnPhase.AwaitingRoll;
         }
 
         public bool UpdateParticipantClientId(int slotIndex, ulong newClientId)

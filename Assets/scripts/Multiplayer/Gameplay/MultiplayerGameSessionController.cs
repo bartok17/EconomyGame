@@ -23,6 +23,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
         [SerializeField] private int startingBalance = 1500;
         [SerializeField] private int startSpaceIndex = 0;
         [SerializeField] private int jailSpaceIndex = 10;
+        [SerializeField] private int jailPenaltyTurns = 2;
+        [SerializeField] private int jailBailCost = 100;
         [SerializeField] private int passStartReward = 200;
         [SerializeField] private int housesPerLap = PropertyBuildingRules.DefaultHousesPerLap;
         [SerializeField] private int[] houseRentMultipliers = { 1, 2, 3, 4, 5, 7 };
@@ -502,6 +504,55 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             PayPendingPaymentServerRpc();
         }
+        
+        public int JailBailCost => jailBailCost < 0 ? 0 : jailBailCost;
+
+        public bool IsLocalPlayerInJailTurn =>
+            IsLocalPlayersTurn && !IsGameOver && CurrentPhase == TurnPhase.InJail;
+
+        public int GetLocalJailTurnsRemaining()
+        {
+            int pawnSlot = GetLocalPawnSlot();
+            return pawnSlot >= 0 ? GetParticipantJailTurnsRemaining(pawnSlot) : 0;
+        }
+
+        public bool CanPayBail
+        {
+            get
+            {
+                if (!IsLocalPlayerInJailTurn || IsResolvingCardAction || HasPendingPayment)
+                {
+                    return false;
+                }
+
+                int pawnSlot = GetLocalPawnSlot();
+                return pawnSlot >= 0 &&
+                       _economyService != null &&
+                       _economyService.GetBalance(pawnSlot) >= JailBailCost;
+            }
+        }
+
+        public string GetBailButtonLabel()
+        {
+            int cost = JailBailCost;
+            return cost > 0 ? $"Pay Bail ({cost})" : "Leave Jail";
+        }
+
+        public void RequestPayBail()
+        {
+            if (!CanPayBail)
+            {
+                return;
+            }
+
+            if (IsServer)
+            {
+                HandlePayBailOnServer(NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0);
+                return;
+            }
+
+            RequestPayBailServerRpc();
+        }
 
         public IReadOnlyList<CardPlayerState> GetCardPlayers()
         {
@@ -910,6 +961,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 TurnPhase.WaitingForSetup   => "Setting up",
                 TurnPhase.AwaitingRoll      => "Awaiting roll",
+                TurnPhase.InJail            => "In jail",
                 TurnPhase.MovingPawn        => "Moving pawn",
                 TurnPhase.ResolvingSpace    => "Resolving space",
                 TurnPhase.WaitingForEndTurn => "Waiting for end turn",
@@ -995,6 +1047,44 @@ namespace MonopolyGame.Multiplayer.Gameplay
         private void PayPendingPaymentServerRpc(ServerRpcParams serverRpcParams = default)
         {
             HandlePayPendingPaymentServer(serverRpcParams.Receive.SenderClientId);
+        }
+        
+        [ServerRpc(RequireOwnership = false)]
+        private void RequestPayBailServerRpc(ServerRpcParams serverRpcParams = default)
+        {
+            HandlePayBailOnServer(serverRpcParams.Receive.SenderClientId);
+        }
+
+        private void HandlePayBailOnServer(ulong senderClientId)
+        {
+            if (!EnsureReadyForTurn()) return;
+            if (IsGameOver || isResolvingCard || HasPendingPayment) return;
+            if (CurrentPhase != TurnPhase.InJail) return;
+            if (!turnStateMachine.IsAuthorizedTurnRequest(senderClientId)) return;
+
+            int pawnSlot = CurrentTurnIndex;
+            int bailCost = JailBailCost;
+
+            if (_economyService == null || _economyService.GetBalance(pawnSlot) < bailCost)
+            {
+                return;
+            }
+
+            if (bailCost > 0)
+            {
+                _economyService.DeductBalance(pawnSlot, bailCost);
+            }
+
+            turnStateMachine.ReleaseFromJail(pawnSlot);
+            SyncParticipantNetState(pawnSlot);
+            SetServerState(turnStateMachine.State);
+
+            string playerName = turnStateMachine.GetParticipantName(pawnSlot);
+            _turnResolution.SetEconomyMessage(bailCost > 0
+                ? $"{playerName} paid {bailCost} bail and left Jail."
+                : $"{playerName} left Jail.");
+            EconomyChanged?.Invoke();
+            ParticipantsChanged?.Invoke();
         }
 
         // Server-authoritative card play: rejects everything the client must not be
@@ -1278,8 +1368,21 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (IsGameOver) return;
             if (isResolvingCard) return;
             if (HasPendingPayment) return;
-            if (CurrentPhase != TurnPhase.WaitingForEndTurn) return;
+            if (CurrentPhase != TurnPhase.WaitingForEndTurn && CurrentPhase != TurnPhase.InJail) return;
             if (!turnStateMachine.IsAuthorizedTurnRequest(senderClientId)) return;
+
+            if (CurrentPhase == TurnPhase.InJail)
+            {
+                int slot = CurrentTurnIndex;
+                int remaining = turnStateMachine.ConsumeJailTurn(slot);
+                SyncParticipantNetState(slot);
+
+                string playerName = turnStateMachine.GetParticipantName(slot);
+                _turnResolution.SetEconomyMessage(remaining > 0
+                    ? $"{playerName} skips turn in Jail ({remaining} {(remaining == 1 ? "turn" : "turns")} remaining)."
+                    : $"{playerName} served their final turn in Jail and is now free.");
+                ParticipantsChanged?.Invoke();
+            }
 
             AdvanceTurnServer();
         }
@@ -1305,7 +1408,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         // Shared by dice moves (which change the turn phase) and card-driven moves
         // (which leave the turn where it was).
-        private IEnumerator ResolveLandingEffectsRoutine(
+                private IEnumerator ResolveLandingEffectsRoutine(
             PlayerPawnNetworkSync activePawn,
             int targetSpaceIndex,
             bool passedStart,
@@ -1343,6 +1446,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 (slot, index, duration) => MovePawnClientRpc(slot, index, duration));
             if (sentToJail)
             {
+                if (IsServer && activePawn != null)
+                {
+                    ApplyJailPenaltyOnServer(activePawn.PawnSlot, activePawn.DisplayName, endPreRollWindow: !changeTurnPhase);
+                }
+
                 yield return new WaitForSeconds(pawnMoveDuration);
             }
             else
@@ -1365,6 +1473,33 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             yield return new WaitForSeconds(resolveDelay);
+        }
+
+        private void ApplyJailPenaltyOnServer(int pawnSlot, string displayName, bool endPreRollWindow)
+        {
+            if (!IsServer)
+            {
+                return;
+            }
+
+            int turns = jailPenaltyTurns < 1 ? 1 : jailPenaltyTurns;
+            turnStateMachine.SendToJail(pawnSlot, turns);
+            SyncParticipantNetState(pawnSlot);
+
+            string playerName = string.IsNullOrWhiteSpace(displayName)
+                ? turnStateMachine.GetParticipantName(pawnSlot)
+                : displayName;
+            _turnResolution.SetEconomyMessage(
+                $"{playerName} was sent to Jail for {turns} {(turns == 1 ? "turn" : "turns")}.");
+
+            // Prevent rolling after a pre-roll card or debug land sends the active player to GoToJail.
+            if (endPreRollWindow && CurrentTurnIndex == pawnSlot && CurrentPhase == TurnPhase.AwaitingRoll)
+            {
+                turnStateMachine.BeginWaitingForEndTurn();
+                SetServerState(turnStateMachine.State);
+            }
+
+            ParticipantsChanged?.Invoke();
         }
 
         private void AdvanceTurnServer()

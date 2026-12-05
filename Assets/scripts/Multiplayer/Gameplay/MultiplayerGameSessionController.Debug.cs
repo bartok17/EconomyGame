@@ -266,6 +266,48 @@ namespace MonopolyGame.Multiplayer.Gameplay
             pawn.ForceSpaceIndex(spaceIndex);
             return DebugCommandResult.Ok($"{DebugPlayerName(pawnSlot)} moved to {DescribeSpace(spaceIndex)}.");
         }
+        
+        public DebugCommandResult DebugSendToJail(int pawnSlot)
+        {
+            if (!TryPrepareDebug(out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            PlayerPawnNetworkSync pawn = Registry.FindBySlot(pawnSlot);
+            if (pawn == null)
+            {
+                return DebugCommandResult.Fail($"Player slot {pawnSlot} has no pawn.");
+            }
+
+            if (BoardSpaceCount <= 0)
+            {
+                return DebugCommandResult.Fail("The board has no spaces yet.");
+            }
+
+            int targetJailIndex = _turnResolution != null
+                ? _turnResolution.FindFirstSpaceIndexByType(boardManager, BoardSpaceType.Jail, jailSpaceIndex)
+                : boardManager.NormalizeIndex(jailSpaceIndex);
+
+            pawn.ForceSpaceIndex(targetJailIndex);
+            lastResolvedSpaceIndexNet.Value = targetJailIndex;
+            ApplyJailPenaltyOnServer(pawnSlot, pawn.DisplayName, endPreRollWindow: false);
+
+            if (CurrentTurnIndex == pawnSlot && CurrentPhase == TurnPhase.AwaitingRoll)
+            {
+                turnStateMachine.SetState(new TurnState(
+                    CurrentTurnIndex,
+                    TurnPhase.InJail,
+                    LastDiceRoll,
+                    ActivePlayerName,
+                    ActiveClientId,
+                    true));
+                SetServerState(turnStateMachine.State);
+            }
+
+            return DebugCommandResult.Ok(
+                $"{DebugPlayerName(pawnSlot)} sent to {DescribeSpace(targetJailIndex)} for {Mathf.Max(1, jailPenaltyTurns)} turns.");
+        }
 
         public DebugCommandResult DebugMove(int pawnSlot, int spaces)
         {
@@ -643,6 +685,13 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (HasPendingPayment)
             {
                 return DebugCommandResult.Fail("Finish the pending payment first.");
+            }
+
+            if (CurrentPhase == TurnPhase.InJail)
+            {
+                turnStateMachine.ConsumeJailTurn(CurrentTurnIndex);
+                SyncParticipantNetState(CurrentTurnIndex);
+                ParticipantsChanged?.Invoke();
             }
 
             ResetTransientTurnState();
