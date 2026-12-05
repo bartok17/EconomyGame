@@ -240,6 +240,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             pendingPaymentNet.Value = default;
             pendingPurchaseSpaceIndexNet.Value = -1;
             pendingCardMoves.Clear();
+            ClearActiveTradeServer();
 
             gameWinnerNameNet.Value = new FixedString64Bytes(winnerName ?? string.Empty);
             gameOverMessageNet.Value = new FixedString128Bytes(message ?? string.Empty);
@@ -315,6 +316,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             pendingPaymentNet.Value = default;
             pendingPurchaseSpaceIndexNet.Value = -1;
             pendingCardMoves.Clear();
+            ClearActiveTradeServer();
 
             _actionCardService?.ResetDeck();
             _eventCardService?.ResetDeck();

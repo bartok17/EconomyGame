@@ -188,9 +188,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
             roundNumberNet.OnValueChanged += HandleRoundNumberChanged;
             
             InitializeReconnectCallbacks();
-
+            InitializeTradeCallbacks();
+            
             SyncLocalStateFromNetwork();
-
+            
             if (bootstrapCoroutine == null)
             {
                 bootstrapCoroutine = StartCoroutine(BootstrapWhenReady());
@@ -218,6 +219,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             roundNumberNet.OnValueChanged -= HandleRoundNumberChanged;
             
             CleanupReconnectCallbacks();
+            CleanupTradeCallbacks();
             localActionCardHand.Clear();
         }
 
