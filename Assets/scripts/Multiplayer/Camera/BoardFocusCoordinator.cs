@@ -30,6 +30,9 @@ namespace MonopolyGame.Multiplayer.Camera
 
         public event Action<BoardSpaceView> SpaceClicked;
 
+        /// <summary>Raised after focus changes; null means no tile is selected.</summary>
+        public event Action<BoardSpaceView> SpaceFocused;
+
         public bool FocusOnAction
         {
             get => focusOnAction;
@@ -137,22 +140,27 @@ namespace MonopolyGame.Multiplayer.Camera
             if (camera.FocusedSpace == space)
             {
                 lastFocusedIndex = space.index;
+                SpaceFocused?.Invoke(space);
                 return;
             }
 
             lastFocusedIndex = space.index;
             camera.FocusSpace(space);
+            SpaceFocused?.Invoke(space);
         }
 
         public void ClearFocus()
         {
             lastFocusedIndex = -1;
             camera?.ClearFocus();
+            SpaceFocused?.Invoke(null);
         }
 
         public void ShowOverview()
         {
             lastFocusedIndex = -1;
+            SpaceFocused?.Invoke(null);
+
             if (camera == null)
             {
                 return;
@@ -165,6 +173,7 @@ namespace MonopolyGame.Multiplayer.Camera
         public void ShowPlayerView(int playerIndex)
         {
             lastFocusedIndex = -1;
+            SpaceFocused?.Invoke(null);
 
             if (camera == null)
             {
@@ -188,11 +197,13 @@ namespace MonopolyGame.Multiplayer.Camera
         public void ShowTradeView(int playerA, int playerB)
         {
             lastFocusedIndex = -1;
+            SpaceFocused?.Invoke(null);
             camera?.SetModeTrade(playerA, playerB);
         }
 
         public void EndTradeView()
         {
+            SpaceFocused?.Invoke(null);
             camera?.SetModeFreeOrbit();
         }
 

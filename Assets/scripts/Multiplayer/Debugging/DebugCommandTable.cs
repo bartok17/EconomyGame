@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MonopolyGame.Board;
 using MonopolyGame.Cards;
 using MonopolyGame.Debugging;
+using MonopolyGame.Multiplayer.Camera;
 using MonopolyGame.Multiplayer.Gameplay;
 
 namespace MonopolyGame.Multiplayer.Debugging
@@ -111,6 +112,44 @@ namespace MonopolyGame.Multiplayer.Debugging
                 "Inspect",
                 DebugCommandExecutionMode.Server,
                 args => session.DebugDescribeBoard()));
+
+            console.Add(Command(
+                "tile",
+                "Open the tile details panel for one board space.",
+                "tile <space>",
+                "Inspect",
+                DebugCommandExecutionMode.Local,
+                args => ShowTile(args)));
+        }
+
+        private static DebugCommandResult ShowTile(DebugConsoleArgs args)
+        {
+            if (!args.TryGetInt(0, out int index))
+            {
+                return DebugCommandResult.Fail("Usage: tile <space>");
+            }
+
+            BoardManager board = UnityEngine.Object.FindAnyObjectByType<BoardManager>();
+
+            if (board == null)
+            {
+                return DebugCommandResult.Fail("No board is loaded.");
+            }
+
+            if (index < 0 || index >= board.SpaceCount)
+            {
+                return DebugCommandResult.Fail($"Space must be between 0 and {board.SpaceCount - 1}.");
+            }
+
+            BoardFocusCoordinator focus = UnityEngine.Object.FindAnyObjectByType<BoardFocusCoordinator>();
+
+            if (focus == null)
+            {
+                return DebugCommandResult.Fail("No board focus coordinator is loaded.");
+            }
+
+            focus.FocusSpace(index);
+            return DebugCommandResult.Ok($"Showing tile {index}.");
         }
 
         private static void AddEconomyCommands(MultiplayerGameSessionController session, DebugConsole console)
