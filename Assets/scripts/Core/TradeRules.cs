@@ -299,9 +299,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
             IReadOnlyList<int> recipientSpaces = draft.RecipientSpaces ?? Array.Empty<int>();
 
             bool hasProperties = initiatorSpaces.Count > 0 || recipientSpaces.Count > 0;
-            if (!hasProperties && draft.InitiatorCash == draft.RecipientCash)
+            if (!hasProperties)
             {
-                return TradeValidationResult.Denied("Select at least one property or net cash difference.");
+                return TradeValidationResult.Denied("Select at least one property to trade.");
             }
 
             var seenSpaces = new HashSet<int>();
