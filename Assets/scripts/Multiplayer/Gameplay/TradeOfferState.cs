@@ -27,29 +27,6 @@ namespace MonopolyGame.Multiplayer.Gameplay
             int initiatorCash,
             int recipientCash,
             ulong initiatorPropertyMask,
-            ulong recipientPropertyMask)
-            : this(
-                isActive,
-                offerId,
-                initiatorPawnSlot,
-                recipientPawnSlot,
-                initiatorCash,
-                recipientCash,
-                initiatorPropertyMask,
-                recipientPropertyMask,
-                default,
-                default)
-        {
-        }
-
-        public TradeOfferState(
-            bool isActive,
-            int offerId,
-            int initiatorPawnSlot,
-            int recipientPawnSlot,
-            int initiatorCash,
-            int recipientCash,
-            ulong initiatorPropertyMask,
             ulong recipientPropertyMask,
             FixedString64Bytes initiatorCardIds,
             FixedString64Bytes recipientCardIds)

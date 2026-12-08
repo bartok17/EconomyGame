@@ -27,11 +27,6 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
     public readonly struct TradeParticipantSnapshot
     {
-        public TradeParticipantSnapshot(int pawnSlot, int balance, bool isConnected, bool isEliminated)
-            : this(pawnSlot, balance, isConnected, isEliminated, 0, 5)
-        {
-        }
-
         public TradeParticipantSnapshot(
             int pawnSlot,
             int balance,
@@ -148,17 +143,6 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
     public readonly struct TradeOfferDraft
     {
-        public TradeOfferDraft(
-            int initiatorSlot,
-            int recipientSlot,
-            int initiatorCash,
-            int recipientCash,
-            IReadOnlyList<int> initiatorSpaces,
-            IReadOnlyList<int> recipientSpaces)
-            : this(initiatorSlot, recipientSlot, initiatorCash, recipientCash, initiatorSpaces, recipientSpaces, null, null)
-        {
-        }
-
         public TradeOfferDraft(
             int initiatorSlot,
             int recipientSlot,

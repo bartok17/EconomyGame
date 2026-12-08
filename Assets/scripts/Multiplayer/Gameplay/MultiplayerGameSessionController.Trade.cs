@@ -297,25 +297,6 @@ namespace MonopolyGame.Multiplayer.Gameplay
             int recipientCash,
             IReadOnlyList<int> initiatorSpaceIndices,
             IReadOnlyList<int> recipientSpaceIndices,
-            out string error)
-        {
-            return RequestProposeTrade(
-                recipientPawnSlot,
-                initiatorCash,
-                recipientCash,
-                initiatorSpaceIndices,
-                recipientSpaceIndices,
-                null,
-                null,
-                out error);
-        }
-
-        public bool RequestProposeTrade(
-            int recipientPawnSlot,
-            int initiatorCash,
-            int recipientCash,
-            IReadOnlyList<int> initiatorSpaceIndices,
-            IReadOnlyList<int> recipientSpaceIndices,
             IReadOnlyList<int> initiatorCardInstanceIds,
             IReadOnlyList<int> recipientCardInstanceIds,
             out string error)
@@ -423,27 +404,6 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             CancelTradeServerRpc(offerId);
-        }
-
-        public bool TryProposeTradeOnServer(
-            int initiatorSlot,
-            int recipientSlot,
-            int initiatorCash,
-            int recipientCash,
-            IReadOnlyList<int> initiatorSpaceIndices,
-            IReadOnlyList<int> recipientSpaceIndices,
-            out string error)
-        {
-            return TryProposeTradeOnServer(
-                initiatorSlot,
-                recipientSlot,
-                initiatorCash,
-                recipientCash,
-                initiatorSpaceIndices,
-                recipientSpaceIndices,
-                null,
-                null,
-                out error);
         }
 
         public bool TryProposeTradeOnServer(

@@ -18,6 +18,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         [SerializeField] private GameObject turnMarker;
         [SerializeField] private CanvasGroup canvasGroup;
         
+        private TextMeshProUGUI cardsLabel;
         private Button tradeButton;
         private int boundPawnSlot = -1;
         private ParticipantSessionStatus currentStatus = ParticipantSessionStatus.Connected;
@@ -33,17 +34,22 @@ namespace MonopolyGame.Multiplayer.Gameplay
             ParticipantSessionStatus status = ParticipantSessionStatus.Connected, 
             int jailTurnsRemaining = 0,
             int pawnSlot = -1,
-            bool canTrade = false)
+            bool canTrade = false,
+            string cardsSummary = "")
         {
+            boundPawnSlot = pawnSlot;
+            currentStatus = status;
+            currentIsActivePlayer = isActivePlayer;
+
+            EnsureTradeButton();
+            EnsureCardsLabel();
+            ConfigureLabelLayout();
+                
+            bool outOfMatch = status == ParticipantSessionStatus.Eliminated ||
+                              status == ParticipantSessionStatus.Bankrupt;
+            
             if (nameLabel != null)
             {
-                boundPawnSlot = pawnSlot;
-                currentStatus = status;
-                currentIsActivePlayer = isActivePlayer;
-
-                EnsureTradeButton();
-                ConfigureLabelLayout();
-                
                 nameLabel.text = status switch
                 {
                     ParticipantSessionStatus.Disconnected => $"{displayName} (Offline)",
@@ -56,16 +62,19 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             if (balanceLabel != null)
             {
-                bool outOfMatch = status == ParticipantSessionStatus.Eliminated ||
-                                  status == ParticipantSessionStatus.Bankrupt;
                 balanceLabel.text = outOfMatch ? "—" : balance.ToString("N0");
+            }
+            
+            if (cardsLabel != null)
+            {
+                cardsLabel.text = outOfMatch
+                    ? "—"
+                    : (string.IsNullOrEmpty(cardsSummary) ? "Cards: —" : cardsSummary);
             }
 
             if (turnMarker != null)
             {
-                turnMarker.SetActive(isActivePlayer &&
-                                     status != ParticipantSessionStatus.Eliminated &&
-                                     status != ParticipantSessionStatus.Bankrupt);
+                turnMarker.SetActive(isActivePlayer && !outOfMatch);
             }
             
             SetTradeInteractable(canTrade);
@@ -118,11 +127,16 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         private void ConfigureLabelLayout()
         {
-            ClampLabelWidth(nameLabel);
-            ClampLabelWidth(balanceLabel);
+            ClampLabelRow(nameLabel, yPosition: 23f, height: 21f, TextOverflowModes.Ellipsis);
+            ClampLabelRow(balanceLabel, yPosition: 0f, height: 26f, TextOverflowModes.Overflow);
+            ClampLabelRow(cardsLabel, yPosition: -23f, height: 20f, TextOverflowModes.Ellipsis);
         }
 
-        private static void ClampLabelWidth(TextMeshProUGUI label)
+        private static void ClampLabelRow(
+            TextMeshProUGUI label,
+            float yPosition,
+            float height,
+            TextOverflowModes overflowMode)
         {
             if (label == null)
             {
@@ -130,13 +144,58 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             RectTransform rect = label.rectTransform;
-            if (rect.sizeDelta.x > 210f)
+            float width = Mathf.Min(rect.sizeDelta.x > 0f ? rect.sizeDelta.x : 210f, 210f);
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, yPosition);
+            rect.sizeDelta = new Vector2(width, height);
+
+            label.overflowMode = overflowMode;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+        }
+        
+        private void EnsureCardsLabel()
+        {
+            if (cardsLabel != null)
             {
-                rect.sizeDelta = new Vector2(210f, rect.sizeDelta.y);
+                return;
             }
 
-            label.overflowMode = TextOverflowModes.Ellipsis;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
+            Transform existing = transform.Find("CardsLabel");
+            if (existing != null)
+            {
+                cardsLabel = existing.GetComponent<TextMeshProUGUI>();
+                if (cardsLabel != null)
+                {
+                    return;
+                }
+            }
+
+            var labelObject = new GameObject("CardsLabel", typeof(RectTransform));
+            var rect = (RectTransform)labelObject.transform;
+            rect.SetParent(transform, false);
+            rect.anchorMin = new Vector2(0f, 0.5f);
+            rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(18f, -20f);
+            rect.sizeDelta = new Vector2(210f, 20f);
+
+            cardsLabel = labelObject.AddComponent<TextMeshProUGUI>();
+            cardsLabel.alignment = TextAlignmentOptions.MidlineLeft;
+            cardsLabel.overflowMode = TextOverflowModes.Ellipsis;
+            cardsLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            cardsLabel.raycastTarget = false;
+
+            UIStyleSheet sheet = UIStyleSheetLocator.Instance;
+            if (sheet != null)
+            {
+                sheet.ApplyTextStyle(cardsLabel, TextStyle.Accent);
+            }
+            else if (nameLabel != null)
+            {
+                cardsLabel.font = nameLabel.font;
+                cardsLabel.color = new Color(0.80f, 0.88f, 1.00f);
+            }
+
+            cardsLabel.fontSize = 12f;
         }
 
         private void EnsureTradeButton()

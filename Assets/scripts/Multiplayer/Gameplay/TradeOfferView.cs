@@ -14,14 +14,16 @@ namespace MonopolyGame.Multiplayer.Gameplay
     {
         private const float ComposerWidth = 840f;
         private const float IncomingWidth = 580f;
-        private const float PropertyListHeight = 210f;
+        private const float AssetListHeight = 230f;
         private const float ChipWidth = 156f;
 
         private readonly List<PartnerChip> partnerChips = new List<PartnerChip>();
-        private readonly List<PropertyRow> leftRows = new List<PropertyRow>();
-        private readonly List<PropertyRow> rightRows = new List<PropertyRow>();
+        private readonly List<AssetRow> leftRows = new List<AssetRow>();
+        private readonly List<AssetRow> rightRows = new List<AssetRow>();
         private readonly HashSet<int> selectedInitiatorSpaces = new HashSet<int>();
         private readonly HashSet<int> selectedRecipientSpaces = new HashSet<int>();
+        private readonly HashSet<int> selectedInitiatorCardIds = new HashSet<int>();
+        private readonly HashSet<int> selectedRecipientCardIds = new HashSet<int>();
 
         private MultiplayerGameSessionController session;
         private bool isComposerOpen;
@@ -78,6 +80,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 session.TradeChanged -= HandleSessionChanged;
                 session.TradeRejected -= HandleTradeRejected;
                 session.EconomyChanged -= HandleSessionChanged;
+                session.ActionCardsChanged -= HandleSessionChanged;
                 session.PhaseChanged -= HandlePhaseChanged;
                 session.TurnChanged -= HandleTurnChanged;
                 session.ParticipantsChanged -= HandleSessionChanged;
@@ -93,6 +96,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 session.TradeChanged += HandleSessionChanged;
                 session.TradeRejected += HandleTradeRejected;
                 session.EconomyChanged += HandleSessionChanged;
+                session.ActionCardsChanged += HandleSessionChanged;
                 session.PhaseChanged += HandlePhaseChanged;
                 session.TurnChanged += HandleTurnChanged;
                 session.ParticipantsChanged += HandleSessionChanged;
@@ -143,6 +147,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             selectedInitiatorSpaces.Clear();
             selectedRecipientSpaces.Clear();
+            selectedInitiatorCardIds.Clear();
+            selectedRecipientCardIds.Clear();
             initiatorCash = 0;
             recipientCash = 0;
             pendingRejectionMessage = string.Empty;
@@ -264,6 +270,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 selectedPartnerSlot = partners.Count > 0 ? partners[0].PawnSlot : -1;
                 selectedRecipientSpaces.Clear();
+                selectedRecipientCardIds.Clear();
                 recipientCash = 0;
             }
 
@@ -275,27 +282,56 @@ namespace MonopolyGame.Multiplayer.Gameplay
             initiatorCash = Mathf.Clamp(initiatorCash, 0, Mathf.Max(0, localBalance));
             recipientCash = Mathf.Clamp(recipientCash, 0, Mathf.Max(0, partnerBalance));
 
-            leftHeaderText.text = $"YOU OFFER — {localName} ({localBalance})";
-            rightHeaderText.text = selectedPartnerSlot >= 0
-                ? $"YOU REQUEST — {partnerName} ({partnerBalance})"
-                : "YOU REQUEST";
-
             IReadOnlyList<TradePropertyOption> myProperties = session.GetTradeablePropertiesForSlot(localSlot);
-            PruneUnavailableSelections(myProperties, selectedInitiatorSpaces);
-            RebuildPropertyRows(leftListContent, leftRows, leftEmptyText, myProperties, selectedInitiatorSpaces, isLeftSide: true, "No properties owned");
+            IReadOnlyList<TradeCardOption> myCards = session.GetTradeableActionCardsForSlot(localSlot);
+            PruneUnavailablePropertySelections(myProperties, selectedInitiatorSpaces);
+            PruneUnavailableCardSelections(myCards, selectedInitiatorCardIds);
 
             IReadOnlyList<TradePropertyOption> partnerProperties = selectedPartnerSlot >= 0
                 ? session.GetTradeablePropertiesForSlot(selectedPartnerSlot)
                 : Array.Empty<TradePropertyOption>();
-            PruneUnavailableSelections(partnerProperties, selectedRecipientSpaces);
-            RebuildPropertyRows(
+            IReadOnlyList<TradeCardOption> partnerCards = selectedPartnerSlot >= 0
+                ? session.GetTradeableActionCardsForSlot(selectedPartnerSlot)
+                : Array.Empty<TradeCardOption>();
+            PruneUnavailablePropertySelections(partnerProperties, selectedRecipientSpaces);
+            PruneUnavailableCardSelections(partnerCards, selectedRecipientCardIds);
+
+            int maxHandCards = session.ActionCardHandCapacity;
+            int localPostTradeCards = myCards.Count - selectedInitiatorCardIds.Count + selectedRecipientCardIds.Count;
+            int partnerPostTradeCards = partnerCards.Count - selectedRecipientCardIds.Count + selectedInitiatorCardIds.Count;
+            bool canLocalReceiveMoreCards = localPostTradeCards < maxHandCards;
+            bool canPartnerReceiveMoreCards = selectedPartnerSlot >= 0 && partnerPostTradeCards < maxHandCards;
+
+            leftHeaderText.text = $"YOU OFFER — {localName} ({localBalance} · {myCards.Count}/{maxHandCards} cards)";
+            rightHeaderText.text = selectedPartnerSlot >= 0
+                ? $"YOU REQUEST — {partnerName} ({partnerBalance} · {partnerCards.Count}/{maxHandCards} cards)"
+                : "YOU REQUEST";
+
+            RebuildAssetRows(
+                leftListContent,
+                leftRows,
+                leftEmptyText,
+                myProperties,
+                myCards,
+                selectedInitiatorSpaces,
+                selectedInitiatorCardIds,
+                isLeftSide: true,
+                canPartnerReceiveMoreCards,
+                maxHandCards,
+                "No properties or cards owned");
+
+            RebuildAssetRows(
                 rightListContent,
                 rightRows,
                 rightEmptyText,
                 partnerProperties,
+                partnerCards,
                 selectedRecipientSpaces,
+                selectedRecipientCardIds,
                 isLeftSide: false,
-                selectedPartnerSlot >= 0 ? "No properties owned" : "Select a partner");
+                canLocalReceiveMoreCards,
+                maxHandCards,
+                selectedPartnerSlot >= 0 ? "No properties or cards owned" : "Select a partner");
 
             leftCashValueText.text = $"Cash offer: {initiatorCash}";
             rightCashValueText.text = $"Cash request: {recipientCash}";
@@ -307,17 +343,33 @@ namespace MonopolyGame.Multiplayer.Gameplay
             offeredSpaces.Sort();
             requestedSpaces.Sort();
 
-            draftSummaryText.text =
-                $"Give: {FormatBundleInline(initiatorCash, offeredSpaces)}   |   Receive: {FormatBundleInline(recipientCash, requestedSpaces)}";
+            var offeredCards = new List<int>(selectedInitiatorCardIds);
+            var requestedCards = new List<int>(selectedRecipientCardIds);
+            offeredCards.Sort();
+            requestedCards.Sort();
 
-            TradeValidationResult check = ValidateDraftLocally(localSlot, offeredSpaces, requestedSpaces);
+            draftSummaryText.text =
+                $"Give: {FormatBundleInline(initiatorCash, offeredSpaces, offeredCards, localSlot)}   |   " +
+                $"Receive: {FormatBundleInline(recipientCash, requestedSpaces, requestedCards, selectedPartnerSlot)}";
+
+            TradeValidationResult check = ValidateDraftLocally(
+                localSlot,
+                offeredSpaces,
+                requestedSpaces,
+                offeredCards,
+                requestedCards,
+                myCards,
+                partnerCards);
             sendOfferButton.interactable = check.Allowed;
 
             if (!string.IsNullOrEmpty(pendingRejectionMessage))
             {
                 draftErrorText.text = pendingRejectionMessage;
             }
-            else if (!check.Allowed && (offeredSpaces.Count > 0 || requestedSpaces.Count > 0 || initiatorCash > 0 || recipientCash > 0))
+            else if (!check.Allowed &&
+                     (offeredSpaces.Count > 0 || requestedSpaces.Count > 0 ||
+                      offeredCards.Count > 0 || requestedCards.Count > 0 ||
+                      initiatorCash > 0 || recipientCash > 0))
             {
                 draftErrorText.text = check.Reason;
             }
@@ -345,10 +397,15 @@ namespace MonopolyGame.Multiplayer.Gameplay
             var requestedSpaces = new List<int>();
             offer.GetInitiatorSpaceIndices(spaceCount, offeredSpaces);
             offer.GetRecipientSpaceIndices(spaceCount, requestedSpaces);
+            
+            var offeredCards = new List<int>();
+            var requestedCards = new List<int>();
+            offer.GetInitiatorCardIds(offeredCards);
+            offer.GetRecipientCardIds(requestedCards);
 
             waitingDetailsText.text =
-                $"You give:\n{FormatBundleMultiline(offer.InitiatorCash, offeredSpaces)}\n\n" +
-                $"You receive:\n{FormatBundleMultiline(offer.RecipientCash, requestedSpaces)}";
+                $"You give:\n{FormatBundleMultiline(offer.InitiatorCash, offeredSpaces, offeredCards, offer.InitiatorPawnSlot)}\n\n" +
+                $"You receive:\n{FormatBundleMultiline(offer.RecipientCash, requestedSpaces, requestedCards, offer.RecipientPawnSlot)}";
         }
 
         private void RefreshIncomingModal()
@@ -363,9 +420,14 @@ namespace MonopolyGame.Multiplayer.Gameplay
             var recipientSpaces = new List<int>();
             offer.GetInitiatorSpaceIndices(spaceCount, initiatorSpaces);
             offer.GetRecipientSpaceIndices(spaceCount, recipientSpaces);
+            
+            var initiatorCards = new List<int>();
+            var recipientCards = new List<int>();
+            offer.GetInitiatorCardIds(initiatorCards);
+            offer.GetRecipientCardIds(recipientCards);
 
-            incomingReceiveText.text = FormatBundleMultiline(offer.InitiatorCash, initiatorSpaces);
-            incomingGiveText.text = FormatBundleMultiline(offer.RecipientCash, recipientSpaces);
+            incomingReceiveText.text = FormatBundleMultiline(offer.InitiatorCash, initiatorSpaces, initiatorCards, offer.InitiatorPawnSlot);
+            incomingGiveText.text = FormatBundleMultiline(offer.RecipientCash, recipientSpaces, recipientCards, offer.RecipientPawnSlot);
 
             incomingErrorText.text = pendingRejectionMessage;
             incomingErrorText.gameObject.SetActive(!string.IsNullOrEmpty(pendingRejectionMessage));
@@ -376,13 +438,21 @@ namespace MonopolyGame.Multiplayer.Gameplay
             declineButton.interactable = offer.HasActiveOffer;
         }
 
-        private TradeValidationResult ValidateDraftLocally(int localSlot, List<int> offeredSpaces, List<int> requestedSpaces)
+        private TradeValidationResult ValidateDraftLocally(
+            int localSlot,
+            List<int> offeredSpaces,
+            List<int> requestedSpaces,
+            List<int> offeredCards,
+            List<int> requestedCards,
+            IReadOnlyList<TradeCardOption> myCards,
+            IReadOnlyList<TradeCardOption> partnerCards)
         {
             if (selectedPartnerSlot < 0)
             {
                 return TradeValidationResult.Denied("Select a trade partner.");
             }
 
+            int maxHandCards = session.ActionCardHandCapacity;
             var participants = new List<TradeParticipantSnapshot>();
             IReadOnlyList<PlayerEconomyState> economyStates = session.GetPlayerEconomyStates();
             for (int i = 0; i < economyStates.Count; i++)
@@ -393,7 +463,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     state.PawnSlot,
                     state.Balance,
                     status == ParticipantSessionStatus.Connected,
-                    status == ParticipantSessionStatus.Eliminated || status == ParticipantSessionStatus.Bankrupt));
+                    status == ParticipantSessionStatus.Eliminated || status == ParticipantSessionStatus.Bankrupt,
+                    session.GetPlayerActionCards(state.PawnSlot).Count,
+                    maxHandCards));
             }
 
             var properties = new List<TradePropertySnapshot>();
@@ -402,6 +474,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             IReadOnlyList<TradePropertyOption> partnerProps = session.GetTradeablePropertiesForSlot(selectedPartnerSlot);
             AddPropertySnapshots(partnerProps, selectedPartnerSlot, properties);
+            
+            var cards = new List<TradeCardSnapshot>(myCards.Count + partnerCards.Count);
+            AddCardSnapshots(myCards, localSlot, cards);
+            AddCardSnapshots(partnerCards, selectedPartnerSlot, cards);
 
             return TradeRules.ValidateOffer(
                 new TradeOfferDraft(
@@ -410,7 +486,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     initiatorCash,
                     recipientCash,
                     offeredSpaces,
-                    requestedSpaces),
+                    requestedSpaces,
+                    offeredCards,
+                    requestedCards),
                 participants,
                 properties,
                 session.IsInitialized,
@@ -420,7 +498,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 session.HasActiveTradeOffer,
                 session.CurrentPhase,
                 session.CurrentTurnIndex,
-                validateInitiationWindow: true);
+                validateInitiationWindow: true,
+                cards: cards);
         }
 
         private static void AddPropertySnapshots(
@@ -440,6 +519,17 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     isTradeableType: true));
             }
         }
+        
+        private static void AddCardSnapshots(
+            IReadOnlyList<TradeCardOption> options,
+            int ownerSlot,
+            List<TradeCardSnapshot> buffer)
+        {
+            for (int i = 0; i < options.Count; i++)
+            {
+                buffer.Add(new TradeCardSnapshot(options[i].InstanceId, ownerSlot));
+            }
+        }
 
         private void HandlePartnerClicked(int pawnSlot)
         {
@@ -450,6 +540,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             selectedPartnerSlot = pawnSlot;
             selectedRecipientSpaces.Clear();
+            selectedRecipientCardIds.Clear();
             recipientCash = 0;
             pendingRejectionMessage = string.Empty;
             Refresh();
@@ -461,6 +552,18 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (!set.Add(spaceIndex))
             {
                 set.Remove(spaceIndex);
+            }
+
+            pendingRejectionMessage = string.Empty;
+            Refresh();
+        }
+        
+        private void HandleCardToggled(bool isLeftSide, int cardInstanceId)
+        {
+            HashSet<int> set = isLeftSide ? selectedInitiatorCardIds : selectedRecipientCardIds;
+            if (!set.Add(cardInstanceId))
+            {
+                set.Remove(cardInstanceId);
             }
 
             pendingRejectionMessage = string.Empty;
@@ -498,17 +601,24 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 return;
             }
 
-            var offered = new List<int>(selectedInitiatorSpaces);
-            var requested = new List<int>(selectedRecipientSpaces);
-            offered.Sort();
-            requested.Sort();
+            var offeredSpaces = new List<int>(selectedInitiatorSpaces);
+            var requestedSpaces = new List<int>(selectedRecipientSpaces);
+            offeredSpaces.Sort();
+            requestedSpaces.Sort();
+
+            var offeredCards = new List<int>(selectedInitiatorCardIds);
+            var requestedCards = new List<int>(selectedRecipientCardIds);
+            offeredCards.Sort();
+            requestedCards.Sort();
 
             if (session.RequestProposeTrade(
                     selectedPartnerSlot,
                     initiatorCash,
                     recipientCash,
-                    offered,
-                    requested,
+                    offeredSpaces,
+                    requestedSpaces,
+                    offeredCards,
+                    requestedCards,
                     out string error))
             {
                 isComposerOpen = false;
@@ -591,7 +701,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             composerPanel = CreateModalPanel(overlayRoot, "TradeComposerPanel", ComposerWidth, sheet);
 
             RectTransform header = CreateRow(composerPanel, "Header", 38f);
-            ConfigureHorizontal(header, 8f, expandWidth: true);
+            ConfigureHorizontal(header, 8f, expandWidth: false);
             composerTitleText = CreateText(header, "Title", "Propose Trade", TextStyle.Title);
             SetFlexibleWidth(composerTitleText.gameObject, 1f);
             composerCloseButton = CreateButton(header, "Close", "X", ButtonRole.Neutral, new Vector2(36f, 34f), CloseComposer, sheet);
@@ -705,8 +815,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             headerText = CreateText(column, "Header", string.Empty, TextStyle.Caption);
             headerText.alignment = TextAlignmentOptions.Center;
+            headerText.overflowMode = TextOverflowModes.Ellipsis;
+            headerText.textWrappingMode = TextWrappingModes.NoWrap;
 
-            listContent = CreateScrollableList(column, "PropertyScroll", PropertyListHeight, sheet, out emptyText);
+            listContent = CreateScrollableList(column, "AssetScroll", AssetListHeight, sheet, out emptyText);
 
             cashValueText = CreateText(column, "CashValue", "Cash: 0", TextStyle.Balance);
             cashValueText.alignment = TextAlignmentOptions.Center;
@@ -846,13 +958,17 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
         }
 
-        private void RebuildPropertyRows(
+        private void RebuildAssetRows(
             RectTransform listContent,
-            List<PropertyRow> rowCache,
+            List<AssetRow> rowCache,
             TextMeshProUGUI emptyLabel,
-            IReadOnlyList<TradePropertyOption> options,
-            HashSet<int> selectedSet,
+            IReadOnlyList<TradePropertyOption> properties,
+            IReadOnlyList<TradeCardOption> cards,
+            HashSet<int> selectedSpaceSet,
+            HashSet<int> selectedCardSet,
             bool isLeftSide,
+            bool canReceiverReceiveMoreCards,
+            int maxHandCards,
             string emptyMessage)
         {
             for (int i = rowCache.Count - 1; i >= 0; i--)
@@ -865,7 +981,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             rowCache.Clear();
 
-            bool hasAny = options != null && options.Count > 0;
+            bool hasProperties = properties != null && properties.Count > 0;
+            bool hasCards = cards != null && cards.Count > 0;
+            bool hasAny = hasProperties || hasCards;
+
             emptyLabel.gameObject.SetActive(!hasAny);
             if (!hasAny)
             {
@@ -875,73 +994,148 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             UIStyleSheet sheet = UIStyleSheetLocator.Instance;
 
-            for (int i = 0; i < options.Count; i++)
+            if (hasProperties)
             {
-                TradePropertyOption option = options[i];
-                bool isSelected = option.IsTradeable && selectedSet.Contains(option.SpaceIndex);
-
-                RectTransform rowRect = CreateChild(listContent, $"Prop_{option.SpaceIndex}");
-                var rowElement = rowRect.gameObject.AddComponent<LayoutElement>();
-                rowElement.minHeight = 36f;
-                rowElement.preferredHeight = 36f;
-
-                var rowBg = rowRect.gameObject.AddComponent<Image>();
-                Color unselectedBg = sheet != null ? sheet.GetImageColor(ImageRole.PanelBackground) : new Color(0.08f, 0.10f, 0.13f, 0.92f);
-                Color selectedBg = sheet != null ? sheet.GetButtonColor(ButtonRole.Primary) : new Color(0.22f, 0.52f, 0.92f, 1f);
-                selectedBg.a = 0.85f;
-                rowBg.color = isSelected ? selectedBg : unselectedBg;
-
-                var button = rowRect.gameObject.AddComponent<Button>();
-                button.targetGraphic = rowBg;
-                button.interactable = option.IsTradeable;
-
-                int capturedSpace = option.SpaceIndex;
-                button.onClick.AddListener(() => HandlePropertyToggled(isLeftSide, capturedSpace));
-
-                var hLayout = rowRect.gameObject.AddComponent<HorizontalLayoutGroup>();
-                hLayout.padding = new RectOffset(6, 8, 4, 4);
-                hLayout.spacing = 8f;
-                hLayout.childAlignment = TextAnchor.MiddleLeft;
-                hLayout.childControlWidth = true;
-                hLayout.childControlHeight = true;
-                hLayout.childForceExpandWidth = false;
-                hLayout.childForceExpandHeight = true;
-
-                RectTransform swatchRect = CreateChild(rowRect, "Swatch");
-                var swatchElement = swatchRect.gameObject.AddComponent<LayoutElement>();
-                swatchElement.minWidth = 8f;
-                swatchElement.preferredWidth = 8f;
-                var swatchImage = swatchRect.gameObject.AddComponent<Image>();
-                swatchImage.color = session.GetPropertyGroupColor(option.SpaceIndex);
-                swatchImage.raycastTarget = false;
-
-                string suffix = !option.IsTradeable
-                    ? " [buildings]"
-                    : $" (${option.Price})";
-                TextMeshProUGUI nameLabel = CreateText(
-                    rowRect,
-                    "Label",
-                    $"{option.DisplayName}{suffix}",
-                    option.IsTradeable ? TextStyle.Body : TextStyle.Muted);
-                nameLabel.fontSize = 15f;
-                nameLabel.overflowMode = TextOverflowModes.Ellipsis;
-                nameLabel.textWrappingMode = TextWrappingModes.NoWrap;
-                SetFlexibleWidth(nameLabel.gameObject, 1f);
-
-                if (isSelected)
+                AddSectionLabel(listContent, rowCache, "PROPERTIES");
+                for (int i = 0; i < properties.Count; i++)
                 {
-                    TextMeshProUGUI badge = CreateText(rowRect, "Badge", isLeftSide ? "OFFER" : "ASK", TextStyle.Caption);
-                    badge.fontSize = 13f;
-                    badge.alignment = TextAlignmentOptions.Right;
-                    badge.textWrappingMode = TextWrappingModes.NoWrap;
-                    badge.color = sheet != null ? sheet.ButtonTextColor : Color.white;
-                }
+                    TradePropertyOption option = properties[i];
+                    bool isSelected = option.IsTradeable && selectedSpaceSet.Contains(option.SpaceIndex);
+                    string suffix = !option.IsTradeable
+                        ? " [buildings]"
+                        : $" (${option.Price})";
 
-                rowCache.Add(new PropertyRow { Root = rowRect });
+                    int capturedSpace = option.SpaceIndex;
+                    CreateSelectableRow(
+                        listContent,
+                        rowCache,
+                        $"Prop_{option.SpaceIndex}",
+                        session.GetPropertyGroupColor(option.SpaceIndex),
+                        $"{option.DisplayName}{suffix}",
+                        isSelected,
+                        option.IsTradeable,
+                        isLeftSide,
+                        () => HandlePropertyToggled(isLeftSide, capturedSpace),
+                        sheet);
+                }
+            }
+
+            if (hasCards)
+            {
+                string cardHeader = cards.Count >= maxHandCards
+                    ? $"ACTION CARDS ({cards.Count}/{maxHandCards} — FULL)"
+                    : $"ACTION CARDS ({cards.Count}/{maxHandCards})";
+                AddSectionLabel(listContent, rowCache, cardHeader);
+
+                for (int i = 0; i < cards.Count; i++)
+                {
+                    TradeCardOption card = cards[i];
+                    bool isSelected = selectedCardSet.Contains(card.InstanceId);
+                    bool canToggle = selectedPartnerSlot >= 0 && (isSelected || canReceiverReceiveMoreCards);
+
+                    string suffix = !isSelected && selectedPartnerSlot >= 0 && !canReceiverReceiveMoreCards
+                        ? (isLeftSide ? " [partner hand full]" : " [your hand full]")
+                        : (card.IsPassive ? " (Passive)" : " (Active)");
+
+                    Color swatchColor = card.IsPassive
+                        ? new Color(0.92f, 0.72f, 0.24f)
+                        : new Color(0.28f, 0.78f, 0.86f);
+
+                    int capturedCardId = card.InstanceId;
+                    CreateSelectableRow(
+                        listContent,
+                        rowCache,
+                        $"Card_{card.InstanceId}",
+                        swatchColor,
+                        $"{card.DisplayName}{suffix}",
+                        isSelected,
+                        canToggle,
+                        isLeftSide,
+                        () => HandleCardToggled(isLeftSide, capturedCardId),
+                        sheet);
+                }
             }
         }
+        
+        private static void AddSectionLabel(RectTransform listContent, List<AssetRow> rowCache, string caption)
+        {
+            TextMeshProUGUI label = CreateText(listContent, $"Section_{caption}", caption, TextStyle.Muted);
+            label.fontSize = 12f;
+            label.alignment = TextAlignmentOptions.Left;
+            var element = label.gameObject.AddComponent<LayoutElement>();
+            element.minHeight = 20f;
+            element.preferredHeight = 20f;
+            rowCache.Add(new AssetRow { Root = label.rectTransform });
+        }
+        
+        private static void CreateSelectableRow(
+            RectTransform listContent,
+            List<AssetRow> rowCache,
+            string rowName,
+            Color swatchColor,
+            string labelText,
+            bool isSelected,
+            bool interactable,
+            bool isLeftSide,
+            UnityAction onClick,
+            UIStyleSheet sheet)
+        {
+            RectTransform rowRect = CreateChild(listContent, rowName);
+            var rowElement = rowRect.gameObject.AddComponent<LayoutElement>();
+            rowElement.minHeight = 36f;
+            rowElement.preferredHeight = 36f;
 
-        private string FormatBundleInline(int cash, List<int> spaceIndices)
+            var rowBg = rowRect.gameObject.AddComponent<Image>();
+            Color unselectedBg = sheet != null ? sheet.GetImageColor(ImageRole.PanelBackground) : new Color(0.08f, 0.10f, 0.13f, 0.92f);
+            Color selectedBg = sheet != null ? sheet.GetButtonColor(ButtonRole.Primary) : new Color(0.22f, 0.52f, 0.92f, 1f);
+            selectedBg.a = 0.85f;
+            rowBg.color = isSelected ? selectedBg : unselectedBg;
+
+            var button = rowRect.gameObject.AddComponent<Button>();
+            button.targetGraphic = rowBg;
+            button.interactable = interactable;
+            button.onClick.AddListener(onClick);
+
+            var hLayout = rowRect.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hLayout.padding = new RectOffset(6, 8, 4, 4);
+            hLayout.spacing = 8f;
+            hLayout.childAlignment = TextAnchor.MiddleLeft;
+            hLayout.childControlWidth = true;
+            hLayout.childControlHeight = true;
+            hLayout.childForceExpandWidth = false;
+            hLayout.childForceExpandHeight = true;
+
+            RectTransform swatchRect = CreateChild(rowRect, "Swatch");
+            var swatchElement = swatchRect.gameObject.AddComponent<LayoutElement>();
+            swatchElement.minWidth = 8f;
+            swatchElement.preferredWidth = 8f;
+            var swatchImage = swatchRect.gameObject.AddComponent<Image>();
+            swatchImage.color = swatchColor;
+            swatchImage.raycastTarget = false;
+
+            TextMeshProUGUI nameLabel = CreateText(
+                rowRect,
+                "Label",
+                labelText,
+                interactable || isSelected ? TextStyle.Body : TextStyle.Muted);
+            nameLabel.fontSize = 15f;
+            nameLabel.overflowMode = TextOverflowModes.Ellipsis;
+            nameLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            SetFlexibleWidth(nameLabel.gameObject, 1f);
+
+            if (isSelected)
+            {
+                TextMeshProUGUI badge = CreateText(rowRect, "Badge", isLeftSide ? "OFFER" : "ASK", TextStyle.Caption);
+                badge.fontSize = 13f;
+                badge.alignment = TextAlignmentOptions.Right;
+                badge.textWrappingMode = TextWrappingModes.NoWrap;
+                badge.color = sheet != null ? sheet.ButtonTextColor : Color.white;
+            }
+
+            rowCache.Add(new AssetRow { Root = rowRect });
+        }
+
+        private string FormatBundleInline(int cash, List<int> spaceIndices, List<int> cardIds, int ownerSlot)
         {
             var parts = new List<string>();
             if (cash > 0)
@@ -954,11 +1148,16 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 string spaceName = session != null ? session.GetBoardSpaceName(spaceIndices[i]) : $"#{spaceIndices[i]}";
                 parts.Add(string.IsNullOrWhiteSpace(spaceName) ? $"Space {spaceIndices[i]}" : spaceName);
             }
+            
+            for (int i = 0; i < cardIds.Count; i++)
+            {
+                parts.Add($"{ResolveCardDisplayName(ownerSlot, cardIds[i])} (Card)");
+            }
 
             return parts.Count > 0 ? string.Join(", ", parts) : "Nothing";
         }
 
-        private string FormatBundleMultiline(int cash, List<int> spaceIndices)
+        private string FormatBundleMultiline(int cash, List<int> spaceIndices, List<int> cardIds, int ownerSlot)
         {
             var lines = new List<string>();
             if (cash > 0)
@@ -974,6 +1173,26 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             return lines.Count > 0 ? string.Join("\n", lines) : "Nothing";
         }
+        
+        private string ResolveCardDisplayName(int ownerSlot, int instanceId)
+        {
+            if (session != null && ownerSlot >= 0)
+            {
+                IReadOnlyList<ActionCardHandEntry> hand = session.GetPlayerActionCards(ownerSlot);
+                for (int i = 0; i < hand.Count; i++)
+                {
+                    if (hand[i].InstanceId == instanceId)
+                    {
+                        string displayName = hand[i].DisplayName.ToString();
+                        return string.IsNullOrWhiteSpace(displayName)
+                            ? hand[i].CardId.ToString()
+                            : displayName;
+                    }
+                }
+            }
+
+            return $"Card #{instanceId}";
+        }
 
         private static bool ContainsPartner(IReadOnlyList<CardPlayerState> partners, int pawnSlot)
         {
@@ -988,7 +1207,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             return false;
         }
 
-        private static void PruneUnavailableSelections(IReadOnlyList<TradePropertyOption> options, HashSet<int> selected)
+        private static void PruneUnavailablePropertySelections(IReadOnlyList<TradePropertyOption> options, HashSet<int> selected)
         {
             if (selected.Count == 0)
             {
@@ -1005,6 +1224,22 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             selected.RemoveWhere(space => !validSpaces.Contains(space));
+        }
+        
+        private static void PruneUnavailableCardSelections(IReadOnlyList<TradeCardOption> options, HashSet<int> selected)
+        {
+            if (selected.Count == 0)
+            {
+                return;
+            }
+
+            var validIds = new HashSet<int>();
+            for (int i = 0; i < options.Count; i++)
+            {
+                validIds.Add(options[i].InstanceId);
+            }
+
+            selected.RemoveWhere(id => !validIds.Contains(id));
         }
 
         private static void UpdateCashButtonStates(Button[] buttons, int currentCash, int maxCash)
@@ -1257,7 +1492,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             public RectTransform Root;
         }
 
-        private sealed class PropertyRow
+        private sealed class AssetRow
         {
             public RectTransform Root;
         }

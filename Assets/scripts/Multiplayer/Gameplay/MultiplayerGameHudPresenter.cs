@@ -255,6 +255,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             session.TurnChanged += HandleTurnChanged;
             session.DiceRolled += HandleDiceRolled;
             session.EconomyChanged += HandleEconomyChanged;
+            session.ActionCardsChanged += HandleActionCardsChanged;
             session.CardResolutionChanged += HandleCardResolutionChanged;
             session.PaymentsChanged += HandlePaymentsChanged;
             session.ParticipantsChanged += HandleParticipantsChanged;
@@ -311,6 +312,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 session.TurnChanged -= HandleTurnChanged;
                 session.DiceRolled -= HandleDiceRolled;
                 session.EconomyChanged -= HandleEconomyChanged;
+                session.ActionCardsChanged -= HandleActionCardsChanged;
                 session.CardResolutionChanged -= HandleCardResolutionChanged;
                 session.PaymentsChanged -= HandlePaymentsChanged;
                 session.ParticipantsChanged -= HandleParticipantsChanged;
@@ -483,6 +485,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
             RefreshDashboard();
             UpdateControls();
         }
+        
+        private void HandleActionCardsChanged()
+        {
+            RefreshPlayerRail();
+        }
 
         private void HandleCardResolutionChanged()
         {
@@ -596,7 +603,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     status,
                     jailTurns,
                     state.PawnSlot,
-                    canInitiateTrade);
+                    canInitiateTrade,
+                    BuildPlayerCardsSummary(state.PawnSlot));
                 playerEntries[entryIndex].SetVisible(true);
                 entryIndex++;
             }
@@ -610,6 +618,30 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 playerEntries[entryIndex].SetVisible(false);
             }
+        }
+
+        private string BuildPlayerCardsSummary(int pawnSlot)
+        {
+            if (session == null)
+            {
+                return string.Empty;
+            }
+
+            IReadOnlyList<ActionCardHandEntry> cards = session.GetPlayerActionCards(pawnSlot);
+            int capacity = session.ActionCardHandCapacity;
+            if (cards.Count == 0)
+            {
+                return $"Cards: 0/{capacity}";
+            }
+
+            string[] names = new string[cards.Count];
+            for (int i = 0; i < cards.Count; i++)
+            {
+                string displayName = cards[i].DisplayName.ToString();
+                names[i] = string.IsNullOrWhiteSpace(displayName) ? cards[i].CardId.ToString() : displayName;
+            }
+
+            return $"Cards ({cards.Count}/{capacity}): {string.Join(", ", names)}";
         }
 
         private void UpdateTurnText(int turnIndex, string activePlayerName)
