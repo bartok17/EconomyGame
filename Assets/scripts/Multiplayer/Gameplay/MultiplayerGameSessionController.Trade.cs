@@ -27,9 +27,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
             NetworkVariableReadPermission.Everyone,
             NetworkVariableWritePermission.Server);
 
+        private NetworkList<ActionCardHandEntry> allActionCardHandsNet;
         private int nextTradeOfferId = 1;
         private bool tradeCallbacksRegistered;
         private bool isExecutingTradeTransfer;
+        private bool isSyncingActionCardHandsNet;
         private BoardTileTemplate cachedBoardTemplate;
 
         public event Action TradeChanged;
@@ -70,6 +72,37 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
                 return GetTradePartnersForSlot(localSlot).Count > 0;
             }
+        }
+        
+        public IReadOnlyList<ActionCardHandEntry> GetPlayerActionCards(int pawnSlot)
+        {
+            if (pawnSlot < 0)
+            {
+                return Array.Empty<ActionCardHandEntry>();
+            }
+
+            if (IsServer && _actionCardService != null && _actionCardService.IsInitialized)
+            {
+                return _actionCardService.GetHandEntries(pawnSlot);
+            }
+
+            var result = new List<ActionCardHandEntry>();
+            if (allActionCardHandsNet == null)
+            {
+                return result;
+            }
+
+            for (int i = 0; i < allActionCardHandsNet.Count; i++)
+            {
+                ActionCardHandEntry entry = allActionCardHandsNet[i];
+                if (entry.PawnSlot == pawnSlot)
+                {
+                    result.Add(entry);
+                }
+            }
+
+            result.Sort((a, b) => a.InstanceId.CompareTo(b.InstanceId));
+            return result;
         }
 
         public IReadOnlyList<CardPlayerState> GetTradePartnerCandidates()
@@ -159,6 +192,53 @@ namespace MonopolyGame.Multiplayer.Gameplay
             result.Sort((a, b) => a.SpaceIndex.CompareTo(b.SpaceIndex));
             return result;
         }
+        
+        public IReadOnlyList<TradeCardOption> GetTradeableActionCardsForSlot(int pawnSlot)
+        {
+            var result = new List<TradeCardOption>();
+            if (pawnSlot < 0)
+            {
+                return result;
+            }
+
+            IReadOnlyList<ActionCardHandEntry> entries = GetPlayerActionCards(pawnSlot);
+            for (int i = 0; i < entries.Count; i++)
+            {
+                ActionCardHandEntry entry = entries[i];
+                string cardId = entry.CardId.ToString();
+                bool hasDef = ActionCardCatalog.TryGetDefinition(cardId, out ActionCardDefinition definition);
+                bool isPassive = hasDef && definition.Timing == CardTiming.Passive;
+
+                string displayName = entry.DisplayName.ToString();
+                if (string.IsNullOrWhiteSpace(displayName))
+                {
+                    displayName = hasDef ? definition.DisplayName : cardId;
+                }
+
+                string shortLabel = entry.ShortLabel.ToString();
+                if (string.IsNullOrWhiteSpace(shortLabel) && hasDef)
+                {
+                    shortLabel = definition.ShortLabel;
+                }
+
+                string description = entry.Description.ToString();
+                if (string.IsNullOrWhiteSpace(description) && hasDef)
+                {
+                    description = definition.Description;
+                }
+
+                result.Add(new TradeCardOption(
+                    entry.InstanceId,
+                    cardId,
+                    displayName,
+                    shortLabel,
+                    description,
+                    isPassive));
+            }
+
+            result.Sort((a, b) => a.InstanceId.CompareTo(b.InstanceId));
+            return result;
+        }
 
         public string GetPlayerDisplayName(int pawnSlot)
         {
@@ -219,6 +299,27 @@ namespace MonopolyGame.Multiplayer.Gameplay
             IReadOnlyList<int> recipientSpaceIndices,
             out string error)
         {
+            return RequestProposeTrade(
+                recipientPawnSlot,
+                initiatorCash,
+                recipientCash,
+                initiatorSpaceIndices,
+                recipientSpaceIndices,
+                null,
+                null,
+                out error);
+        }
+
+        public bool RequestProposeTrade(
+            int recipientPawnSlot,
+            int initiatorCash,
+            int recipientCash,
+            IReadOnlyList<int> initiatorSpaceIndices,
+            IReadOnlyList<int> recipientSpaceIndices,
+            IReadOnlyList<int> initiatorCardInstanceIds,
+            IReadOnlyList<int> recipientCardInstanceIds,
+            out string error)
+        {
             int localSlot = GetLocalPawnSlot();
             if (localSlot < 0)
             {
@@ -233,6 +334,13 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 return false;
             }
 
+            if (!TradeOfferState.TryEncodeCardIds(initiatorCardInstanceIds, out FixedString64Bytes initiatorCards) ||
+                !TradeOfferState.TryEncodeCardIds(recipientCardInstanceIds, out FixedString64Bytes recipientCards))
+            {
+                error = "Invalid action card selection.";
+                return false;
+            }
+
             TradeValidationResult check = ValidateTradeProposalData(
                 localSlot,
                 recipientPawnSlot,
@@ -240,6 +348,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 recipientCash,
                 initiatorSpaceIndices,
                 recipientSpaceIndices,
+                initiatorCardInstanceIds,
+                recipientCardInstanceIds,
                 validateInitiationWindow: true);
 
             if (!check.Allowed)
@@ -257,10 +367,19 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     recipientCash,
                     initiatorSpaceIndices,
                     recipientSpaceIndices,
+                    initiatorCardInstanceIds,
+                    recipientCardInstanceIds,
                     out error);
             }
 
-            ProposeTradeServerRpc(recipientPawnSlot, initiatorCash, recipientCash, initiatorMask, recipientMask);
+            ProposeTradeServerRpc(
+                recipientPawnSlot,
+                initiatorCash,
+                recipientCash,
+                initiatorMask,
+                recipientMask,
+                initiatorCards,
+                recipientCards);
             error = string.Empty;
             return true;
         }
@@ -315,6 +434,29 @@ namespace MonopolyGame.Multiplayer.Gameplay
             IReadOnlyList<int> recipientSpaceIndices,
             out string error)
         {
+            return TryProposeTradeOnServer(
+                initiatorSlot,
+                recipientSlot,
+                initiatorCash,
+                recipientCash,
+                initiatorSpaceIndices,
+                recipientSpaceIndices,
+                null,
+                null,
+                out error);
+        }
+
+        public bool TryProposeTradeOnServer(
+            int initiatorSlot,
+            int recipientSlot,
+            int initiatorCash,
+            int recipientCash,
+            IReadOnlyList<int> initiatorSpaceIndices,
+            IReadOnlyList<int> recipientSpaceIndices,
+            IReadOnlyList<int> initiatorCardInstanceIds,
+            IReadOnlyList<int> recipientCardInstanceIds,
+            out string error)
+        {
             if (!IsServer)
             {
                 error = "Only the server can create trade offers.";
@@ -328,6 +470,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 recipientCash,
                 initiatorSpaceIndices,
                 recipientSpaceIndices,
+                initiatorCardInstanceIds,
+                recipientCardInstanceIds,
                 validateInitiationWindow: true);
 
             if (!check.Allowed)
@@ -342,6 +486,13 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 error = "Selected properties could not be encoded.";
                 return false;
             }
+            
+            if (!TradeOfferState.TryEncodeCardIds(initiatorCardInstanceIds, out FixedString64Bytes initiatorCards) ||
+                !TradeOfferState.TryEncodeCardIds(recipientCardInstanceIds, out FixedString64Bytes recipientCards))
+            {
+                error = "Selected action cards could not be encoded.";
+                return false;
+            }
 
             int offerId = nextTradeOfferId++;
             activeTradeOfferNet.Value = new TradeOfferState(
@@ -352,7 +503,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 initiatorCash: initiatorCash,
                 recipientCash: recipientCash,
                 initiatorPropertyMask: initiatorMask,
-                recipientPropertyMask: recipientMask);
+                recipientPropertyMask: recipientMask,
+                initiatorCardIds: initiatorCards,
+                recipientCardIds: recipientCards);
 
             string initiatorName = GetPlayerDisplayName(initiatorSlot);
             string recipientName = GetPlayerDisplayName(recipientSlot);
@@ -444,6 +597,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             int recipientCash,
             ulong initiatorPropertyMask,
             ulong recipientPropertyMask,
+            FixedString64Bytes initiatorCardIds,
+            FixedString64Bytes recipientCardIds,
             ServerRpcParams serverRpcParams = default)
         {
             if (!IsServer)
@@ -471,6 +626,15 @@ namespace MonopolyGame.Multiplayer.Gameplay
             var recipientSpaces = new List<int>();
             TradeOfferState.DecodePropertyMask(initiatorPropertyMask, spaceCount, initiatorSpaces);
             TradeOfferState.DecodePropertyMask(recipientPropertyMask, spaceCount, recipientSpaces);
+            
+            var initiatorCards = new List<int>();
+            var recipientCards = new List<int>();
+            if (!TradeOfferState.TryDecodeCardIds(initiatorCardIds, initiatorCards) ||
+                !TradeOfferState.TryDecodeCardIds(recipientCardIds, recipientCards))
+            {
+                SendTradeRejectedToClient(senderClientId, "Invalid action card in trade proposal.");
+                return;
+            }
 
             if (!TryProposeTradeOnServer(
                     sender.TurnIndex,
@@ -479,6 +643,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     recipientCash,
                     initiatorSpaces,
                     recipientSpaces,
+                    initiatorCards,
+                    recipientCards,
                     out string error))
             {
                 SendTradeRejectedToClient(senderClientId, error);
@@ -556,6 +722,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
             CleanupTradeCallbacks();
 
             activeTradeOfferNet.OnValueChanged += HandleActiveTradeOfferChanged;
+            if (allActionCardHandsNet != null)
+            {
+                allActionCardHandsNet.OnListChanged += HandleAllActionCardHandsChanged;
+            }
+            
             PhaseChanged += HandleTradePhaseChanged;
             TurnChanged += HandleTradeTurnChanged;
             EconomyChanged += HandleTradeEconomyChanged;
@@ -564,6 +735,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
             GameOverChanged += HandleTradeGameOverChanged;
             ParticipantsChanged += HandleTradeParticipantsChanged;
             tradeCallbacksRegistered = true;
+            
+            if (IsServer && _actionCardService != null && _actionCardService.IsInitialized)
+            {
+                SyncAllActionCardHandsToNet();
+            }
         }
 
         private void CleanupTradeCallbacks()
@@ -574,6 +750,12 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             activeTradeOfferNet.OnValueChanged -= HandleActiveTradeOfferChanged;
+            
+            if (allActionCardHandsNet != null)
+            {
+                allActionCardHandsNet.OnListChanged -= HandleAllActionCardHandsChanged;
+            }
+            
             PhaseChanged -= HandleTradePhaseChanged;
             TurnChanged -= HandleTradeTurnChanged;
             EconomyChanged -= HandleTradeEconomyChanged;
@@ -582,6 +764,92 @@ namespace MonopolyGame.Multiplayer.Gameplay
             GameOverChanged -= HandleTradeGameOverChanged;
             ParticipantsChanged -= HandleTradeParticipantsChanged;
             tradeCallbacksRegistered = false;
+        }
+        
+        private void SyncAllActionCardHandsToNet()
+        {
+            if (!IsServer || _actionCardService == null || !_actionCardService.IsInitialized || allActionCardHandsNet == null)
+            {
+                return;
+            }
+
+            isSyncingActionCardHandsNet = true;
+            try
+            {
+                allActionCardHandsNet.Clear();
+                for (int slot = 0; slot < ActionCardSessionService.MaxPlayers; slot++)
+                {
+                    IReadOnlyList<ActionCardHandEntry> entries = _actionCardService.GetHandEntries(slot);
+                    for (int i = 0; i < entries.Count; i++)
+                    {
+                        allActionCardHandsNet.Add(entries[i]);
+                    }
+                }
+            }
+            finally
+            {
+                isSyncingActionCardHandsNet = false;
+            }
+
+            HandleActionCardHandsUpdated();
+        }
+
+        private void SyncPlayerActionCardHandToNet(int pawnSlot, IReadOnlyList<ActionCardHandEntry> entries)
+        {
+            if (!IsServer || allActionCardHandsNet == null || !IsSpawned)
+            {
+                return;
+            }
+
+            isSyncingActionCardHandsNet = true;
+            try
+            {
+                for (int i = allActionCardHandsNet.Count - 1; i >= 0; i--)
+                {
+                    if (allActionCardHandsNet[i].PawnSlot == pawnSlot)
+                    {
+                        allActionCardHandsNet.RemoveAt(i);
+                    }
+                }
+
+                if (entries != null)
+                {
+                    for (int i = 0; i < entries.Count; i++)
+                    {
+                        allActionCardHandsNet.Add(entries[i]);
+                    }
+                }
+            }
+            finally
+            {
+                isSyncingActionCardHandsNet = false;
+            }
+
+            HandleActionCardHandsUpdated();
+        }
+
+        private void HandleAllActionCardHandsChanged(NetworkListEvent<ActionCardHandEntry> _)
+        {
+            if (isSyncingActionCardHandsNet)
+            {
+                return;
+            }
+
+            HandleActionCardHandsUpdated();
+        }
+
+        private void HandleActionCardHandsUpdated()
+        {
+            if (IsServer && HasActiveTradeOffer && !isExecutingTradeTransfer)
+            {
+                TradeValidationResult check = ValidateExistingOfferOnServer(activeTradeOfferNet.Value);
+                if (!check.Allowed)
+                {
+                    CancelActiveTradeOnServer($"Trade cancelled: {check.Reason}");
+                }
+            }
+
+            ActionCardsChanged?.Invoke();
         }
 
         private void HandleActiveTradeOfferChanged(TradeOfferState previousValue, TradeOfferState newValue)
@@ -731,6 +999,16 @@ namespace MonopolyGame.Multiplayer.Gameplay
             var recipientSpaces = new List<int>();
             offer.GetInitiatorSpaceIndices(spaceCount, initiatorSpaces);
             offer.GetRecipientSpaceIndices(spaceCount, recipientSpaces);
+            
+            var initiatorCards = new List<int>();
+            var recipientCards = new List<int>();
+            if (!TradeOfferState.TryDecodeCardIds(offer.InitiatorCardIds, initiatorCards) ||
+                !TradeOfferState.TryDecodeCardIds(offer.RecipientCardIds, recipientCards))
+            {
+                ClearActiveTradeServer();
+                SetTradeEconomyMessage("Trade cancelled: invalid action cards in offer.");
+                return;
+            }
 
             PlayerEconomyState initiatorEconomy = _economyService.GetPlayerState(offer.InitiatorPawnSlot);
             PlayerEconomyState recipientEconomy = _economyService.GetPlayerState(offer.RecipientPawnSlot);
@@ -744,6 +1022,17 @@ namespace MonopolyGame.Multiplayer.Gameplay
             try
             {
                 ClearActiveTradeServer();
+                
+                if ((initiatorCards.Count > 0 || recipientCards.Count > 0) &&
+                    (_actionCardService == null || !_actionCardService.TryTransferCards(
+                        offer.InitiatorPawnSlot,
+                        offer.RecipientPawnSlot,
+                        initiatorCards,
+                        recipientCards)))
+                {
+                    SetTradeEconomyMessage("Trade cancelled: selected action cards could not be transferred.");
+                    return;
+                }
 
                 long initiatorNext = (long)initiatorEconomy.Balance - offer.InitiatorCash + offer.RecipientCash;
                 long recipientNext = (long)recipientEconomy.Balance - offer.RecipientCash + offer.InitiatorCash;
@@ -767,7 +1056,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     offer.InitiatorCash,
                     offer.RecipientCash,
                     initiatorSpaces.Count,
-                    recipientSpaces.Count));
+                    recipientSpaces.Count,
+                    initiatorCards.Count,
+                    recipientCards.Count));
             }
             finally
             {
@@ -802,6 +1093,14 @@ namespace MonopolyGame.Multiplayer.Gameplay
             var recipientSpaces = new List<int>();
             offer.GetInitiatorSpaceIndices(spaceCount, initiatorSpaces);
             offer.GetRecipientSpaceIndices(spaceCount, recipientSpaces);
+            
+            var initiatorCards = new List<int>();
+            var recipientCards = new List<int>();
+            if (!TradeOfferState.TryDecodeCardIds(offer.InitiatorCardIds, initiatorCards) ||
+                !TradeOfferState.TryDecodeCardIds(offer.RecipientCardIds, recipientCards))
+            {
+                return TradeValidationResult.Denied("Invalid action card in trade offer.");
+            }
 
             return ValidateTradeProposalData(
                 offer.InitiatorPawnSlot,
@@ -810,6 +1109,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 offer.RecipientCash,
                 initiatorSpaces,
                 recipientSpaces,
+                initiatorCards,
+                recipientCards,
                 validateInitiationWindow: false);
         }
 
@@ -820,6 +1121,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             int recipientCash,
             IReadOnlyList<int> initiatorSpaces,
             IReadOnlyList<int> recipientSpaces,
+            IReadOnlyList<int> initiatorCardIds,
+            IReadOnlyList<int> recipientCardIds,
             bool validateInitiationWindow)
         {
             var draft = new TradeOfferDraft(
@@ -828,7 +1131,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 initiatorCash,
                 recipientCash,
                 initiatorSpaces,
-                recipientSpaces);
+                recipientSpaces,
+                initiatorCardIds,
+                recipientCardIds);
 
             return TradeRules.ValidateOffer(
                 draft,
@@ -841,7 +1146,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 HasActiveTradeOffer,
                 CurrentPhase,
                 CurrentTurnIndex,
-                validateInitiationWindow);
+                validateInitiationWindow,
+                BuildTradeCardSnapshots());
         }
 
         private List<TradeParticipantSnapshot> BuildTradeParticipantSnapshots()
@@ -865,7 +1171,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     state.PawnSlot,
                     state.Balance,
                     isConnected,
-                    isEliminated));
+                    isEliminated,
+                    GetPlayerActionCards(state.PawnSlot).Count,
+                    ActionCardHandCapacity));
             }
 
             return snapshots;
@@ -898,6 +1206,28 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             return snapshots;
         }
+        
+        private List<TradeCardSnapshot> BuildTradeCardSnapshots()
+        {
+            var snapshots = new List<TradeCardSnapshot>();
+            if (_economyService == null)
+            {
+                return snapshots;
+            }
+
+            IReadOnlyList<PlayerEconomyState> states = _economyService.GetAllEconomyStates();
+            for (int i = 0; i < states.Count; i++)
+            {
+                int pawnSlot = states[i].PawnSlot;
+                IReadOnlyList<ActionCardHandEntry> handEntries = GetPlayerActionCards(pawnSlot);
+                for (int j = 0; j < handEntries.Count; j++)
+                {
+                    snapshots.Add(new TradeCardSnapshot(handEntries[j].InstanceId, pawnSlot));
+                }
+            }
+
+            return snapshots;
+        }
 
         private static string BuildCompletedTradeMessage(
             string initiatorName,
@@ -905,10 +1235,34 @@ namespace MonopolyGame.Multiplayer.Gameplay
             int initiatorCash,
             int recipientCash,
             int initiatorPropertyCount,
-            int recipientPropertyCount)
+            int recipientPropertyCount,
+            int initiatorCardCount,
+            int recipientCardCount)
         {
-            return $"{initiatorName} and {recipientName} traded " +
-                   $"({initiatorPropertyCount} prop, {initiatorCash} <-> {recipientPropertyCount} prop, {recipientCash}).";
+            string left = FormatCompletedSide(initiatorPropertyCount, initiatorCardCount, initiatorCash);
+            string right = FormatCompletedSide(recipientPropertyCount, recipientCardCount, recipientCash);
+            return $"{initiatorName} & {recipientName} traded ({left} <-> {right}).";
+        }
+        
+        private static string FormatCompletedSide(int propertyCount, int cardCount, int cash)
+        {
+            var parts = new List<string>(3);
+            if (propertyCount > 0)
+            {
+                parts.Add(propertyCount == 1 ? "1 prop" : $"{propertyCount} props");
+            }
+
+            if (cardCount > 0)
+            {
+                parts.Add(cardCount == 1 ? "1 card" : $"{cardCount} cards");
+            }
+
+            if (cash > 0)
+            {
+                parts.Add($"${cash}");
+            }
+
+            return parts.Count > 0 ? string.Join(", ", parts) : "nothing";
         }
 
         private void SetTradeEconomyMessage(string message)

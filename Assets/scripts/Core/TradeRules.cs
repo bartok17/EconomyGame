@@ -28,17 +28,32 @@ namespace MonopolyGame.Multiplayer.Gameplay
     public readonly struct TradeParticipantSnapshot
     {
         public TradeParticipantSnapshot(int pawnSlot, int balance, bool isConnected, bool isEliminated)
+            : this(pawnSlot, balance, isConnected, isEliminated, 0, 5)
+        {
+        }
+
+        public TradeParticipantSnapshot(
+            int pawnSlot,
+            int balance,
+            bool isConnected,
+            bool isEliminated,
+            int actionCardCount,
+            int maxActionCardCount)
         {
             PawnSlot = pawnSlot;
             Balance = balance;
             IsConnected = isConnected;
             IsEliminated = isEliminated;
+            ActionCardCount = Math.Max(0, actionCardCount);
+            MaxActionCardCount = maxActionCardCount > 0 ? maxActionCardCount : 5;
         }
 
         public int PawnSlot { get; }
         public int Balance { get; }
         public bool IsConnected { get; }
         public bool IsEliminated { get; }
+        public int ActionCardCount { get; }
+        public int MaxActionCardCount { get; }
 
         public bool IsActiveConnected => IsConnected && !IsEliminated;
     }
@@ -92,6 +107,44 @@ namespace MonopolyGame.Multiplayer.Gameplay
         public bool IsTradeable { get; }
         public string BlockedReason { get; }
     }
+    
+    public readonly struct TradeCardSnapshot
+    {
+        public TradeCardSnapshot(int instanceId, int ownerPawnSlot)
+        {
+            InstanceId = instanceId;
+            OwnerPawnSlot = ownerPawnSlot;
+        }
+
+        public int InstanceId { get; }
+        public int OwnerPawnSlot { get; }
+    }
+
+    public readonly struct TradeCardOption
+    {
+        public TradeCardOption(
+            int instanceId,
+            string cardId,
+            string displayName,
+            string shortLabel,
+            string description,
+            bool isPassive)
+        {
+            InstanceId = instanceId;
+            CardId = cardId ?? string.Empty;
+            DisplayName = displayName ?? string.Empty;
+            ShortLabel = shortLabel ?? string.Empty;
+            Description = description ?? string.Empty;
+            IsPassive = isPassive;
+        }
+
+        public int InstanceId { get; }
+        public string CardId { get; }
+        public string DisplayName { get; }
+        public string ShortLabel { get; }
+        public string Description { get; }
+        public bool IsPassive { get; }
+    }
 
     public readonly struct TradeOfferDraft
     {
@@ -102,6 +155,19 @@ namespace MonopolyGame.Multiplayer.Gameplay
             int recipientCash,
             IReadOnlyList<int> initiatorSpaces,
             IReadOnlyList<int> recipientSpaces)
+            : this(initiatorSlot, recipientSlot, initiatorCash, recipientCash, initiatorSpaces, recipientSpaces, null, null)
+        {
+        }
+
+        public TradeOfferDraft(
+            int initiatorSlot,
+            int recipientSlot,
+            int initiatorCash,
+            int recipientCash,
+            IReadOnlyList<int> initiatorSpaces,
+            IReadOnlyList<int> recipientSpaces,
+            IReadOnlyList<int> initiatorCardIds,
+            IReadOnlyList<int> recipientCardIds)
         {
             InitiatorSlot = initiatorSlot;
             RecipientSlot = recipientSlot;
@@ -109,6 +175,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             RecipientCash = recipientCash;
             InitiatorSpaces = initiatorSpaces ?? Array.Empty<int>();
             RecipientSpaces = recipientSpaces ?? Array.Empty<int>();
+            InitiatorCardIds = initiatorCardIds ?? Array.Empty<int>();
+            RecipientCardIds = recipientCardIds ?? Array.Empty<int>();
         }
 
         public int InitiatorSlot { get; }
@@ -117,6 +185,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
         public int RecipientCash { get; }
         public IReadOnlyList<int> InitiatorSpaces { get; }
         public IReadOnlyList<int> RecipientSpaces { get; }
+        public IReadOnlyList<int> InitiatorCardIds { get; }
+        public IReadOnlyList<int> RecipientCardIds { get; }
     }
 
     public static class TradeRules
@@ -209,6 +279,24 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             return TradeValidationResult.Ok();
         }
+        
+        public static TradeValidationResult CheckCardTradeable(
+            int instanceId,
+            int expectedOwnerSlot,
+            IReadOnlyList<TradeCardSnapshot> allCards)
+        {
+            if (instanceId <= 0 || allCards == null || !TryFindCard(allCards, instanceId, out TradeCardSnapshot target))
+            {
+                return TradeValidationResult.Denied("Selected action card could not be found.");
+            }
+
+            if (target.OwnerPawnSlot != expectedOwnerSlot)
+            {
+                return TradeValidationResult.Denied("The selected player no longer owns one of these action cards.");
+            }
+
+            return TradeValidationResult.Ok();
+        }
 
         public static TradeValidationResult ValidateOffer(
             TradeOfferDraft draft,
@@ -221,7 +309,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             bool hasActiveTrade,
             TurnPhase phase,
             int activeTurnSlot,
-            bool validateInitiationWindow = true)
+            bool validateInitiationWindow = true,
+            IReadOnlyList<TradeCardSnapshot> cards = null)
         {
             if (validateInitiationWindow)
             {
@@ -297,11 +386,14 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             IReadOnlyList<int> initiatorSpaces = draft.InitiatorSpaces ?? Array.Empty<int>();
             IReadOnlyList<int> recipientSpaces = draft.RecipientSpaces ?? Array.Empty<int>();
+            IReadOnlyList<int> initiatorCardIds = draft.InitiatorCardIds ?? Array.Empty<int>();
+            IReadOnlyList<int> recipientCardIds = draft.RecipientCardIds ?? Array.Empty<int>();
 
             bool hasProperties = initiatorSpaces.Count > 0 || recipientSpaces.Count > 0;
-            if (!hasProperties)
+            bool hasCards = initiatorCardIds.Count > 0 || recipientCardIds.Count > 0;
+            if (!hasProperties && !hasCards)
             {
-                return TradeValidationResult.Denied("Select at least one property to trade.");
+                return TradeValidationResult.Denied("Select at least one property or action card to trade.");
             }
 
             var seenSpaces = new HashSet<int>();
@@ -334,6 +426,52 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 {
                     return propCheck;
                 }
+            }
+            
+            var seenCards = new HashSet<int>();
+
+            for (int i = 0; i < initiatorCardIds.Count; i++)
+            {
+                int cardId = initiatorCardIds[i];
+                if (!seenCards.Add(cardId))
+                {
+                    return TradeValidationResult.Denied("Duplicate action card selected in the trade offer.");
+                }
+
+                TradeValidationResult cardCheck = CheckCardTradeable(cardId, draft.InitiatorSlot, cards);
+                if (!cardCheck.Allowed)
+                {
+                    return cardCheck;
+                }
+            }
+
+            for (int i = 0; i < recipientCardIds.Count; i++)
+            {
+                int cardId = recipientCardIds[i];
+                if (!seenCards.Add(cardId))
+                {
+                    return TradeValidationResult.Denied("An action card cannot appear on both sides of a trade.");
+                }
+
+                TradeValidationResult cardCheck = CheckCardTradeable(cardId, draft.RecipientSlot, cards);
+                if (!cardCheck.Allowed)
+                {
+                    return cardCheck;
+                }
+            }
+
+            int initiatorPostTradeCards = initiator.ActionCardCount - initiatorCardIds.Count + recipientCardIds.Count;
+            if (recipientCardIds.Count > 0 && initiatorPostTradeCards > initiator.MaxActionCardCount)
+            {
+                return TradeValidationResult.Denied(
+                    $"Your action card hand is full (max {initiator.MaxActionCardCount} cards). Offer a card in exchange or remove a requested card.");
+            }
+
+            int recipientPostTradeCards = recipient.ActionCardCount - recipientCardIds.Count + initiatorCardIds.Count;
+            if (initiatorCardIds.Count > 0 && recipientPostTradeCards > recipient.MaxActionCardCount)
+            {
+                return TradeValidationResult.Denied(
+                    $"The selected partner's action card hand is full (max {recipient.MaxActionCardCount} cards).");
             }
 
             return TradeValidationResult.Ok();
@@ -372,6 +510,27 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     if (properties[i].SpaceIndex == spaceIndex)
                     {
                         found = properties[i];
+                        return true;
+                    }
+                }
+            }
+
+            found = default;
+            return false;
+        }
+        
+        private static bool TryFindCard(
+            IReadOnlyList<TradeCardSnapshot> cards,
+            int instanceId,
+            out TradeCardSnapshot found)
+        {
+            if (cards != null)
+            {
+                for (int i = 0; i < cards.Count; i++)
+                {
+                    if (cards[i].InstanceId == instanceId)
+                    {
+                        found = cards[i];
                         return true;
                     }
                 }

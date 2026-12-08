@@ -118,6 +118,101 @@ namespace MonopolyGame.Multiplayer.Gameplay
             handChanged?.Invoke(pawnSlot, BuildHandEntries(pawnSlot));
             return true;
         }
+        
+        /// <summary>
+        /// Atomically moves selected action cards between two players' hands.
+        /// Validates all cards and post-trade capacity limits before mutating
+        /// either hand so 1-for-1 swaps at full capacity succeed safely.
+        /// </summary>
+        public bool TryTransferCards(
+            int initiatorSlot,
+            int recipientSlot,
+            IReadOnlyList<int> initiatorCardInstanceIds,
+            IReadOnlyList<int> recipientCardInstanceIds)
+        {
+            if (initiatorSlot == recipientSlot || !IsValidHand(initiatorSlot) || !IsValidHand(recipientSlot))
+            {
+                return false;
+            }
+
+            int outgoingCount = initiatorCardInstanceIds != null ? initiatorCardInstanceIds.Count : 0;
+            int incomingCount = recipientCardInstanceIds != null ? recipientCardInstanceIds.Count : 0;
+            if (outgoingCount == 0 && incomingCount == 0)
+            {
+                return true;
+            }
+
+            ActionCardHand initiatorHand = hands[initiatorSlot];
+            ActionCardHand recipientHand = hands[recipientSlot];
+
+            if (initiatorHand.Count - outgoingCount + incomingCount > initiatorHand.Capacity ||
+                recipientHand.Count - incomingCount + outgoingCount > recipientHand.Capacity)
+            {
+                return false;
+            }
+
+            var toRecipient = new List<ActionCardInstance>(outgoingCount);
+            var seen = new HashSet<int>();
+
+            if (initiatorCardInstanceIds != null)
+            {
+                for (int i = 0; i < initiatorCardInstanceIds.Count; i++)
+                {
+                    int id = initiatorCardInstanceIds[i];
+                    if (!seen.Add(id) || !TryFindCard(initiatorHand, id, out ActionCardInstance card))
+                    {
+                        return false;
+                    }
+
+                    toRecipient.Add(card);
+                }
+            }
+
+            var toInitiator = new List<ActionCardInstance>(incomingCount);
+            if (recipientCardInstanceIds != null)
+            {
+                for (int i = 0; i < recipientCardInstanceIds.Count; i++)
+                {
+                    int id = recipientCardInstanceIds[i];
+                    if (!seen.Add(id) || !TryFindCard(recipientHand, id, out ActionCardInstance card))
+                    {
+                        return false;
+                    }
+
+                    toInitiator.Add(card);
+                }
+            }
+
+            for (int i = 0; i < toRecipient.Count; i++)
+            {
+                if (!initiatorHand.TryTake(toRecipient[i].InstanceId, out _))
+                {
+                    return false;
+                }
+            }
+
+            for (int i = 0; i < toInitiator.Count; i++)
+            {
+                if (!recipientHand.TryTake(toInitiator[i].InstanceId, out _))
+                {
+                    return false;
+                }
+            }
+
+            for (int i = 0; i < toInitiator.Count; i++)
+            {
+                initiatorHand.TryAdd(toInitiator[i]);
+            }
+
+            for (int i = 0; i < toRecipient.Count; i++)
+            {
+                recipientHand.TryAdd(toRecipient[i]);
+            }
+
+            handChanged?.Invoke(initiatorSlot, BuildHandEntries(initiatorSlot));
+            handChanged?.Invoke(recipientSlot, BuildHandEntries(recipientSlot));
+            return true;
+        }
 
         /// <summary>Rebuilds the deck and empties every seated hand (debug console only).</summary>
         public void ResetDeck()
