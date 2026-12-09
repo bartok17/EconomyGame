@@ -1,37 +1,23 @@
+using System.Collections.Generic;
 using MonopolyGame.Board;
 using MonopolyGame.DesignSystem;
 using MonopolyGame.Multiplayer.Camera;
-using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace MonopolyGame.Multiplayer.Gameplay
 {
     public sealed class BoardTileDetailsPresenter : MonoBehaviour
     {
-        private const float PanelWidth = 380f;
-        private const float PanelHeight = 330f;
-
         private MultiplayerGameSessionController session;
         private BoardFocusCoordinator boardFocus;
-        private RectTransform panelRoot;
-        private TextMeshProUGUI titleText;
-        private TextMeshProUGUI ownerText;
-        private TextMeshProUGUI statsText;
-        private TextMeshProUGUI buildingsText;
-        private TextMeshProUGUI statusText;
-        private Button buildButton;
-        private Button sellButton;
-        private Button sellPropertyButton;
-        private TextMeshProUGUI buildLabel;
-        private TextMeshProUGUI sellLabel;
-        private TextMeshProUGUI sellPropertyLabel;
+        private TileDetailsView view;
         private BoardSpaceView currentSpace;
-        private bool isOpen;
+        private bool isHidden;
+        private bool hasSelection;
 
-        public bool IsOpen => isOpen;
+        public bool IsOpen => hasSelection;
+        public bool IsHidden => isHidden;
 
         public void Bind(MultiplayerGameSessionController sessionController, BoardFocusCoordinator focusCoordinator)
         {
@@ -51,7 +37,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             if (boardFocus != null)
             {
-                boardFocus.SpaceClicked += HandleSpaceClicked;
+                boardFocus.SpaceFocused += HandleSpaceFocused;
             }
         }
 
@@ -66,20 +52,34 @@ namespace MonopolyGame.Multiplayer.Gameplay
         private void OnDisable()
         {
             Unbind();
-            Close();
+            ClosePanel();
+            isHidden = false;
         }
 
         private void Update()
         {
-            if (!isOpen || Keyboard.current == null)
+            if (!hasSelection || Keyboard.current == null)
             {
                 return;
             }
 
-            if (Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (!Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                Close();
+                return;
             }
+
+            if (session != null && session.IsResolvingCardAction)
+            {
+                return;
+            }
+
+            if (isHidden)
+            {
+                ClosePanel();
+                return;
+            }
+
+            HidePanel();
         }
 
         private void Unbind()
@@ -95,7 +95,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             if (boardFocus != null)
             {
-                boardFocus.SpaceClicked -= HandleSpaceClicked;
+                boardFocus.SpaceFocused -= HandleSpaceFocused;
             }
         }
 
@@ -109,41 +109,64 @@ namespace MonopolyGame.Multiplayer.Gameplay
             Refresh();
         }
 
-        private void HandleSpaceClicked(BoardSpaceView space)
+        private void HandleSpaceFocused(BoardSpaceView space)
         {
             if (space == null)
             {
-                Close();
+                ClosePanel();
                 return;
             }
 
             currentSpace = space;
-            EnsureUi();
+            hasSelection = true;
+            EnsureView();
 
-            if (panelRoot == null)
+            if (view == null)
             {
                 return;
             }
 
-            isOpen = true;
-            panelRoot.gameObject.SetActive(true);
             Refresh();
+
+            if (isHidden)
+            {
+                view.ShowTabOnly();
+                return;
+            }
+
+            view.Show();
         }
 
-        private void Close()
+        private void HidePanel()
         {
-            isOpen = false;
-            currentSpace = null;
+            isHidden = true;
 
-            if (panelRoot != null)
+            if (currentSpace != null)
             {
-                panelRoot.gameObject.SetActive(false);
+                view?.Hide();
             }
         }
 
-        private void EnsureUi()
+        private void UnhidePanel()
         {
-            if (panelRoot != null || session == null)
+            isHidden = false;
+
+            if (currentSpace != null)
+            {
+                view?.Show();
+            }
+        }
+
+        private void ClosePanel()
+        {
+            hasSelection = false;
+            currentSpace = null;
+            view?.Close();
+        }
+
+        private void EnsureView()
+        {
+            if (view != null || session == null)
             {
                 return;
             }
@@ -156,149 +179,166 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 return;
             }
 
-            UIStyleSheet sheet = UIStyleSheetLocator.Instance;
+            Transform parent = canvas.transform.Find("GameHud");
 
-            var panelObject = new GameObject("TileDetailsPanel", typeof(RectTransform));
-            panelRoot = (RectTransform)panelObject.transform;
-            panelRoot.SetParent(canvas.transform, false);
-            panelRoot.anchorMin = new Vector2(1f, 0f);
-            panelRoot.anchorMax = new Vector2(1f, 0f);
-            panelRoot.pivot = new Vector2(1f, 0f);
-            panelRoot.anchoredPosition = new Vector2(-24f, 24f);
-            panelRoot.sizeDelta = new Vector2(PanelWidth, PanelHeight);
+            if (parent == null)
+            {
+                parent = canvas.transform;
+            }
 
-            var background = panelObject.AddComponent<Image>();
-            background.color = sheet != null ? sheet.GetImageColor(ImageRole.PanelBackground) : new Color(0.08f, 0.10f, 0.13f, 0.92f);
-
-            var vertical = panelObject.AddComponent<VerticalLayoutGroup>();
-            vertical.padding = new RectOffset(16, 16, 14, 14);
-            vertical.spacing = 6f;
-            vertical.childAlignment = TextAnchor.UpperCenter;
-            vertical.childControlWidth = true;
-            vertical.childControlHeight = true;
-            vertical.childForceExpandWidth = true;
-            vertical.childForceExpandHeight = false;
-
-            RectTransform header = CreateRow("Header", 34f);
-            ConfigureHorizontal(header, 8f, expandWidth: true);
-
-            titleText = CreateText(header, "Title", "Tile", TextStyle.Title);
-            SetFlexibleWidth(titleText.gameObject, 1f);
-            CreateButton(header, "Close", "X", ButtonRole.Neutral, new Vector2(32f, 32f), Close);
-
-            ownerText = CreateText(panelRoot, "Owner", string.Empty, TextStyle.Body);
-            statsText = CreateText(panelRoot, "Stats", string.Empty, TextStyle.Caption);
-            buildingsText = CreateText(panelRoot, "Buildings", string.Empty, TextStyle.Property);
-
-            statusText = CreateText(panelRoot, "Status", string.Empty, TextStyle.Warning);
-            statusText.textWrappingMode = TextWrappingModes.Normal;
-            statusText.gameObject.AddComponent<LayoutElement>().minHeight = 40f;
-
-            RectTransform buttons = CreateRow("Buttons", 44f);
-            ConfigureHorizontal(buttons, 12f, expandWidth: true);
-
-            buildButton = CreateButton(buttons, "Build", "Build", ButtonRole.Primary, new Vector2(108f, 40f), HandleBuildClicked);
-            buildLabel = buildButton.GetComponentInChildren<TextMeshProUGUI>();
-            sellButton = CreateButton(buttons, "Sell", "Sell", ButtonRole.Danger, new Vector2(108f, 40f), HandleSellClicked);
-            sellLabel = sellButton.GetComponentInChildren<TextMeshProUGUI>();
-            sellPropertyButton = CreateButton(buttons, "SellProperty", "Sell deed", ButtonRole.Danger, new Vector2(108f, 40f), HandleSellPropertyClicked);
-            sellPropertyLabel = sellPropertyButton.GetComponentInChildren<TextMeshProUGUI>();
-
-            panelObject.SetActive(false);
+            view = gameObject.AddComponent<TileDetailsView>();
+            view.Initialize(parent, HidePanel, UnhidePanel, HandleBuildClicked, HandleSellClicked, HandleSellPropertyClicked);
         }
 
         private void Refresh()
         {
-            if (!isOpen || currentSpace == null || session == null)
+            if (currentSpace == null || session == null || view == null)
             {
                 return;
+            }
+
+            view.Render(BuildModel(currentSpace));
+        }
+
+        private TileDetailsModel BuildModel(BoardSpaceView space)
+        {
+            var model = new TileDetailsModel
+            {
+                Title = string.IsNullOrWhiteSpace(space.displayName) ? "Tile" : space.displayName,
+                TypeLabel = TileDetailsContent.GetTypeLabel(space.type),
+                Description = ResolveDescription(space),
+                AccentColor = ResolveAccent(space),
+                IconKey = space.Definition != null ? space.Definition.IconKey : string.Empty
+            };
+
+            if (space.type == BoardSpaceType.Property)
+            {
+                PopulateProperty(model, space);
+            }
+            else
+            {
+                PopulateNonProperty(model, space);
+            }
+
+            return model;
+        }
+
+        private static string ResolveDescription(BoardSpaceView space)
+        {
+            string description = space.Definition != null ? space.Definition.Description : string.Empty;
+            return string.IsNullOrWhiteSpace(description)
+                ? TileDetailsContent.GetFallbackDescription()
+                : description;
+        }
+
+        private static Color ResolveAccent(BoardSpaceView space)
+        {
+            BoardSpaceDefinition definition = space.Definition;
+
+            if (definition != null && definition.UseAccentOverride)
+            {
+                return definition.AccentOverride;
+            }
+
+            BoardTileTemplate template = space.Template;
+
+            if (template != null)
+            {
+                if (space.type == BoardSpaceType.Property && space.colorGroup > 0)
+                {
+                    return template.GetGroupColor(space.colorGroup);
+                }
+
+                BoardTypeStyle style = template.GetTypeStyle(space.type);
+
+                if (style != null)
+                {
+                    return style.AccentTint;
+                }
             }
 
             UIStyleSheet sheet = UIStyleSheetLocator.Instance;
-            titleText.text = currentSpace.displayName;
+            return sheet != null ? sheet.GetTextColor(TextStyle.Accent) : Color.white;
+        }
 
-            if (currentSpace.type != BoardSpaceType.Property)
-            {
-                ownerText.text = currentSpace.type.ToString();
-                statsText.text = string.Empty;
-                buildingsText.text = string.Empty;
-                SetStatus("Only properties can be built on.", allowed: false, sheet);
-                buildButton.gameObject.SetActive(false);
-                sellButton.gameObject.SetActive(false);
-                sellPropertyButton.gameObject.SetActive(false);
-                return;
-            }
+        private void PopulateNonProperty(TileDetailsModel model, BoardSpaceView space)
+        {
+            TileDetailsContent.AddFacts(
+                model.Facts,
+                space,
+                session.PassStartReward,
+                session.JailPenaltyTurns,
+                session.JailBailCost);
+            model.CurrentPay = TileDetailsContent.GetCurrentPayLine(
+                space,
+                session.PassStartReward,
+                session.JailPenaltyTurns,
+                session.JailBailCost);
+        }
 
-            int spaceIndex = currentSpace.index;
+        private void PopulateProperty(TileDetailsModel model, BoardSpaceView space)
+        {
+            int spaceIndex = space.index;
             int localSlot = session.GetLocalPawnSlot();
             int ownerSlot = session.GetPropertyOwnerSlot(spaceIndex);
             int level = session.GetPropertyHouses(spaceIndex);
-            bool hotel = PropertyBuildingRules.IsHotel(level);
-            int rent = session.GetPropertyRent(spaceIndex);
+            bool ownsProperty = ownerSlot >= 0 && ownerSlot == localSlot;
 
-            ownerText.text = ownerSlot < 0
+            model.OwnerLine = ownerSlot < 0
                 ? "Unowned"
                 : $"Owner: {ResolvePlayerName(ownerSlot)}";
 
-            bool ownsProperty = ownerSlot >= 0 && ownerSlot == localSlot;
-            string levelText = hotel
-                ? "Hotel"
-                : level > 0
-                    ? $"{level} house{(level == 1 ? string.Empty : "s")}"
-                    : "No buildings";
-            string lapLimit = session.HousesPerLapLimit > 0 ? session.HousesPerLapLimit.ToString() : "∞";
-            string lapText = ownsProperty
-                ? $" · lap {session.GetHousesBuiltThisLap(localSlot)}/{lapLimit}"
-                : string.Empty;
+            model.Facts.Add($"Price {space.price}");
+            model.Facts.Add(space.houseCost > 0 ? $"House cost {space.houseCost}" : "Cannot be built on");
+            model.Facts.Add($"Current level: {DescribeLevel(level)}");
 
-            statsText.text = $"Price {currentSpace.price} · House {currentSpace.houseCost}\nRent {rent}";
-            buildingsText.text = $"{levelText}{lapText}";
+            if (ownsProperty)
+            {
+                string lapLimit = session.HousesPerLapLimit > 0 ? session.HousesPerLapLimit.ToString() : "∞";
+                model.Facts.Add($"Build this lap: {session.GetHousesBuiltThisLap(localSlot)}/{lapLimit}");
+            }
 
-            buildButton.gameObject.SetActive(ownsProperty);
-            sellButton.gameObject.SetActive(ownsProperty);
-            sellPropertyButton.gameObject.SetActive(ownsProperty);
+            AddRentRows(model, space, level);
+            model.CurrentPay = ResolveCurrentPay(space, ownerSlot, localSlot);
 
             if (!ownsProperty)
             {
-                SetStatus(ownerSlot < 0 ? "Buy this property to develop it." : "Only the owner can build or sell.", allowed: false, sheet);
+                model.ShowActions = false;
+                SetStatus(
+                    model,
+                    ownerSlot < 0 ? "Buy this property to develop it." : "Only the owner can build or sell.",
+                    positive: false);
                 return;
             }
 
+            model.ShowActions = true;
             PropertyBuildCheck buildCheck = session.GetBuildStatus(spaceIndex);
             PropertyBuildCheck sellCheck = session.GetSellStatus(spaceIndex);
             PropertyBuildCheck propertySellCheck = session.GetPropertySellStatus(spaceIndex);
-            int propertyRefund = PropertyBuildingRules.PropertySellRefund(currentSpace.price);
+            int propertyRefund = PropertyBuildingRules.PropertySellRefund(space.price);
 
-            if (buildLabel != null)
-            {
-                buildLabel.text = buildCheck.Allowed
-                    ? PropertyBuildingRules.IsHotel(buildCheck.NextLevel)
-                        ? $"Hotel ({buildCheck.Amount})"
-                        : $"Build ({buildCheck.Amount})"
-                    : "Build";
-            }
-
-            if (sellLabel != null)
-            {
-                sellLabel.text = sellCheck.Allowed ? $"Sell (+{sellCheck.Amount})" : "Sell";
-            }
-
-            if (sellPropertyLabel != null)
-            {
-                sellPropertyLabel.text = propertySellCheck.Allowed ? $"Sell deed (+{propertyRefund})" : "Sell deed";
-            }
+            model.BuildLabel = buildCheck.Allowed
+                ? PropertyBuildingRules.IsHotel(buildCheck.NextLevel)
+                    ? $"Hotel ({buildCheck.Amount})"
+                    : $"Build ({buildCheck.Amount})"
+                : "Build";
+            model.SellLabel = sellCheck.Allowed ? $"Sell (+{sellCheck.Amount})" : "Sell";
+            model.SellPropertyLabel = propertySellCheck.Allowed ? $"Sell deed (+{propertyRefund})" : "Sell deed";
 
             bool turnReady = session.CanManageBuildings;
             bool sellingForDebt = session.IsLocalPlayerSellingForDebt;
-            buildButton.interactable = turnReady && buildCheck.Allowed;
-            sellButton.interactable = (turnReady || sellingForDebt) && sellCheck.Allowed;
-            sellPropertyButton.interactable = (turnReady || sellingForDebt) && propertySellCheck.Allowed;
+            model.BuildInteractable = turnReady && buildCheck.Allowed;
+            model.SellInteractable = (turnReady || sellingForDebt) && sellCheck.Allowed;
+            model.SellPropertyInteractable = (turnReady || sellingForDebt) && propertySellCheck.Allowed;
 
             if (sellingForDebt)
             {
                 PendingPaymentState debt = session.PendingPayment;
                 int balance = session.GetLocalPlayerBalance();
-                SetStatus($"You owe {debt.Amount} but hold {balance}. Sell assets to cover it, or the match ends your run.", allowed: false, sheet);
+                SetStatus(
+                    model,
+                    $"You owe {debt.Amount} but hold {balance}. Sell assets to cover it, or the match ends your run.",
+                    positive: false);
                 return;
             }
 
@@ -306,47 +346,95 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 string reason = !session.IsLocalPlayersTurn
                     ? "Not your turn."
-                    : "Resolve the pending action first.";
-                SetStatus(reason, allowed: false, sheet);
+                    : "Finish the current action first.";
+                SetStatus(model, reason, positive: false);
                 return;
             }
 
             if (buildCheck.Allowed && sellCheck.Allowed)
             {
-                SetStatus("Ready to build or sell.", allowed: true, sheet);
+                SetStatus(model, "Ready to build or sell.", positive: true);
             }
             else if (buildCheck.Allowed)
             {
-                SetStatus("Ready to build.", allowed: true, sheet);
+                SetStatus(model, "Ready to build.", positive: true);
             }
             else if (sellCheck.Allowed)
             {
-                SetStatus("Ready to sell.", allowed: true, sheet);
+                SetStatus(model, "Ready to sell.", positive: true);
             }
             else
             {
-                SetStatus(buildCheck.Reason, allowed: false, sheet);
+                SetStatus(model, buildCheck.Reason, positive: false);
             }
         }
 
-        private void SetStatus(string message, bool allowed, UIStyleSheet sheet)
+        private string ResolveCurrentPay(BoardSpaceView space, int ownerSlot, int localSlot)
         {
-            if (statusText == null)
+            int rent = session.GetPropertyRent(space.index);
+
+            if (ownerSlot < 0)
+            {
+                return space.price > 0 ? $"Buy for {space.price}." : "Not for sale.";
+            }
+
+            if (ownerSlot == localSlot)
+            {
+                return rent > 0 ? $"You collect {rent} rent here." : "No rent at the current level.";
+            }
+
+            return rent > 0 ? $"You pay {rent} rent here." : "No rent at the current level.";
+        }
+
+        private void AddRentRows(TileDetailsModel model, BoardSpaceView space, int level)
+        {
+            if (space.baseRent <= 0)
             {
                 return;
             }
 
-            statusText.text = message ?? string.Empty;
-
-            if (sheet != null)
+            if (space.houseCost > 0)
             {
-                statusText.color = sheet.GetTextColor(allowed ? TextStyle.Success : TextStyle.Warning);
+                for (int rowLevel = 0; rowLevel <= PropertyBuildingRules.HotelLevel; rowLevel++)
+                {
+                    int amount = session.GetPropertyRentForLevel(space.index, rowLevel);
+                    model.RentRows.Add(new TileRentRow(
+                        TileDetailsContent.GetRentRowLabel(rowLevel),
+                        amount,
+                        rowLevel == level));
+                }
+
+                return;
             }
+
+            int baseAmount = session.GetPropertyRentForLevel(space.index, 0);
+            model.RentRows.Add(new TileRentRow(
+                TileDetailsContent.GetRentRowLabel(0),
+                baseAmount,
+                level == 0));
+        }
+
+        private static string DescribeLevel(int level)
+        {
+            if (PropertyBuildingRules.IsHotel(level))
+            {
+                return "Hotel";
+            }
+
+            return level > 0
+                ? $"{level} house{(level == 1 ? string.Empty : "s")}"
+                : "No buildings";
+        }
+
+        private static void SetStatus(TileDetailsModel model, string message, bool positive)
+        {
+            model.StatusLine = message ?? string.Empty;
+            model.StatusIsPositive = positive;
         }
 
         private string ResolvePlayerName(int pawnSlot)
         {
-            System.Collections.Generic.IReadOnlyList<PlayerEconomyState> states = session.GetPlayerEconomyStates();
+            IReadOnlyList<PlayerEconomyState> states = session.GetPlayerEconomyStates();
 
             for (int i = 0; i < states.Count; i++)
             {
@@ -399,119 +487,6 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             return null;
-        }
-
-        private RectTransform CreateRow(string name, float height)
-        {
-            RectTransform rect = CreateChild(panelRoot, name);
-            var element = rect.gameObject.AddComponent<LayoutElement>();
-            element.minHeight = height;
-            element.preferredHeight = height;
-            return rect;
-        }
-
-        private static void ConfigureHorizontal(RectTransform rect, float spacing, bool expandWidth)
-        {
-            var layout = rect.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = spacing;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = expandWidth;
-            layout.childForceExpandHeight = false;
-        }
-
-        private static void SetFlexibleWidth(GameObject target, float flexibleWidth)
-        {
-            LayoutElement element = target.GetComponent<LayoutElement>();
-
-            if (element == null)
-            {
-                element = target.AddComponent<LayoutElement>();
-            }
-
-            element.flexibleWidth = flexibleWidth;
-        }
-
-        private static RectTransform CreateChild(Transform parent, string name)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            var rect = (RectTransform)go.transform;
-            rect.SetParent(parent, false);
-            rect.sizeDelta = Vector2.zero;
-            return rect;
-        }
-
-        private static TextMeshProUGUI CreateText(Transform parent, string name, string content, TextStyle style)
-        {
-            RectTransform row = CreateChild(parent, name);
-            var text = row.gameObject.AddComponent<TextMeshProUGUI>();
-            UIStyleSheet sheet = UIStyleSheetLocator.Instance;
-
-            if (sheet != null)
-            {
-                sheet.ApplyTextStyle(text, style);
-            }
-
-            text.text = content;
-            text.alignment = TextAlignmentOptions.Left;
-            text.textWrappingMode = TextWrappingModes.Normal;
-            text.raycastTarget = false;
-            text.margin = new Vector4(2f, 2f, 2f, 2f);
-            return text;
-        }
-
-        private static Button CreateButton(
-            Transform parent,
-            string name,
-            string label,
-            ButtonRole role,
-            Vector2 size,
-            UnityAction onClick)
-        {
-            UIStyleSheet sheet = UIStyleSheetLocator.Instance;
-
-            RectTransform rect = CreateChild(parent, name);
-
-            var element = rect.gameObject.AddComponent<LayoutElement>();
-            element.minWidth = size.x;
-            element.preferredWidth = size.x;
-            element.minHeight = size.y;
-            element.preferredHeight = size.y;
-
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = sheet != null ? sheet.GetButtonColor(role) : Color.gray;
-
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-
-            if (onClick != null)
-            {
-                button.onClick.AddListener(onClick);
-            }
-
-            RectTransform textRect = CreateChild(rect, "Text");
-            textRect.anchorMin = Vector2.zero;
-            textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = Vector2.zero;
-            textRect.offsetMax = Vector2.zero;
-
-            var text = textRect.gameObject.AddComponent<TextMeshProUGUI>();
-            text.text = label;
-            text.alignment = TextAlignmentOptions.Center;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Overflow;
-            text.raycastTarget = false;
-            text.color = sheet != null ? sheet.ButtonTextColor : Color.white;
-            text.fontSize = sheet != null ? sheet.ButtonFontSize : 16f;
-
-            if (sheet != null && sheet.DefaultFont != null)
-            {
-                text.font = sheet.DefaultFont;
-                sheet.ApplyOutline(text);
-            }
-
-            return button;
         }
     }
 }

@@ -311,6 +311,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         public int ActionCardDrawPileCount => actionCardPileStateNet.Value.DrawPileCount;
         public int ActionCardDiscardPileCount => actionCardPileStateNet.Value.DiscardPileCount;
         public int ActionCardHandCapacity => ActionCardHand.DefaultCapacity;
+        public int PassStartReward => passStartReward;
 
         public string ActionCardTopDiscardLabel
         {
@@ -506,6 +507,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         }
         
         public int JailBailCost => jailBailCost < 0 ? 0 : jailBailCost;
+        public int JailPenaltyTurns => jailPenaltyTurns < 1 ? 1 : jailPenaltyTurns;
 
         public bool IsLocalPlayerInJailTurn =>
             IsLocalPlayersTurn && !IsGameOver && CurrentPhase == TurnPhase.InJail;
@@ -733,6 +735,19 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
 
             return BuildingService.GetRent(spaceIndex);
+        }
+
+        public int GetPropertyRentForLevel(int spaceIndex, int level)
+        {
+            if (boardManager == null)
+            {
+                return 0;
+            }
+
+            BoardSpaceView space = boardManager.GetSpace(spaceIndex);
+            return space != null
+                ? PropertyBuildingRules.CalculateRent(space.baseRent, level, sanitizedRentMultipliers)
+                : 0;
         }
 
         public PropertyBuildCheck GetBuildStatus(int spaceIndex)

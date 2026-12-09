@@ -31,11 +31,16 @@ namespace MonopolyGame.Board
         [SerializeField] private Vector3[] pawnSlotOffsets = DefaultPawnSlotOffsets;
         [SerializeField] private float pawnHeightOffset = 0.45f;
 
+        private BoardSpaceDefinition definition;
         private BoardTileView tileView;
         private BoardTileTemplate template;
 
+        public BoardSpaceDefinition Definition => definition;
+        public BoardTileTemplate Template => template;
+
         public void Configure(BoardSpaceDefinition definition, BoardTileTemplate tileTemplate, bool isCorner)
         {
+            this.definition = definition;
             template = tileTemplate;
             tileView = GetComponent<BoardTileView>();
 
