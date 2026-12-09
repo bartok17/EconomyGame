@@ -190,6 +190,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             
             InitializeReconnectCallbacks();
             InitializeTradeCallbacks();
+            InitializeAuctionCallbacks();
             
             SyncLocalStateFromNetwork();
             
@@ -221,6 +222,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             
             CleanupReconnectCallbacks();
             CleanupTradeCallbacks();
+            CleanupAuctionCallbacks();
+            
             localActionCardHand.Clear();
         }
 
@@ -419,7 +422,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         /// </summary>
         public bool IsActionCardWindowOpen(CardActivationWindow window)
         {
-            if (!IsInitialized || IsResolvingCardAction)
+            if (!IsInitialized || IsResolvingCardAction || HasActiveAuction)
             {
                 return false;
             }
@@ -636,10 +639,12 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             return false;
         }
+        
+        public bool HasPendingPurchase => pendingPurchaseSpaceIndexNet.Value >= 0;
 
         public bool CanBuyCurrentProperty()
         {
-            if (!IsInitialized || IsResolvingCardAction)
+            if (!IsInitialized || IsResolvingCardAction || HasActiveAuction)
             {
                 return false;
             }
@@ -706,7 +711,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         {
             get
             {
-                if (!IsLocalPlayersTurn || IsResolvingCardAction || HasPendingPayment || IsGameOver)
+                if (!IsLocalPlayersTurn || IsResolvingCardAction || HasPendingPayment || IsGameOver || HasActiveAuction)
                 {
                     return false;
                 }
@@ -1109,7 +1114,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         // able to do — wrong turn, wrong phase, resolution in flight.
         private void HandlePlayActionCardServer(int actingPawnSlot, int instanceId, ActionCardParameters parameters)
         {
-            if (!IsServer || !IsInitialized || isResolvingCard)
+            if (!IsServer || !IsInitialized || isResolvingCard || HasActiveAuction)
             {
                 return;
             }
@@ -1355,6 +1360,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (IsGameOver) return;
             if (isResolvingCard) return;
             if (HasPendingPayment) return;
+            if (HasActiveAuction) return;
             if (CurrentPhase != TurnPhase.AwaitingRoll) return;
             if (!turnStateMachine.IsAuthorizedTurnRequest(senderClientId)) return;
 
@@ -1386,6 +1392,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (IsGameOver) return;
             if (isResolvingCard) return;
             if (HasPendingPayment) return;
+            if (HasActiveAuction) return;
+            if (CurrentPhase == TurnPhase.WaitingForEndTurn && HasPendingPurchase) return;
             if (CurrentPhase != TurnPhase.WaitingForEndTurn && CurrentPhase != TurnPhase.InJail) return;
             if (!turnStateMachine.IsAuthorizedTurnRequest(senderClientId)) return;
 
@@ -1528,6 +1536,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             int previousTurnIndex = turnStateMachine.State.TurnIndex;
             
             pendingPurchaseSpaceIndexNet.Value = -1;
+            ClearActiveAuctionServer();
             pendingCardMoves.Clear();
             queuedPayments.Clear();
             pendingPaymentNet.Value = default;
@@ -1918,7 +1927,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         private void HandleBuyPropertyOnServer(ulong senderClientId)
         {
             if (!EnsureReadyForTurn()) return;
-            if (isResolvingCard || IsGameOver) return;
+            if (isResolvingCard || IsGameOver || HasActiveAuction) return;
             if (CurrentPhase != TurnPhase.WaitingForEndTurn && CurrentPhase != TurnPhase.AwaitingRoll) return;
             if (!turnStateMachine.IsAuthorizedTurnRequest(senderClientId)) return;
 
@@ -1972,7 +1981,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         private bool CanManageBuildingsOnServer(ulong senderClientId)
         {
             if (!EnsureReadyForTurn()) return false;
-            if (isResolvingCard || HasPendingPayment || IsGameOver) return false;
+            if (isResolvingCard || HasPendingPayment || IsGameOver || HasActiveAuction) return false;
             if (CurrentPhase != TurnPhase.AwaitingRoll && CurrentPhase != TurnPhase.WaitingForEndTurn) return false;
 
             return turnStateMachine.IsAuthorizedTurnRequest(senderClientId);

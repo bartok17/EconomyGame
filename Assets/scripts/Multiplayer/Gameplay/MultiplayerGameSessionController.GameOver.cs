@@ -317,6 +317,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             pendingPurchaseSpaceIndexNet.Value = -1;
             pendingCardMoves.Clear();
             ClearActiveTradeServer();
+            ClearActiveAuctionServer();
 
             _actionCardService?.ResetDeck();
             _eventCardService?.ResetDeck();

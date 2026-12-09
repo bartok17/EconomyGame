@@ -1124,6 +1124,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             queuedPayments.Clear();
             pendingPaymentNet.Value = default;
             ClearActiveTradeServer();
+            ClearActiveAuctionServer();
             debugForcedDice = 0;
 
             if (turnCoroutine != null)

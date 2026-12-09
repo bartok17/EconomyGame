@@ -63,7 +63,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     HasPendingPayment,
                     HasActiveTradeOffer,
                     CurrentPhase,
-                    IsLocalPlayersTurn);
+                    IsLocalPlayersTurn,
+                    HasActiveAuction);
 
                 if (!check.Allowed)
                 {
@@ -1107,7 +1108,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 CurrentPhase,
                 CurrentTurnIndex,
                 validateInitiationWindow,
-                BuildTradeCardSnapshots());
+                BuildTradeCardSnapshots(),
+                HasActiveAuction);
         }
 
         private List<TradeParticipantSnapshot> BuildTradeParticipantSnapshots()
