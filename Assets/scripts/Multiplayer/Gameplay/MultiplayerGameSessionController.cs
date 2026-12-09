@@ -145,6 +145,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             playerEconomyNet = new NetworkList<PlayerEconomyState>();
             propertyOwnershipNet = new NetworkList<PropertyOwnershipState>();
             participantStatesNet = new NetworkList<ParticipantNetState>();
+            allActionCardHandsNet = new NetworkList<ActionCardHandEntry>();
             _economyService = new PlayerEconomyService(playerEconomyNet, propertyOwnershipNet);
             sanitizedRentMultipliers = PropertyBuildingRules.SanitizeRentMultipliers(houseRentMultipliers);
             _turnResolution = new TurnResolutionService(
@@ -188,9 +189,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
             roundNumberNet.OnValueChanged += HandleRoundNumberChanged;
             
             InitializeReconnectCallbacks();
-
+            InitializeTradeCallbacks();
+            
             SyncLocalStateFromNetwork();
-
+            
             if (bootstrapCoroutine == null)
             {
                 bootstrapCoroutine = StartCoroutine(BootstrapWhenReady());
@@ -218,6 +220,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
             roundNumberNet.OnValueChanged -= HandleRoundNumberChanged;
             
             CleanupReconnectCallbacks();
+            CleanupTradeCallbacks();
             localActionCardHand.Clear();
         }
 
@@ -1755,11 +1758,15 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 return;
             }
+            
+            SyncPlayerActionCardHandToNet(pawnSlot, entries);
             TurnParticipant participant = turnStateMachine.GetParticipant(pawnSlot);
+            
             if (participant != null && !participant.IsEliminated && participant.IsConnected)
             {
                 SendActionCardHandToClient(pawnSlot, entries, participant.ClientId);
             }
+            
             ApplyLocalActionCardHandIfOwned(pawnSlot, entries);
         }
 

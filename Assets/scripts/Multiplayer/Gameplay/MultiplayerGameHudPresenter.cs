@@ -43,6 +43,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         [SerializeField] private Button leaveButton;
 
         private Button payButton;
+        private TradeOfferView tradeOfferView;
         private GameEndOverlayView gameEndOverlay;
         private BankruptPlayerCardView bankruptCard;
 
@@ -99,6 +100,16 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         private void HandleCardActivated(ActionCardHandEntry entry)
         {
+            if (session != null && session.HasActiveTradeOffer)
+            {
+                return;
+            }
+
+            if (tradeOfferView != null && tradeOfferView.IsOpen)
+            {
+                tradeOfferView.CloseComposer();
+            }
+            
             if (actionCardActivation != null)
             {
                 actionCardActivation.Open(entry);
@@ -133,6 +144,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (playerRailRoot == null)
             {
                 return;
+            }
+            
+            if (playerRailRoot is RectTransform railRect && railRect.sizeDelta.x < 400f)
+            {
+                railRect.sizeDelta = new Vector2(400f, railRect.sizeDelta.y);
             }
 
             playerEntries.AddRange(playerRailRoot.GetComponentsInChildren<PlayerHudEntry>(includeInactive: true));
@@ -204,6 +220,13 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         private void EnsureResultViews()
         {
+            if (tradeOfferView == null)
+            {
+                var tradeObject = new GameObject("TradeOfferView");
+                tradeObject.transform.SetParent(transform, false);
+                tradeOfferView = tradeObject.AddComponent<TradeOfferView>();
+            }
+            
             if (gameEndOverlay == null)
             {
                 var overlayObject = new GameObject("GameEndOverlay");
@@ -232,14 +255,26 @@ namespace MonopolyGame.Multiplayer.Gameplay
             session.TurnChanged += HandleTurnChanged;
             session.DiceRolled += HandleDiceRolled;
             session.EconomyChanged += HandleEconomyChanged;
+            session.ActionCardsChanged += HandleActionCardsChanged;
             session.CardResolutionChanged += HandleCardResolutionChanged;
             session.PaymentsChanged += HandlePaymentsChanged;
             session.ParticipantsChanged += HandleParticipantsChanged;
             session.GameOverChanged += HandleGameOverChanged;
             session.RoundChanged += HandleRoundChanged;
+            session.TradeChanged += HandleTradeChanged;
 
+            tradeOfferView?.Bind(session);
             gameEndOverlay?.Bind(session);
             bankruptCard?.Bind(session);
+            
+            for (int i = 0; i < playerEntries.Count; i++)
+            {
+                if (playerEntries[i] != null)
+                {
+                    playerEntries[i].TradeRequested -= HandlePlayerTradeRequested;
+                    playerEntries[i].TradeRequested += HandlePlayerTradeRequested;
+                }
+            }
 
             if (rollButton != null)
             {
@@ -277,15 +312,26 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 session.TurnChanged -= HandleTurnChanged;
                 session.DiceRolled -= HandleDiceRolled;
                 session.EconomyChanged -= HandleEconomyChanged;
+                session.ActionCardsChanged -= HandleActionCardsChanged;
                 session.CardResolutionChanged -= HandleCardResolutionChanged;
                 session.PaymentsChanged -= HandlePaymentsChanged;
                 session.ParticipantsChanged -= HandleParticipantsChanged;
                 session.GameOverChanged -= HandleGameOverChanged;
                 session.RoundChanged -= HandleRoundChanged;
+                session.TradeChanged -= HandleTradeChanged;
             }
 
+            tradeOfferView?.Bind(null);
             gameEndOverlay?.Bind(null);
             bankruptCard?.Bind(null);
+            
+            for (int i = 0; i < playerEntries.Count; i++)
+            {
+                if (playerEntries[i] != null)
+                {
+                    playerEntries[i].TradeRequested -= HandlePlayerTradeRequested;
+                }
+            }
 
             if (rollButton != null)
             {
@@ -367,6 +413,27 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 session.RequestLeaveGame();
             }
         }
+        
+        private void HandlePlayerTradeRequested(int partnerPawnSlot)
+        {
+            if (session == null || !session.CanInitiateTrade || tradeOfferView == null)
+            {
+                return;
+            }
+
+            if (actionCardActivation != null && actionCardActivation.IsOpen)
+            {
+                actionCardActivation.Close();
+            }
+
+            tradeOfferView.OpenComposer(partnerPawnSlot);
+        }
+
+        private void HandleTradeChanged()
+        {
+            RefreshDashboard();
+            UpdateControls();
+        }
 
         private void HandleParticipantsChanged()
         {
@@ -417,6 +484,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
         {
             RefreshDashboard();
             UpdateControls();
+        }
+        
+        private void HandleActionCardsChanged()
+        {
+            RefreshPlayerRail();
         }
 
         private void HandleCardResolutionChanged()
@@ -496,6 +568,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
         {
             int localSlot = session.GetLocalPawnSlot();
             IReadOnlyList<PlayerEconomyState> states = session.GetPlayerEconomyStates();
+            bool canInitiateTrade = !session.IsGameOver && session.CanInitiateTrade;
             int entryIndex = 0;
 
             for (int i = 0; i < states.Count; i++)
@@ -523,7 +596,15 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
                 ParticipantSessionStatus status = session.GetParticipantStatus(state.PawnSlot);
                 int jailTurns = session.GetParticipantJailTurnsRemaining(state.PawnSlot);
-                playerEntries[entryIndex].Apply(displayName, state.Balance, isActivePlayer, status, jailTurns);
+                playerEntries[entryIndex].Apply(
+                    displayName,
+                    state.Balance,
+                    isActivePlayer,
+                    status,
+                    jailTurns,
+                    state.PawnSlot,
+                    canInitiateTrade,
+                    BuildPlayerCardsSummary(state.PawnSlot));
                 playerEntries[entryIndex].SetVisible(true);
                 entryIndex++;
             }
@@ -537,6 +618,30 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 playerEntries[entryIndex].SetVisible(false);
             }
+        }
+
+        private string BuildPlayerCardsSummary(int pawnSlot)
+        {
+            if (session == null)
+            {
+                return string.Empty;
+            }
+
+            IReadOnlyList<ActionCardHandEntry> cards = session.GetPlayerActionCards(pawnSlot);
+            int capacity = session.ActionCardHandCapacity;
+            if (cards.Count == 0)
+            {
+                return $"Cards: 0/{capacity}";
+            }
+
+            string[] names = new string[cards.Count];
+            for (int i = 0; i < cards.Count; i++)
+            {
+                string displayName = cards[i].DisplayName.ToString();
+                names[i] = string.IsNullOrWhiteSpace(displayName) ? cards[i].CardId.ToString() : displayName;
+            }
+
+            return $"Cards ({cards.Count}/{capacity}): {string.Join(", ", names)}";
         }
 
         private void UpdateTurnText(int turnIndex, string activePlayerName)
@@ -569,13 +674,17 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
         }
 
-                private void UpdateControls()
+        private void UpdateControls()
         {
             if (session == null)
             {
                 if (rollButton != null) rollButton.interactable = false;
                 if (endTurnButton != null) endTurnButton.interactable = false;
                 if (buyButton != null) buyButton.interactable = false;
+                for (int i = 0; i < playerEntries.Count; i++)
+                {
+                    playerEntries[i]?.SetTradeInteractable(false);
+                }
                 return;
             }
 
@@ -664,6 +773,12 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 {
                     payLabel.text = inJailTurn ? session.GetBailButtonLabel() : session.GetPayButtonLabel();
                 }
+            }
+            
+            bool canTrade = !gameOver && session.CanInitiateTrade;
+            for (int i = 0; i < playerEntries.Count; i++)
+            {
+                playerEntries[i]?.SetTradeInteractable(canTrade);
             }
         }
     }
