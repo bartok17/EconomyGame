@@ -87,8 +87,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
     public static class AuctionRules
     {
-        public const float DefaultInitialDurationSeconds = 10f;
-        public const float DefaultBidResetSeconds = 6f;
+        public const float DefaultInitialDurationSeconds = 15f;
+        public const float DefaultBidResetSeconds = 10f;
 
         public static int CalculateStartingBid(int nominalPrice)
         {
