@@ -182,7 +182,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             bool hasPendingPayment,
             bool hasActiveTrade,
             TurnPhase phase,
-            bool isActivePlayer)
+            bool isActivePlayer,
+            bool hasActiveAuction = false)
         {
             if (!isInitialized)
             {
@@ -202,6 +203,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (hasPendingPayment)
             {
                 return TradeValidationResult.Denied("Settle the pending payment before trading.");
+            }
+
+            if (hasActiveAuction)
+            {
+                return TradeValidationResult.Denied("Cannot trade while a property auction is active.");
             }
 
             if (hasActiveTrade)
@@ -294,7 +300,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
             TurnPhase phase,
             int activeTurnSlot,
             bool validateInitiationWindow = true,
-            IReadOnlyList<TradeCardSnapshot> cards = null)
+            IReadOnlyList<TradeCardSnapshot> cards = null,
+            bool hasActiveAuction = false)
         {
             if (validateInitiationWindow)
             {
@@ -305,7 +312,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     hasPendingPayment,
                     hasActiveTrade,
                     phase,
-                    draft.InitiatorSlot >= 0 && draft.InitiatorSlot == activeTurnSlot);
+                    draft.InitiatorSlot >= 0 && draft.InitiatorSlot == activeTurnSlot,
+                    hasActiveAuction);
 
                 if (!windowCheck.Allowed)
                 {
@@ -319,9 +327,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     return TradeValidationResult.Denied("This match is no longer active.");
                 }
 
-                if (isResolvingCard || hasPendingPayment)
+                if (isResolvingCard || hasPendingPayment || hasActiveAuction)
                 {
-                    return TradeValidationResult.Denied("Cannot complete trade while a card or payment is pending.");
+                    return TradeValidationResult.Denied("Cannot complete trade while a card, payment or auction is pending.");
                 }
 
                 if (draft.InitiatorSlot != activeTurnSlot ||

@@ -43,6 +43,8 @@ namespace MonopolyGame.Multiplayer.Gameplay
         [SerializeField] private Button leaveButton;
 
         private Button payButton;
+        private Button auctionButton;
+        private AuctionView auctionView;
         private TradeOfferView tradeOfferView;
         private GameEndOverlayView gameEndOverlay;
         private BankruptPlayerCardView bankruptCard;
@@ -79,6 +81,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
             ResolvePlayerEntries();
             EnsurePayButton();
+            EnsureAuctionButton();
             EnsureLeaveButton();
             EnsureResultViews();
             BindSession();
@@ -100,7 +103,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         private void HandleCardActivated(ActionCardHandEntry entry)
         {
-            if (session != null && session.HasActiveTradeOffer)
+            if (session != null && (session.HasActiveTradeOffer || session.HasActiveAuction))
             {
                 return;
             }
@@ -182,6 +185,33 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
         }
         
+        private void EnsureAuctionButton()
+        {
+            if (auctionButton != null || buyButton == null)
+            {
+                return;
+            }
+
+            GameObject clone = Instantiate(buyButton.gameObject, buyButton.transform.parent);
+            clone.name = "AuctionButton";
+            clone.transform.SetSiblingIndex(buyButton.transform.GetSiblingIndex() + 1);
+
+            auctionButton = clone.GetComponent<Button>();
+
+            if (auctionButton != null)
+            {
+                auctionButton.onClick.RemoveAllListeners();
+            }
+
+            TextMeshProUGUI label = clone.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null)
+            {
+                label.text = "Auction";
+            }
+
+            clone.SetActive(false);
+        }
+        
         private void EnsureLeaveButton()
         {
             if (leaveButton != null)
@@ -227,6 +257,13 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 tradeOfferView = tradeObject.AddComponent<TradeOfferView>();
             }
             
+            if (auctionView == null)
+            {
+                var auctionObject = new GameObject("AuctionView");
+                auctionObject.transform.SetParent(transform, false);
+                auctionView = auctionObject.AddComponent<AuctionView>();
+            }
+            
             if (gameEndOverlay == null)
             {
                 var overlayObject = new GameObject("GameEndOverlay");
@@ -262,8 +299,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
             session.GameOverChanged += HandleGameOverChanged;
             session.RoundChanged += HandleRoundChanged;
             session.TradeChanged += HandleTradeChanged;
+            session.AuctionChanged += HandleAuctionChanged;
 
             tradeOfferView?.Bind(session);
+            auctionView?.Bind(session);
             gameEndOverlay?.Bind(session);
             bankruptCard?.Bind(session);
             
@@ -289,6 +328,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (buyButton != null)
             {
                 buyButton.onClick.AddListener(HandleBuyClicked);
+            }
+            
+            if (auctionButton != null)
+            {
+                auctionButton.onClick.AddListener(HandleAuctionClicked);
             }
 
             if (payButton != null)
@@ -319,9 +363,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 session.GameOverChanged -= HandleGameOverChanged;
                 session.RoundChanged -= HandleRoundChanged;
                 session.TradeChanged -= HandleTradeChanged;
+                session.AuctionChanged -= HandleAuctionChanged;
             }
 
             tradeOfferView?.Bind(null);
+            auctionView?.Bind(null);
             gameEndOverlay?.Bind(null);
             bankruptCard?.Bind(null);
             
@@ -346,6 +392,11 @@ namespace MonopolyGame.Multiplayer.Gameplay
             if (buyButton != null)
             {
                 buyButton.onClick.RemoveListener(HandleBuyClicked);
+            }
+            
+            if (auctionButton != null)
+            {
+                auctionButton.onClick.RemoveListener(HandleAuctionClicked);
             }
 
             if (payButton != null)
@@ -389,6 +440,21 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 session.RequestBuyCurrentProperty();
             }
         }
+        
+        private void HandleAuctionClicked()
+        {
+            if (session == null)
+            {
+                return;
+            }
+
+            if (tradeOfferView != null && tradeOfferView.IsOpen)
+            {
+                tradeOfferView.CloseComposer();
+            }
+
+            session.RequestStartPropertyAuction();
+        }
 
         private void HandlePayClicked()
         {
@@ -431,6 +497,18 @@ namespace MonopolyGame.Multiplayer.Gameplay
 
         private void HandleTradeChanged()
         {
+            RefreshDashboard();
+            UpdateControls();
+        }
+        
+        private void HandleAuctionChanged()
+        {
+            if (session != null && session.HasActiveAuction &&
+                tradeOfferView != null && tradeOfferView.IsOpen && !session.HasActiveTradeOffer)
+            {
+                tradeOfferView.CloseComposer();
+            }
+
             RefreshDashboard();
             UpdateControls();
         }
@@ -674,13 +752,14 @@ namespace MonopolyGame.Multiplayer.Gameplay
             }
         }
 
-        private void UpdateControls()
+                private void UpdateControls()
         {
             if (session == null)
             {
                 if (rollButton != null) rollButton.interactable = false;
                 if (endTurnButton != null) endTurnButton.interactable = false;
                 if (buyButton != null) buyButton.interactable = false;
+                if (auctionButton != null) auctionButton.gameObject.SetActive(false);
                 for (int i = 0; i < playerEntries.Count; i++)
                 {
                     playerEntries[i]?.SetTradeInteractable(false);
@@ -693,9 +772,16 @@ namespace MonopolyGame.Multiplayer.Gameplay
             bool isMyTurn = session.IsInitialized && session.ActiveClientId == localClientId && !gameOver;
             bool resolvingCard = session.IsResolvingCardAction;
             bool paying = session.HasPendingPayment;
-            bool inJailTurn = isMyTurn && !resolvingCard && !paying && session.CurrentPhase == TurnPhase.InJail;
-            bool canRoll = isMyTurn && !resolvingCard && !paying && session.CurrentPhase == TurnPhase.AwaitingRoll;
-            bool canEnd = isMyTurn && !resolvingCard && !paying &&
+            bool auctioning = session.HasActiveAuction;
+            bool waitingPurchaseDecision = isMyTurn &&
+                                           !resolvingCard &&
+                                           !paying &&
+                                           !auctioning &&
+                                           session.CurrentPhase == TurnPhase.WaitingForEndTurn &&
+                                           session.HasPendingPurchase;
+            bool inJailTurn = isMyTurn && !resolvingCard && !paying && !auctioning && session.CurrentPhase == TurnPhase.InJail;
+            bool canRoll = isMyTurn && !resolvingCard && !paying && !auctioning && session.CurrentPhase == TurnPhase.AwaitingRoll;
+            bool canEnd = isMyTurn && !resolvingCard && !paying && !auctioning && !waitingPurchaseDecision &&
                           (session.CurrentPhase == TurnPhase.WaitingForEndTurn || session.CurrentPhase == TurnPhase.InJail);
 
             if (rollButton != null)
@@ -722,6 +808,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 {
                     hint = "The match has ended.";
                 }
+                else if (auctioning)
+                {
+                    hint = "Property auction in progress…";
+                }
                 else if (session.IsLocalPlayerShortOnPayment)
                 {
                     hint = $"You owe {session.PendingPayment.Amount} but hold {session.GetLocalPlayerBalance()} — sell assets to pay.";
@@ -734,6 +824,10 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     hint = session.CanPayBail
                         ? $"In Jail ({turnsLabel}) — pay {bail} bail or skip turn."
                         : $"In Jail ({turnsLabel}) — insufficient funds for {bail} bail, skip turn.";
+                }
+                else if (waitingPurchaseDecision)
+                {
+                    hint = "Buy this property or start an auction before ending your turn.";
                 }
                 else if (isMyTurn)
                 {
@@ -764,9 +858,15 @@ namespace MonopolyGame.Multiplayer.Gameplay
                 }
             }
 
+            if (auctionButton != null)
+            {
+                auctionButton.gameObject.SetActive(waitingPurchaseDecision);
+                auctionButton.interactable = waitingPurchaseDecision && session.CanAuctionCurrentProperty;
+            }
+
             if (payButton != null)
             {
-                payButton.interactable = !gameOver && (inJailTurn ? session.CanPayBail : session.CanPayPendingPayment);
+                payButton.interactable = !gameOver && !auctioning && (inJailTurn ? session.CanPayBail : session.CanPayPendingPayment);
 
                 TextMeshProUGUI payLabel = payButton.GetComponentInChildren<TextMeshProUGUI>();
                 if (payLabel != null)
@@ -774,7 +874,7 @@ namespace MonopolyGame.Multiplayer.Gameplay
                     payLabel.text = inJailTurn ? session.GetBailButtonLabel() : session.GetPayButtonLabel();
                 }
             }
-            
+
             bool canTrade = !gameOver && session.CanInitiateTrade;
             for (int i = 0; i < playerEntries.Count; i++)
             {
