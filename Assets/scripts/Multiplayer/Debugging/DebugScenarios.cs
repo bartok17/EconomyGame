@@ -62,6 +62,19 @@ namespace MonopolyGame.Multiplayer.Debugging
                     "givecard all guard"),
 
                 new DebugScenario(
+                    "assets",
+                    "Player 0 owns most deeds, the others hold a few colour groups, and every hand holds two cards.",
+                    "ownall 0",
+                    "own 6 1",
+                    "own 16 2",
+                    "own 26 3",
+                    "sethouses 1 2",
+                    "sethouses 3 5",
+                    "givecard all sprinter",
+                    "givecard all guard",
+                    "turn 0"),
+
+                new DebugScenario(
                     "endgame",
                     "Player 0 owns everything and the others are nearly broke.",
                     "money 0 12000",

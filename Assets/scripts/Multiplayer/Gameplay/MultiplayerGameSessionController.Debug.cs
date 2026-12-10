@@ -808,7 +808,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 PlayerPawnNetworkSync pawn = Registry.FindBySlot(slot);
                 int space = pawn != null ? pawn.CurrentSpaceIndex : -1;
-                lines.Add($"#{slot} {DebugPlayerName(slot),-12} {GetPlayerBalance(slot),6}  {DescribeSpace(space)}");
+                lines.Add(
+                    $"#{slot} {DebugPlayerName(slot),-12} {GetPlayerBalance(slot),6}  {DescribeSpace(space)}" +
+                    $"  deeds: {CountOwnedProperties(slot)}  cards: {GetActionCardHandCount(slot)}");
             }
 
             return DebugCommandResult.OkLines(lines);
@@ -1023,6 +1025,21 @@ namespace MonopolyGame.Multiplayer.Gameplay
         private bool IsSeated(int pawnSlot)
         {
             return pawnSlot >= 0 && pawnSlot < Registry.Count && Registry.FindBySlot(pawnSlot) != null;
+        }
+
+        private int CountOwnedProperties(int pawnSlot)
+        {
+            int count = 0;
+
+            for (int i = 0; i < propertyOwnershipNet.Count; i++)
+            {
+                if (propertyOwnershipNet[i].OwnerPawnSlot == pawnSlot)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         private bool IsPropertySpace(int spaceIndex)

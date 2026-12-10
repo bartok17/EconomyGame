@@ -337,6 +337,40 @@ namespace MonopolyGame.Multiplayer.Gameplay
         }
 
         /// <summary>
+        /// Public hand size for the table visuals. The card faces stay in the
+        /// local HUD/trade UI; the stash zones only show how many cards a player holds.
+        /// </summary>
+        public int GetActionCardHandCount(int pawnSlot)
+        {
+            if (pawnSlot < 0)
+            {
+                return 0;
+            }
+
+            if (IsServer && _actionCardService != null && _actionCardService.IsInitialized)
+            {
+                return _actionCardService.GetHandCount(pawnSlot);
+            }
+
+            if (allActionCardHandsNet == null)
+            {
+                return 0;
+            }
+
+            int count = 0;
+
+            for (int i = 0; i < allActionCardHandsNet.Count; i++)
+            {
+                if (allActionCardHandsNet[i].PawnSlot == pawnSlot)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>
         /// Server-side entry point for granting an action card from any future
         /// system. Landing on an ActionCard space uses the same path.
         /// </summary>
@@ -1767,8 +1801,9 @@ namespace MonopolyGame.Multiplayer.Gameplay
             {
                 return;
             }
-            
+
             SyncPlayerActionCardHandToNet(pawnSlot, entries);
+
             TurnParticipant participant = turnStateMachine.GetParticipant(pawnSlot);
             
             if (participant != null && !participant.IsEliminated && participant.IsConnected)
