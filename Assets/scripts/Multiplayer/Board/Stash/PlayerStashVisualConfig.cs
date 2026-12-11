@@ -32,6 +32,41 @@ namespace MonopolyGame.Stash
         public float zonePlateHeight = 0.06f;
         public float zoneY = 0.03f;
 
+        [Header("Name Label (front edge)")]
+        public float nameLabelX = -1.6f;
+        public float nameLabelZ = -0.85f;
+        public float nameLabelWidth = 5.5f;
+        public float nameLabelDepth = 0.34f;
+
+        [Header("Property Cards")]
+        public float propertyCardWidth = 0.6f;
+        public float propertyCardDepth = 0.6f;
+        public float propertyCardThickness = 0.02f;
+        public float propertyCardGap = 0.05f;
+        public float propertyGroupGap = 0.18f;
+        public float propertyRowGap = 0.16f;
+        public float propertyBandLeftMargin = 0.22f;
+        public float propertyBandRightGap = 0.18f;
+        public float propertyBandFrontInset = 0.62f;
+        public float propertyBandRearInset = 0.16f;
+        public float propertyGroupBarDepth = 0.06f;
+        public float propertyGroupBarGap = 0.03f;
+        public float propertyOwnerStripDepth = 0.04f;
+        public float propertyCardSurfaceOffset = 0.006f;
+        public float propertyCardTextHeight = 0.012f;
+
+        [Header("Action Card Stack (front-left)")]
+        public float actionStackCardWidth = 0.5f;
+        public float actionStackCardDepth = 0.42f;
+        public float actionStackCardThickness = 0.016f;
+        public float actionStackCardGap = 0.008f;
+        public float actionStackPadWidth = 0.64f;
+        public float actionStackPadDepth = 0.56f;
+        public float actionStackLeftMargin = 0.32f;
+        public float actionStackLabelWidth = 0.9f;
+        public float actionStackLabelGap = 0.08f;
+        public Color actionCardBackColor = new(0.65f, 0.06f, 0.10f);
+
         [Header("Zone Colours")]
         public Color neutralBase = new(0.10f, 0.11f, 0.13f);
         public Color emptyAccent = new(0.32f, 0.33f, 0.36f);

@@ -251,6 +251,16 @@ namespace MonopolyGame.Multiplayer.Gameplay
             return BuildHandEntries(pawnSlot);
         }
 
+        public int GetHandCount(int pawnSlot)
+        {
+            if (!initialized || pawnSlot < 0 || pawnSlot >= hands.Length || hands[pawnSlot] == null)
+            {
+                return 0;
+            }
+
+            return hands[pawnSlot].Count;
+        }
+
         /// <summary>
         /// Resolves an activation request on the server: validates the choices,
         /// lets a passive card of the target react, plays the card and discards

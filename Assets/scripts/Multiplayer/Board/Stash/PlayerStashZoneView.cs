@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -20,6 +21,7 @@ namespace MonopolyGame.Stash
         private Renderer baseRenderer;
         private Renderer accentRenderer;
         private TMP_Text nameLabel;
+        private PlayerAssetBandView assetBand;
         private MaterialPropertyBlock baseBlock;
         private MaterialPropertyBlock accentBlock;
 
@@ -60,6 +62,7 @@ namespace MonopolyGame.Stash
             BuildPlate(metrics, surfaceMaterial);
             BuildPiles(metrics, surfaceMaterial);
             BuildLabel(metrics, font);
+            assetBand = new PlayerAssetBandView(transform, pawnSlot, metrics, config, font, surfaceMaterial);
 
             Apply(0, string.Empty, Color.white, false);
         }
@@ -131,6 +134,16 @@ namespace MonopolyGame.Stash
             }
         }
 
+        public void ApplyAssets(IReadOnlyList<PlayerPropertyCardData> propertyCards, int actionCardCount)
+        {
+            bool visible = isOccupied && !isBankrupt;
+
+            assetBand?.Apply(
+                visible ? propertyCards : null,
+                visible ? actionCardCount : 0,
+                visible);
+        }
+
         private void BuildPlate(PlayerStashMetrics metrics, Material surfaceMaterial)
         {
             baseRenderer = CreateBox(
@@ -188,9 +201,9 @@ namespace MonopolyGame.Stash
             var labelObject = new GameObject("NameLabel", typeof(RectTransform), typeof(TextMeshPro));
             labelObject.transform.SetParent(transform, false);
             labelObject.transform.localPosition = new Vector3(
-                -2.7f,
+                config.nameLabelX,
                 config.zonePlateHeight * 0.5f + 0.035f,
-                0f);
+                config.nameLabelZ);
             labelObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
 
             nameLabel = labelObject.GetComponent<TextMeshPro>();
@@ -209,8 +222,8 @@ namespace MonopolyGame.Stash
             nameLabel.textWrappingMode = TextWrappingModes.NoWrap;
             nameLabel.raycastTarget = false;
             nameLabel.rectTransform.sizeDelta = new Vector2(
-                Mathf.Min(8.2f, metrics.ZoneWidth - 1f),
-                1.2f);
+                Mathf.Min(config.nameLabelWidth, metrics.ZoneWidth - 2.4f),
+                config.nameLabelDepth);
             nameLabel.ForceMeshUpdate();
         }
 

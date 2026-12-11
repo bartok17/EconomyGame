@@ -32,12 +32,14 @@ namespace MonopolyGame.Stash
         [SerializeField] private PlayerStashVisualConfig visuals = new PlayerStashVisualConfig();
 
         [Header("Offline Preview (dev only)")]
-        [Tooltip("Shows sample piles when the Game scene is played without a networked session.")]
+        [Tooltip("Shows sample piles, property cards and action counts when the Game scene is played without a networked session.")]
         [SerializeField] private bool previewWhenNoSession;
         [SerializeField] private string[] previewNames = { "Player 1", "Player 2", "Player 3", "Player 4" };
         [SerializeField] private int[] previewBalances = { 1500, 1480, 940, 2500 };
+        [SerializeField] private int[] previewActionCounts = { 2, 0, 3, 1 };
 
         private readonly PlayerStashZoneView[] zones = new PlayerStashZoneView[PlayerStashLayout.PlayerCount];
+        private readonly List<PlayerPropertyCardData> propertyCards = new List<PlayerPropertyCardData>();
 
         private Transform zonesRoot;
         private Material fallbackMaterial;
@@ -90,6 +92,7 @@ namespace MonopolyGame.Stash
                 session.EconomyChanged -= Refresh;
                 session.TurnChanged -= HandleTurnChanged;
                 session.ParticipantsChanged -= Refresh;
+                session.ActionCardsChanged -= Refresh;
             }
 
             if (bindRoutine != null)
@@ -194,11 +197,79 @@ namespace MonopolyGame.Stash
                 valid = false;
             }
 
+            float bandLeft = metrics.GetAssetBandLeftX(config.propertyBandLeftMargin);
+            float bandRight = metrics.GetAssetBandRightX(
+                config.banknoteWidth,
+                config.pileColumnRightMargin,
+                config.pilePadWidth,
+                config.propertyBandRightGap);
+            float bandWidth = bandRight - bandLeft;
+            float maxGroupWidth = 3f * config.propertyCardWidth + 2f * config.propertyCardGap;
+
+            if (bandWidth <= maxGroupWidth)
+            {
+                Debug.LogError(
+                    $"[{nameof(PlayerStashZoneSystem)}] Asset band {bandWidth:0.00} does not fit a full colour group {maxGroupWidth:0.00}.");
+                valid = false;
+            }
+
+            float nameFront = config.nameLabelZ - config.nameLabelDepth * 0.5f;
+
+            if (nameFront < -metrics.ZoneDepth * 0.5f + 0.16f)
+            {
+                Debug.LogError(
+                    $"[{nameof(PlayerStashZoneSystem)}] Name label front edge {nameFront:0.00} overlaps the plate accent bar.");
+                valid = false;
+            }
+
+            float nameLeft = config.nameLabelX - config.nameLabelWidth * 0.5f;
+            float stackRight = metrics.GetActionStackCenterX(config.actionStackLeftMargin, config.actionStackPadWidth) +
+                config.actionStackPadWidth * 0.5f +
+                config.actionStackLabelGap +
+                config.actionStackLabelWidth;
+
+            if (stackRight > nameLeft - 0.02f)
+            {
+                Debug.LogError(
+                    $"[{nameof(PlayerStashZoneSystem)}] Action stack {stackRight:0.00} overlaps the name label at {nameLeft:0.00}.");
+                valid = false;
+            }
+
+            float frontRow = metrics.GetPropertyRowCenterZ(
+                0,
+                2,
+                config.propertyCardDepth,
+                config.propertyRowGap,
+                config.propertyBandFrontInset,
+                config.propertyBandRearInset);
+            float rearRow = metrics.GetPropertyRowCenterZ(
+                1,
+                2,
+                config.propertyCardDepth,
+                config.propertyRowGap,
+                config.propertyBandFrontInset,
+                config.propertyBandRearInset);
+
+            if (frontRow - config.propertyCardDepth * 0.5f < config.nameLabelZ + config.nameLabelDepth * 0.5f + 0.01f)
+            {
+                Debug.LogError(
+                    $"[{nameof(PlayerStashZoneSystem)}] Front card row {frontRow:0.00} overlaps the name label.");
+                valid = false;
+            }
+
+            if (rearRow + config.propertyCardDepth * 0.5f > metrics.ZoneDepth * 0.5f - 0.02f)
+            {
+                Debug.LogError(
+                    $"[{nameof(PlayerStashZoneSystem)}] Rear card row {rearRow:0.00} leaves the plate.");
+                valid = false;
+            }
+
             if (valid)
             {
                 Debug.Log(
                     $"[{nameof(PlayerStashZoneSystem)}] Layout valid: zones {metrics.ZoneWidth:0.00} x {metrics.ZoneDepth:0.00} " +
-                    $"at {metrics.ZoneCenterDistance:0.00} from centre, pile column spacing {spacing:0.00}.");
+                    $"at {metrics.ZoneCenterDistance:0.00} from centre, pile column spacing {spacing:0.00}, " +
+                    $"asset band {bandWidth:0.00}.");
             }
 
             return valid;
@@ -241,6 +312,7 @@ namespace MonopolyGame.Stash
             session.EconomyChanged += Refresh;
             session.TurnChanged += HandleTurnChanged;
             session.ParticipantsChanged += Refresh;
+            session.ActionCardsChanged += Refresh;
 
             float wait = 0f;
             float nextCheck = 0f;
@@ -310,6 +382,8 @@ namespace MonopolyGame.Stash
                 bool bankrupt = session.GetParticipantStatus(slot) == ParticipantSessionStatus.Bankrupt;
 
                 zone.Apply(balance, displayName, GetPlayerColor(template, slot), occupied, bankrupt);
+                BuildOwnedPropertyCards(slot, template);
+                zone.ApplyAssets(propertyCards, session.GetActionCardHandCount(slot));
             }
         }
 
@@ -332,9 +406,112 @@ namespace MonopolyGame.Stash
                     : 0;
 
                 zones[slot].Apply(balance, displayName, GetPlayerColor(template, slot), true);
+                BuildPreviewPropertyCards(slot, template);
+                int actionCount = previewActionCounts != null && slot < previewActionCounts.Length
+                    ? previewActionCounts[slot]
+                    : 0;
+                zones[slot].ApplyAssets(propertyCards, actionCount);
             }
 
-            Debug.Log($"[{nameof(PlayerStashZoneSystem)}] Applied offline preview balances.");
+            Debug.Log($"[{nameof(PlayerStashZoneSystem)}] Applied offline preview balances and card bands.");
+        }
+
+        private void BuildOwnedPropertyCards(int pawnSlot, BoardTileTemplate template)
+        {
+            propertyCards.Clear();
+            BoardDefinition definition = boardGenerator != null ? boardGenerator.Definition : null;
+
+            if (definition == null || session == null)
+            {
+                return;
+            }
+
+            Color baseTint = ResolvePropertyBaseTint(template);
+            Color textColor = template != null ? template.TextColor : Color.white;
+            Color ownerColor = GetPlayerColor(template, pawnSlot);
+            IReadOnlyList<BoardSpaceDefinition> spaces = definition.Spaces;
+
+            for (int i = 0; i < spaces.Count; i++)
+            {
+                BoardSpaceDefinition space = spaces[i];
+
+                if (space == null || space.Type != BoardSpaceType.Property)
+                {
+                    continue;
+                }
+
+                if (session.GetPropertyOwnerSlot(space.Index) != pawnSlot)
+                {
+                    continue;
+                }
+
+                AddPropertyCard(space, template, baseTint, textColor, ownerColor, session.GetPropertyHouses(space.Index));
+            }
+        }
+
+        private void BuildPreviewPropertyCards(int slot, BoardTileTemplate template)
+        {
+            propertyCards.Clear();
+            BoardDefinition definition = boardGenerator != null ? boardGenerator.Definition : null;
+
+            if (definition == null)
+            {
+                return;
+            }
+
+            int firstGroup = slot * 2 + 1;
+            Color baseTint = ResolvePropertyBaseTint(template);
+            Color textColor = template != null ? template.TextColor : Color.white;
+            Color ownerColor = GetPlayerColor(template, slot);
+            IReadOnlyList<BoardSpaceDefinition> spaces = definition.Spaces;
+
+            for (int i = 0; i < spaces.Count; i++)
+            {
+                BoardSpaceDefinition space = spaces[i];
+
+                if (space == null || space.Type != BoardSpaceType.Property)
+                {
+                    continue;
+                }
+
+                if (space.ColorGroup != firstGroup && space.ColorGroup != firstGroup + 1)
+                {
+                    continue;
+                }
+
+                int houses = propertyCards.Count == 0
+                    ? (slot == 1 ? PropertyBuildingRules.HotelLevel : 2)
+                    : 0;
+                AddPropertyCard(space, template, baseTint, textColor, ownerColor, houses);
+            }
+        }
+
+        private void AddPropertyCard(
+            BoardSpaceDefinition space,
+            BoardTileTemplate template,
+            Color baseTint,
+            Color textColor,
+            Color ownerColor,
+            int houses)
+        {
+            Color groupColor = template != null ? template.GetGroupColor(space.ColorGroup) : Color.white;
+
+            propertyCards.Add(new PlayerPropertyCardData(
+                space.Index,
+                space.DisplayName,
+                space.Price,
+                houses,
+                space.ColorGroup,
+                groupColor,
+                baseTint,
+                ownerColor,
+                textColor));
+        }
+
+        private static Color ResolvePropertyBaseTint(BoardTileTemplate template)
+        {
+            BoardTypeStyle style = template != null ? template.GetTypeStyle(BoardSpaceType.Property) : null;
+            return style != null ? style.BaseTint : new Color(0.34f, 0.36f, 0.36f);
         }
 
         private void BuildZones()

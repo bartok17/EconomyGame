@@ -59,6 +59,48 @@ namespace MonopolyGame.Stash
             float start = (pileCount - 1) * 0.5f * spacing;
             return start - index * spacing;
         }
+
+        public float GetAssetBandLeftX(float leftMargin)
+        {
+            return -ZoneWidth * 0.5f + leftMargin;
+        }
+
+        public float GetAssetBandRightX(float noteWidth, float noteRightMargin, float pilePadWidth, float gap)
+        {
+            return GetPileColumnX(noteWidth, noteRightMargin) - pilePadWidth * 0.5f - gap;
+        }
+
+        /// <summary>
+        /// Property rows fan from the front (row 0) to the rear, centred inside
+        /// the band between the name label and the plate's rear edge.
+        /// </summary>
+        public float GetPropertyRowCenterZ(
+            int row,
+            int rowCount,
+            float cardDepth,
+            float rowGap,
+            float frontInset,
+            float rearInset)
+        {
+            if (rowCount <= 0)
+            {
+                return 0f;
+            }
+
+            float frontZ = -ZoneDepth * 0.5f + frontInset;
+            float rearZ = ZoneDepth * 0.5f - rearInset;
+            float bandCenter = (frontZ + rearZ) * 0.5f;
+            float step = cardDepth + Mathf.Max(0f, rowGap);
+            float total = rowCount * cardDepth + (rowCount - 1) * Mathf.Max(0f, rowGap);
+            float rearRowCenter = bandCenter + (total - cardDepth) * 0.5f;
+            int clampedRow = Mathf.Clamp(row, 0, rowCount - 1);
+            return rearRowCenter - (rowCount - 1 - clampedRow) * step;
+        }
+
+        public float GetActionStackCenterX(float leftMargin, float padWidth)
+        {
+            return -ZoneWidth * 0.5f + leftMargin + padWidth * 0.5f;
+        }
     }
 
     /// <summary>
