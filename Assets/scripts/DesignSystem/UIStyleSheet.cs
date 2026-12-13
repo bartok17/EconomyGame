@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MonopolyGame.DesignSystem
+namespace EconomyGame.DesignSystem
 {
     public enum TextStyle
     {

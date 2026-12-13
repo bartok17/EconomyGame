@@ -1,4 +1,4 @@
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     public sealed class EventCardInstance : CardInstance
     {

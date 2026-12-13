@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 77e01b438999543e0b1075037639e4a1, type: 3}
   m_Name: UIStyleSheet
-  m_EditorClassIdentifier: MonopolyGame.DesignSystem::MonopolyGame.DesignSystem.UIStyleSheet
+  m_EditorClassIdentifier: MonopolyGame.DesignSystem::EconomyGame.DesignSystem.UIStyleSheet
   defaultFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   textOutlineWidth: 0.15
   textOutlineColor: {r: 0, g: 0, b: 0, a: 0.9}

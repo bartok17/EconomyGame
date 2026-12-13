@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     public readonly struct PropertyBuildCheck
     {

@@ -1,12 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
-using MonopolyGame.Multiplayer.Camera;
+using EconomyGame.Multiplayer.Camera;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed class MultiplayerGameHudPresenter : MonoBehaviour
     {

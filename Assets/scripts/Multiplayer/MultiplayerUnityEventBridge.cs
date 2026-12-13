@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     [Serializable]
     public sealed class MultiplayerStatusEvent : UnityEvent<MultiplayerStatus> { }

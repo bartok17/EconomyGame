@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using MonopolyGame.Board;
+using EconomyGame.Board;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     /// <summary>All player-facing tile copy, kept in one place so a theme pass can rewrite it safely.</summary>
     public static class TileDetailsContent

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace MonopolyGame.Debugging
+namespace EconomyGame.Debugging
 {
     /// <summary>One parsed command line: token 0 is the command name, the rest are arguments.</summary>
     public sealed class DebugConsoleArgs

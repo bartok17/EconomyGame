@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     /// <summary>
     /// The full board definition. Entries are ordered by <see cref="BoardSpaceDefinition.Index"/>

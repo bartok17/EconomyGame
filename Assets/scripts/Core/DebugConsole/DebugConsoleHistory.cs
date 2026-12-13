@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MonopolyGame.Debugging
+namespace EconomyGame.Debugging
 {
     /// <summary>Command history for the input line; the cursor starts past the newest entry.</summary>
     public sealed class DebugConsoleHistory

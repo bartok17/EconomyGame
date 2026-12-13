@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MonopolyGame.Cards.Definitions;
+using EconomyGame.Cards.Definitions;
 
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     /// <summary>
     /// Default deck composition. Register new card definitions here with the

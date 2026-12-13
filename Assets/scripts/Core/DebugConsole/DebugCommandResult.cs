@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MonopolyGame.Debugging
+namespace EconomyGame.Debugging
 {
     public sealed class DebugCommandResult
     {

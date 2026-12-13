@@ -1,13 +1,13 @@
 using System;
-using MonopolyGame.Board;
-using MonopolyGame.Stash;
+using EconomyGame.Board;
+using EconomyGame.Stash;
 using UnityEngine;
 using UnityEngine.EventSystems;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
-namespace MonopolyGame.Multiplayer.Camera
+namespace EconomyGame.Multiplayer.Camera
 {
     /// <summary>
     /// Orbit-style board camera with support for multiple modes: free orbit,

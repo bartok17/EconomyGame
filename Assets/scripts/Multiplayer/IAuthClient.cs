@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     public interface IAuthClient
     {

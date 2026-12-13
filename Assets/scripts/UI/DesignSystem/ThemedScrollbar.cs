@@ -1,8 +1,8 @@
-using MonopolyGame.DesignSystem;
+using EconomyGame.DesignSystem;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MonopolyGame.UI.DesignSystem
+namespace EconomyGame.UI.DesignSystem
 {
     /// <summary>
     /// Applies style-sheet tokens to a <see cref="Scrollbar"/> track and handle.

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace MonopolyGame.Multiplayer.Debugging
+namespace EconomyGame.Multiplayer.Debugging
 {
     public sealed class DebugConsoleDragHandle : MonoBehaviour, IDragHandler
     {

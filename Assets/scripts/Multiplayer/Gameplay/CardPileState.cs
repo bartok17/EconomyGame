@@ -2,7 +2,7 @@ using System;
 using Unity.Collections;
 using Unity.Netcode;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     /// <summary>Public pile information for one deck, replicated to every client.</summary>
     public struct CardPileState : INetworkSerializable, IEquatable<CardPileState>

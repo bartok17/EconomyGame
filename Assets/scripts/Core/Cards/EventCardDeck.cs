@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     /// <summary>
     /// Event-card draw and discard piles. Event cards leave the deck immediately

@@ -1,10 +1,10 @@
 ﻿using System.Collections.Generic;
-using MonopolyGame.Board;
-using MonopolyGame.Multiplayer;
-using MonopolyGame.Multiplayer.Gameplay;
+using EconomyGame.Board;
+using EconomyGame.Multiplayer;
+using EconomyGame.Multiplayer.Gameplay;
 using UnityEngine;
 
-namespace MonopolyGame.Pawns
+namespace EconomyGame.Pawns
 {
     public sealed class PlayerPawnSpawner : MonoBehaviour
     {

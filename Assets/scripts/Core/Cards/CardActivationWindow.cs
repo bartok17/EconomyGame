@@ -1,4 +1,4 @@
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     /// <summary>
     /// When during its owner's turn a card may be activated. Cards that can be

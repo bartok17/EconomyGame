@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using MonopolyGame.Board;
+using EconomyGame.Board;
 using Unity.Collections;
 using Unity.Netcode;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed class PlayerEconomyService : IPlayerEconomyService
     {

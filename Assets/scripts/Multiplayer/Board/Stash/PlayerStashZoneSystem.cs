@@ -1,12 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
-using MonopolyGame.Board;
-using MonopolyGame.Multiplayer.Gameplay;
-using MonopolyGame.Pawns;
+using EconomyGame.Board;
+using EconomyGame.Multiplayer.Gameplay;
+using EconomyGame.Pawns;
 using TMPro;
 using UnityEngine;
 
-namespace MonopolyGame.Stash
+namespace EconomyGame.Stash
 {
     /// <summary>
     /// Builds the four per-player stash zones around the board and keeps their

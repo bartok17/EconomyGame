@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MonopolyGame.Board;
+using EconomyGame.Board;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public readonly struct ForcedSaleOption
     {

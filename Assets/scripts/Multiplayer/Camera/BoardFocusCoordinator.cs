@@ -1,11 +1,11 @@
 using System;
-using MonopolyGame.Board;
-using MonopolyGame.Multiplayer.Gameplay;
-using MonopolyGame.Pawns;
-using MonopolyGame.Stash;
+using EconomyGame.Board;
+using EconomyGame.Multiplayer.Gameplay;
+using EconomyGame.Pawns;
+using EconomyGame.Stash;
 using UnityEngine;
 
-namespace MonopolyGame.Multiplayer.Camera
+namespace EconomyGame.Multiplayer.Camera
 {
     /// <summary>
     /// Single entry point for everything that drives the board camera.

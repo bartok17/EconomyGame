@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public interface IPlayerEconomyService
     {

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MonopolyGame.Multiplayer.UI
+namespace EconomyGame.Multiplayer.UI
 {
     public sealed class HubMenuPresenter : MonoBehaviour
     {

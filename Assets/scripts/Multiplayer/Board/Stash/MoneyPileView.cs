@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace MonopolyGame.Stash
+namespace EconomyGame.Stash
 {
     /// <summary>
     /// One denomination stack inside a player stash zone. Notes are flat

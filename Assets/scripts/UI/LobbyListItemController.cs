@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine.UI;
 using System;
 
-namespace MonopolyGame.Multiplayer.UI
+namespace EconomyGame.Multiplayer.UI
 {
     public class LobbyListItemController : MonoBehaviour
     {

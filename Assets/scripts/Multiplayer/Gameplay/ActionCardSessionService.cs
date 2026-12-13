@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MonopolyGame.Cards;
+using EconomyGame.Cards;
 using Unity.Netcode;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     /// <summary>
     /// Owns the authoritative action-card deck and hands on the server. Clients

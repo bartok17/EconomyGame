@@ -1,4 +1,4 @@
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     public sealed class BoardLandingResult
     {

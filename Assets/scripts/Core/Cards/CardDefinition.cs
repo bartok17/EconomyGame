@@ -1,6 +1,6 @@
 using System;
 
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     /// <summary>
     /// Shared metadata for every card type. Each deck adds its own resolution

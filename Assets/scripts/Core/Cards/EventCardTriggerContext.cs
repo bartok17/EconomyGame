@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     /// <summary>
     /// Everything an event card needs to resolve: the drawing player, a snapshot

@@ -2,7 +2,7 @@
 using Unity.Collections;
 using Unity.Netcode;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public struct PropertyOwnershipState : INetworkSerializable, IEquatable<PropertyOwnershipState>
     {

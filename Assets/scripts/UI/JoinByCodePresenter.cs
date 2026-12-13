@@ -1,10 +1,10 @@
-using MonopolyGame.DesignSystem;
-using MonopolyGame.UI.DesignSystem;
+using EconomyGame.DesignSystem;
+using EconomyGame.UI.DesignSystem;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 
-namespace MonopolyGame.Multiplayer.UI
+namespace EconomyGame.Multiplayer.UI
 {
     public class JoinByCodePresenter : MonoBehaviour
     {

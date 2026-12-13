@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using MonopolyGame.Board;
+using EconomyGame.Board;
 using UnityEditor;
 using UnityEngine;
 
-namespace MonopolyGame.Multiplayer.Editor
+namespace EconomyGame.Multiplayer.Editor
 {
     [CustomEditor(typeof(BoardDefinition))]
     public sealed class BoardDefinitionInspector : UnityEditor.Editor

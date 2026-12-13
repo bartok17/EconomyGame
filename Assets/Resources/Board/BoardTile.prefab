@@ -49,7 +49,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e93973636acd48a7854e79675e28dca5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Board.BoardSpaceView
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Board.BoardSpaceView
   index: 0
   displayName: 
   type: 0
@@ -75,7 +75,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ea7a0e2d07d974514a08f1a91538ab90, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Board.BoardTileView
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Board.BoardTileView
   footprint: {fileID: 4387895283356856351}
   footprintCollider: {fileID: 1725482372247254100}
   baseRenderer: {fileID: 2958129131977465063}

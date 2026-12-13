@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using MonopolyGame.Debugging;
+using EconomyGame.Debugging;
 
-namespace MonopolyGame.Multiplayer.Debugging
+namespace EconomyGame.Multiplayer.Debugging
 {
     /// <summary>Built-in scripts that jump the session to a state that would take a full game to reach.</summary>
     public static class DebugScenarios

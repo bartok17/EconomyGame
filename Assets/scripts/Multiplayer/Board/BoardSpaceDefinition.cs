@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     /// <summary>
     /// Authoring data for a single board space. The board is generated from

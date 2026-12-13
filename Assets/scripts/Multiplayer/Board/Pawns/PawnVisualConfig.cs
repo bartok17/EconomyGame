@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MonopolyGame.Pawns
+namespace EconomyGame.Pawns
 {
     [CreateAssetMenu(menuName = "Monopoly Game/Pawn Visual Config", fileName = "PawnVisualConfig")]
     public sealed class PawnVisualConfig : ScriptableObject

@@ -1,11 +1,11 @@
-using MonopolyGame.DesignSystem;
-using MonopolyGame.UI.DesignSystem;
+using EconomyGame.DesignSystem;
+using EconomyGame.UI.DesignSystem;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
 
-namespace MonopolyGame.Multiplayer.UI
+namespace EconomyGame.Multiplayer.UI
 {
     public class LobbyWaitingRoomPresenter : MonoBehaviour
     {

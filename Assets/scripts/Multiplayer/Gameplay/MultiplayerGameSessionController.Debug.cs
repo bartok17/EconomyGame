@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using MonopolyGame.Board;
-using MonopolyGame.Cards;
-using MonopolyGame.Debugging;
-using MonopolyGame.Multiplayer.Debugging;
+using EconomyGame.Board;
+using EconomyGame.Cards;
+using EconomyGame.Debugging;
+using EconomyGame.Multiplayer.Debugging;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     /// <summary>Host-only console operations that answer with output lines or a failure message.</summary>
     public sealed partial class MultiplayerGameSessionController

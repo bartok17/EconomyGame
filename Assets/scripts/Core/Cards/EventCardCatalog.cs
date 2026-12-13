@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MonopolyGame.Cards.Definitions;
+using EconomyGame.Cards.Definitions;
 
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     /// <summary>
     /// Default event deck composition. Register new event card definitions here

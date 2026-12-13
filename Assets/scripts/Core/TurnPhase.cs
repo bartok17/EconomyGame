@@ -1,4 +1,4 @@
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public enum TurnPhase
     {

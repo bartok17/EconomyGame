@@ -1,8 +1,8 @@
 using System;
-using MonopolyGame.Cards;
+using EconomyGame.Cards;
 using UnityEngine;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     /// <summary>
     /// Server-side implementation of the card effect surface, shared by action

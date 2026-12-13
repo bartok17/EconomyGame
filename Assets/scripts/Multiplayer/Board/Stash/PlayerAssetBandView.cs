@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-namespace MonopolyGame.Stash
+namespace EconomyGame.Stash
 {
     // Lays out one player's property deeds grouped by colour area plus the
     // face-down action-card stack. Cards are pooled per board space and reused

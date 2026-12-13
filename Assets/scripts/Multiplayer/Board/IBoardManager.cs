@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     public interface IBoardManager
     {

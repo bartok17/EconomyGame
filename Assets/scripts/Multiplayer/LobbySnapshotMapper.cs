@@ -4,7 +4,7 @@ using System.Linq;
 using Unity.Services.Authentication;
 using Unity.Services.Lobbies.Models;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     public static class LobbySnapshotMapper
     {

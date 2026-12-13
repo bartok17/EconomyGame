@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     /// <summary>
     /// One action-card type. Concrete cards override <see cref="Play"/> so their

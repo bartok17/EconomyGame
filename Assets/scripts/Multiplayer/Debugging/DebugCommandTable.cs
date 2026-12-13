@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using MonopolyGame.Board;
-using MonopolyGame.Cards;
-using MonopolyGame.Debugging;
-using MonopolyGame.Multiplayer.Camera;
-using MonopolyGame.Multiplayer.Gameplay;
+using EconomyGame.Board;
+using EconomyGame.Cards;
+using EconomyGame.Debugging;
+using EconomyGame.Multiplayer.Camera;
+using EconomyGame.Multiplayer.Gameplay;
 
-namespace MonopolyGame.Multiplayer.Debugging
+namespace EconomyGame.Multiplayer.Debugging
 {
     /// <summary>
     /// The single place every debug command is declared; handlers forward to the

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     [Serializable]
     public sealed class BoardTypeStyle

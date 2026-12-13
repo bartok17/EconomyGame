@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Unity.Services.Relay.Models;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     public interface IRelayClient
     {

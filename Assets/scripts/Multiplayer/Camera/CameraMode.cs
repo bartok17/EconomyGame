@@ -1,4 +1,4 @@
-namespace MonopolyGame.Multiplayer.Camera
+namespace EconomyGame.Multiplayer.Camera
 {
     /// <summary>
     /// Available camera behaviour modes for the board camera.

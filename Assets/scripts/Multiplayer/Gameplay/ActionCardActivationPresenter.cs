@@ -1,14 +1,14 @@
 using System.Collections.Generic;
-using MonopolyGame.Cards;
-using MonopolyGame.DesignSystem;
-using MonopolyGame.Multiplayer.Camera;
+using EconomyGame.Cards;
+using EconomyGame.DesignSystem;
+using EconomyGame.Multiplayer.Camera;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     /// <summary>
     /// Modal that turns a hand card into an activation: it renders one control

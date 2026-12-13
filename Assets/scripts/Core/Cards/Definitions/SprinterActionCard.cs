@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MonopolyGame.Cards.Definitions
+namespace EconomyGame.Cards.Definitions
 {
     public sealed class SprinterActionCard : ActionCardDefinition
     {

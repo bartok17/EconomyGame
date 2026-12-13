@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     /// <summary>
     /// Builds the board at runtime from <see cref="BoardDefinition"/> and

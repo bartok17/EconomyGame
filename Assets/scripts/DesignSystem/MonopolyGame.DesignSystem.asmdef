@@ -1,6 +1,6 @@
 {
     "name": "MonopolyGame.DesignSystem",
-    "rootNamespace": "MonopolyGame.DesignSystem",
+    "rootNamespace": "EconomyGame.DesignSystem",
     "references": [
         "Unity.TextMeshPro"
     ],

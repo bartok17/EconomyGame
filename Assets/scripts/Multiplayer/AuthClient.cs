@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Unity.Services.Authentication;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     public sealed class AuthClient : IAuthClient
     {
