@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MonopolyGame.Debugging;
-using MonopolyGame.Multiplayer.Gameplay;
+using EconomyGame.Debugging;
+using EconomyGame.Multiplayer.Gameplay;
 
-namespace MonopolyGame.Multiplayer.Debugging
+namespace EconomyGame.Multiplayer.Debugging
 {
     /// <summary>
     /// Runs console lines: local commands immediately, server commands on the host,

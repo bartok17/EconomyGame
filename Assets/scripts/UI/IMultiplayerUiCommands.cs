@@ -1,4 +1,4 @@
-namespace MonopolyGame.Multiplayer.UI
+namespace EconomyGame.Multiplayer.UI
 {
     public interface IMultiplayerUiCommands
     {

@@ -1,4 +1,4 @@
-namespace MonopolyGame.Cards.Definitions
+namespace EconomyGame.Cards.Definitions
 {
     /// <summary>
     /// Passive counter: cancels an action card another player plays against its

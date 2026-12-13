@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace MonopolyGame.Stash
+namespace EconomyGame.Stash
 {
     /// <summary>
     /// Inspector-tunable placeholder styling for the player stash zones. Kept as

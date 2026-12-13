@@ -1,11 +1,11 @@
 ﻿using System;
-using MonopolyGame.DesignSystem;
+using EconomyGame.DesignSystem;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed class AuctionView : MonoBehaviour
     {

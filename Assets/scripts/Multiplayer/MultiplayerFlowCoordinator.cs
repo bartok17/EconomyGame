@@ -9,7 +9,7 @@ using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using UnityEngine;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     public sealed class MultiplayerFlowCoordinator : MonoBehaviour
     {

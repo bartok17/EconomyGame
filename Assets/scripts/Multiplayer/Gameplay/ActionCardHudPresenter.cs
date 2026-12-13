@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using MonopolyGame.Cards;
-using MonopolyGame.DesignSystem;
+using EconomyGame.Cards;
+using EconomyGame.DesignSystem;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     /// <summary>
     /// Passive HUD view for the local player's action-card hand. Slots are

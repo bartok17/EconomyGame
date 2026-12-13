@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using MonopolyGame.Board;
+using EconomyGame.Board;
 using TMPro;
 using UnityEngine;
 
-namespace MonopolyGame.Stash
+namespace EconomyGame.Stash
 {
     // One flat mini deed on a player's stash plate. Mirrors the board tile:
     // base tint, colour-group band, name, price, buildings and owner edge.

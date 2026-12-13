@@ -1,4 +1,4 @@
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     /// <summary>
     /// Snapshot of one player as a card sees them. <see cref="SeatIndex"/> drives

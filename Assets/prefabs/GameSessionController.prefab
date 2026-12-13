@@ -71,7 +71,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ec3f7f32101b49b2b5a1b5edb04d22f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.Gameplay.MultiplayerGameSessionController
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.Gameplay.MultiplayerGameSessionController
   ShowTopMostFoldoutHeaderGroup: 1
   coordinator: {fileID: 0}
   boardManager: {fileID: 0}
@@ -95,7 +95,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eb4b706db044d46398c465d5a1569387, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.Gameplay.MultiplayerGameHudPresenter
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.Gameplay.MultiplayerGameHudPresenter
   session: {fileID: 6224139880210663676}
   turnText: {fileID: 0}
   phaseText: {fileID: 0}
@@ -125,7 +125,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4a8c9e1f2b3d4c5e6f708192a3b4c5d6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.SceneManagement.GameSceneInstaller
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.SceneManagement.GameSceneInstaller
   sessionController: {fileID: 6224139880210663676}
   boardManager: {fileID: 0}
   pawnSpawner: {fileID: 0}

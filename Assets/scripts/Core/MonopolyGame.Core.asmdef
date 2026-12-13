@@ -1,6 +1,6 @@
 {
     "name": "MonopolyGame.Core",
-    "rootNamespace": "MonopolyGame",
+    "rootNamespace": "EconomyGame",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

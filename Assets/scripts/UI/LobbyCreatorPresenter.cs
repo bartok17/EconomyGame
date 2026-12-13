@@ -2,7 +2,7 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 
-namespace MonopolyGame.Multiplayer.UI
+namespace EconomyGame.Multiplayer.UI
 {
     public class LobbyCreatorPresenter : MonoBehaviour
     {

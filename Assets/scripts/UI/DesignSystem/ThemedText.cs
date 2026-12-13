@@ -1,8 +1,8 @@
-using MonopolyGame.DesignSystem;
+using EconomyGame.DesignSystem;
 using TMPro;
 using UnityEngine;
 
-namespace MonopolyGame.UI.DesignSystem
+namespace EconomyGame.UI.DesignSystem
 {
     [ExecuteAlways]
     [RequireComponent(typeof(TextMeshProUGUI))]

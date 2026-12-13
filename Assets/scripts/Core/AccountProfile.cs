@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     /// <summary>
     /// Derives the Unity Authentication "profile" name used to isolate each

@@ -1,12 +1,12 @@
 using System.Linq;
-using MonopolyGame.Board;
-using MonopolyGame.Stash;
+using EconomyGame.Board;
+using EconomyGame.Stash;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace MonopolyGame.Multiplayer.Editor
+namespace EconomyGame.Multiplayer.Editor
 {
     /// <summary>
     /// One-time wiring for the SCRUM-39 stash zones: attaches the runtime system

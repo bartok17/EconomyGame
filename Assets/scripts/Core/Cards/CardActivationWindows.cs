@@ -1,4 +1,4 @@
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     /// <summary>
     /// Window evaluation shared by the session (authority) and the HUD (UX) so

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     public interface IRememberedAccountStore
     {

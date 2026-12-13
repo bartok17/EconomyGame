@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MonopolyGame.DesignSystem
+namespace EconomyGame.DesignSystem
 {
     /// <summary>
     /// Central runtime lookup for the shared UI style sheet.

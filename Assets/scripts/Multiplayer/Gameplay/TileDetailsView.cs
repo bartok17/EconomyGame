@@ -1,14 +1,14 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using MonopolyGame.Board;
-using MonopolyGame.DesignSystem;
+using EconomyGame.Board;
+using EconomyGame.DesignSystem;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed class TileDetailsView : MonoBehaviour
     {

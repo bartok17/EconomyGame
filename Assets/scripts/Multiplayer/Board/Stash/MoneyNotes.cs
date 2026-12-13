@@ -1,6 +1,6 @@
 using System;
 
-namespace MonopolyGame.Stash
+namespace EconomyGame.Stash
 {
     /// <summary>
     /// Banknote denominations used by the 3D money visualization and the greedy

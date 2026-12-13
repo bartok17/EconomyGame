@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using MonopolyGame.Pawns;
+using EconomyGame.Pawns;
 using Unity.Netcode;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed class GameSessionPawnRegistry
     {

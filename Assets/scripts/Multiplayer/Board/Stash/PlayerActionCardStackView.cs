@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using MonopolyGame.Cards;
+using EconomyGame.Cards;
 using TMPro;
 using UnityEngine;
 
-namespace MonopolyGame.Stash
+namespace EconomyGame.Stash
 {
     // Face-down action cards on a player's stash plate. The hand is hidden
     // information, so the table only ever shows card backs plus the count.

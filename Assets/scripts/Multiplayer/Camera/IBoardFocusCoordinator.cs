@@ -1,6 +1,6 @@
-using MonopolyGame.Board;
+using EconomyGame.Board;
 
-namespace MonopolyGame.Multiplayer.Camera
+namespace EconomyGame.Multiplayer.Camera
 {
     /// <summary>
     /// Single entry point for driving the board camera: tile lookup, focus

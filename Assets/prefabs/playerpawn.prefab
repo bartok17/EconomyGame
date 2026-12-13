@@ -128,7 +128,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 14a9f909d246414ba49979aa7482f992, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Pawns.PlayerPawn
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Pawns.PlayerPawn
   playerId: 
   displayName: 
   pawnSlot: 0
@@ -170,7 +170,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d33a2d1e3d8404a859a0bf46d6133602, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.Gameplay.PlayerPawnNetworkSync
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.Gameplay.PlayerPawnNetworkSync
   ShowTopMostFoldoutHeaderGroup: 1
   pawn: {fileID: 4268352099039844695}
   boardManager: {fileID: 0}

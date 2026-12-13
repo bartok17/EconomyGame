@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     public sealed class BoardSpaceSnapshot
     {

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using MonopolyGame.DesignSystem;
+using EconomyGame.DesignSystem;
 using TMPro;
 using UnityEngine;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     // One physical action-card pile: cards are thin cubes stacked upward; the root
     // collider is the future hover target for pile info.

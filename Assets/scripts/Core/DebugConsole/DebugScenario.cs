@@ -1,6 +1,6 @@
 using System;
 
-namespace MonopolyGame.Debugging
+namespace EconomyGame.Debugging
 {
     public sealed class DebugScenario
     {

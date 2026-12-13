@@ -1,6 +1,6 @@
 {
     "name": "MonopolyGame.Multiplayer.Editor",
-    "rootNamespace": "MonopolyGame.Multiplayer.Editor",
+    "rootNamespace": "EconomyGame.Multiplayer.Editor",
     "references": [
         "MonopolyGame.Core",
         "MonopolyGame.Multiplayer",

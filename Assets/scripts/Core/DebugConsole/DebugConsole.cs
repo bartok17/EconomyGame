@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MonopolyGame.Debugging
+namespace EconomyGame.Debugging
 {
     /// <summary>Parses and runs console commands; every failure becomes a result, never a throw.</summary>
     public sealed class DebugConsole

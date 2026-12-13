@@ -173,7 +173,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4d183131dfd9f440a8bb5d8feefe8583, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Multiplayer.Gameplay.PlayerHudEntry
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Multiplayer.Gameplay.PlayerHudEntry
   nameLabel: {fileID: 731190366}
   balanceLabel: {fileID: 84058562}
   turnMarker: {fileID: 1965719064}
@@ -201,7 +201,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 1
   usePlayerColor: 0
@@ -293,7 +293,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 1
 --- !u!114 &12217102
@@ -567,7 +567,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &73444321
@@ -719,7 +719,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 8
 --- !u!114 &84058562
@@ -875,7 +875,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 1
   usePlayerColor: 0
@@ -1027,7 +1027,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 2
   usePlayerColor: 0
@@ -1081,7 +1081,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 2
 --- !u!114 &102034526
@@ -1233,7 +1233,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &109138676
@@ -1566,7 +1566,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &174225174
@@ -1718,7 +1718,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 8
 --- !u!114 &213578527
@@ -2023,7 +2023,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 5
 --- !u!114 &283464486
@@ -2179,7 +2179,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 1
   usePlayerColor: 0
@@ -2271,7 +2271,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 3
 --- !u!222 &372888910
@@ -2560,7 +2560,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 9
 --- !u!222 &394703372
@@ -2712,7 +2712,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &493398738
@@ -2940,7 +2940,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &612391150
@@ -3093,7 +3093,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 2
   usePlayerColor: 0
@@ -3185,7 +3185,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &617642830
@@ -3337,7 +3337,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &627416518
@@ -3489,7 +3489,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 0
 --- !u!114 &644222958
@@ -3645,7 +3645,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 1
   usePlayerColor: 0
@@ -3849,7 +3849,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 3
 --- !u!114 &731190366
@@ -4061,7 +4061,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 2
   usePlayerColor: 0
@@ -4119,7 +4119,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 0
   usePlayerColor: 0
@@ -4326,7 +4326,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4cb2369561dfc4ce4aa0f45d6b497e8b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedButton
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedButton
   styleSheet: {fileID: 0}
   buttonRole: 0
   buttonSize: 0
@@ -4482,7 +4482,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 3
 --- !u!114 &902672524
@@ -4634,7 +4634,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 8
 --- !u!114 &922312132
@@ -4958,7 +4958,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 1
   usePlayerColor: 0
@@ -5110,7 +5110,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 2
   usePlayerColor: 0
@@ -5224,7 +5224,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 2
   usePlayerColor: 0
@@ -5278,7 +5278,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 7
 --- !u!222 &1016536350
@@ -5430,7 +5430,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &1048402664
@@ -5739,7 +5739,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &1160067192
@@ -5896,7 +5896,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4d183131dfd9f440a8bb5d8feefe8583, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Multiplayer.Gameplay.PlayerHudEntry
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Multiplayer.Gameplay.PlayerHudEntry
   nameLabel: {fileID: 1412121597}
   balanceLabel: {fileID: 213578527}
   turnMarker: {fileID: 1892794258}
@@ -5924,7 +5924,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 1
   usePlayerColor: 0
@@ -6109,7 +6109,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 3
   usePlayerColor: 0
@@ -6281,7 +6281,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 2
   usePlayerColor: 0
@@ -6338,7 +6338,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4cb2369561dfc4ce4aa0f45d6b497e8b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedButton
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedButton
   styleSheet: {fileID: 0}
   buttonRole: 1
   buttonSize: 0
@@ -6497,7 +6497,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4cb2369561dfc4ce4aa0f45d6b497e8b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedButton
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedButton
   styleSheet: {fileID: 0}
   buttonRole: 3
   buttonSize: 0
@@ -6665,7 +6665,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 3
 --- !u!114 &1412121597
@@ -6847,7 +6847,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 0
   usePlayerColor: 0
@@ -7134,7 +7134,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3cf0235a9ca448b68f9ab8b0e12096a9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Pawns.PlayerPawnSpawner
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Pawns.PlayerPawnSpawner
   boardManager: {fileID: 1881610960}
   coordinator: {fileID: 0}
   pawnRoot: {fileID: 0}
@@ -7210,7 +7210,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4cb2369561dfc4ce4aa0f45d6b497e8b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedButton
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedButton
   styleSheet: {fileID: 0}
   buttonRole: 2
   buttonSize: 0
@@ -7503,7 +7503,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 10
 --- !u!114 &1671565786
@@ -7655,7 +7655,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 1
 --- !u!114 &1673184324
@@ -7812,7 +7812,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4d183131dfd9f440a8bb5d8feefe8583, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Multiplayer.Gameplay.PlayerHudEntry
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Multiplayer.Gameplay.PlayerHudEntry
   nameLabel: {fileID: 902672524}
   balanceLabel: {fileID: 922312132}
   turnMarker: {fileID: 644222955}
@@ -7840,7 +7840,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 1
   usePlayerColor: 0
@@ -7932,7 +7932,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 1
 --- !u!222 &1744861669
@@ -8299,7 +8299,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 8
 --- !u!222 &1789913530
@@ -8452,7 +8452,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 2
   usePlayerColor: 0
@@ -8544,7 +8544,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 981a0da69c5940ae92bf5b7898283e83, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Board.BoardManager
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Board.BoardManager
   spacesRoot: {fileID: 228293818}
 --- !u!114 &1881610961
 MonoBehaviour:
@@ -8557,7 +8557,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3be156a0daf6a487dbc0ad535d4963aa, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Board.BoardGenerator
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Board.BoardGenerator
   definition: {fileID: 11400000, guid: 6c401fc646a834d66a948e54a513e51c, type: 2}
   boardManager: {fileID: 1881610960}
   spacesRoot: {fileID: 228293818}
@@ -8573,7 +8573,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1051751c0d6a647b1901386e75a2e06d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Stash.PlayerStashZoneSystem
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Stash.PlayerStashZoneSystem
   boardGenerator: {fileID: 1881610961}
   session: {fileID: 0}
   visuals:
@@ -8666,7 +8666,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &1885196808
@@ -8818,7 +8818,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 0
 --- !u!114 &1892794261
@@ -9107,7 +9107,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 4
 --- !u!114 &1902184310
@@ -9359,7 +9359,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fb4828757b83b494cbfb1127b58e7757, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Multiplayer.Camera.BoardCameraController
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Multiplayer.Camera.BoardCameraController
   pivot: {x: 0, y: 0, z: 0}
   pivotTransform: {fileID: 0}
   minElevation: 10
@@ -9437,7 +9437,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 0
 --- !u!114 &1965719067
@@ -9589,7 +9589,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24d9f08ff81814a6988235f89a850391, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedText
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedText
   styleSheet: {fileID: 0}
   textStyle: 3
 --- !u!222 &2107473014
@@ -9864,7 +9864,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d3bf9d880707d41fb84b7d0f6c902704, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Multiplayer.Camera.BoardFocusCoordinator
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Multiplayer.Camera.BoardFocusCoordinator
   focusOnAction: 1
 --- !u!114 &1941726233275368987 stripped
 MonoBehaviour:
@@ -9876,7 +9876,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eb4b706db044d46398c465d5a1569387, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.Gameplay.MultiplayerGameHudPresenter
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.Gameplay.MultiplayerGameHudPresenter
 --- !u!114 &510000006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9888,7 +9888,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bec84fca0e344fb8a24a97a7d3fe81a1, type: 3}
   m_Name:
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Multiplayer.Gameplay.ActionCardHudPresenter
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Multiplayer.Gameplay.ActionCardHudPresenter
   handSlotsRoot: {fileID: 595665345}
   handHeaderText: {fileID: 493398738}
 --- !u!114 &510000007
@@ -9902,7 +9902,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9e0e9dad5f040418efa49b816b583f4, type: 3}
   m_Name:
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Board.ActionCardBoardView
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Board.ActionCardBoardView
   deckAnchor: {fileID: 0}
   boardGenerator: {fileID: 0}
   cardWidth: 0.85
@@ -9923,7 +9923,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5ef40bf08490414b844dda3f2b3d4100, type: 3}
   m_Name:
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Board.EventCardBoardView
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Board.EventCardBoardView
   deckAnchor: {fileID: 0}
   boardGenerator: {fileID: 0}
   cardWidth: 0.85
@@ -10014,7 +10014,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 074ab58ee428040169eadda60f49ee7b, type: 3}
   m_Name:
-  m_EditorClassIdentifier: MonopolyGame.UI::MonopolyGame.UI.DesignSystem.ThemedImage
+  m_EditorClassIdentifier: MonopolyGame.UI::EconomyGame.UI.DesignSystem.ThemedImage
   styleSheet: {fileID: 0}
   imageRole: 0
   usePlayerColor: 0
@@ -10042,7 +10042,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 787804aad54349a08cdb6f83c86c1910, type: 3}
   m_Name:
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Multiplayer.Gameplay.ActionCardActivationPresenter
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Multiplayer.Gameplay.ActionCardActivationPresenter
   boardFocus: {fileID: 1941726233275368985}
 
 --- !u!1 &510000020
@@ -10092,7 +10092,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 16c19cf47326858d13b6b2e26d1df9fa, type: 3}
   m_Name:
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Multiplayer.Debugging.DebugConsolePresenter
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Multiplayer.Debugging.DebugConsolePresenter
   session: {fileID: 0}
   actionCardActivation: {fileID: 510000009}
 

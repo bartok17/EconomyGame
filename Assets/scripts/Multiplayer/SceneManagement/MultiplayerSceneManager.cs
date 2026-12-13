@@ -2,10 +2,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
 using Unity.Netcode;
-using MonopolyGame.Multiplayer;
-using MonopolyGame.Multiplayer.Gameplay;
+using EconomyGame.Multiplayer;
+using EconomyGame.Multiplayer.Gameplay;
 
-namespace MonopolyGame.Multiplayer.SceneManagement
+namespace EconomyGame.Multiplayer.SceneManagement
 {
     public class MultiplayerSceneManager : MonoBehaviour
     {

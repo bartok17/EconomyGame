@@ -1,6 +1,6 @@
 using System;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     /// <summary>
     /// A locally remembered account that can be restored with one click.

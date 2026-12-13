@@ -1,9 +1,9 @@
 using System.Collections;
-using MonopolyGame.Multiplayer.Gameplay;
+using EconomyGame.Multiplayer.Gameplay;
 using TMPro;
 using UnityEngine;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     /// <summary>
     /// Replaces a deck placeholder on the table with two physical card piles and

@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MonopolyGame.Multiplayer.UI
+namespace EconomyGame.Multiplayer.UI
 {
     /// <summary>
     /// One row in the remembered-accounts list. Follows the

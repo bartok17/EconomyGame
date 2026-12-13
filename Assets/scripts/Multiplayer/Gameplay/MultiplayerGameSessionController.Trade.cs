@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using MonopolyGame.Board;
-using MonopolyGame.Cards;
+using EconomyGame.Board;
+using EconomyGame.Cards;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed partial class MultiplayerGameSessionController
     {

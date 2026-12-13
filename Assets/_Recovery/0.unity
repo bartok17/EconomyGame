@@ -617,7 +617,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 56b100130512e4fec850b7e330a9969a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.MultiplayerFlowCoordinator
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.MultiplayerFlowCoordinator
 --- !u!114 &90336228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -629,7 +629,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4c88e5f935aa04446b678b1c8a3474b8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.MultiplayerBootstrapper
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.MultiplayerBootstrapper
   flowCoordinator: {fileID: 90336227}
 --- !u!4 &90336229
 Transform:
@@ -2284,7 +2284,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 14a8d98aaf4c44c0ea8c70433066cf22, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.UI.HubMenuCoordinator
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.UI.HubMenuCoordinator
   authPanelGroup: {fileID: 1363385379}
   hubMenuPanelGroup: {fileID: 567356518}
   lobbyBrowserPanelGroup: {fileID: 1309746546}
@@ -2862,7 +2862,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1476316968}
-        m_TargetAssemblyTypeName: MonopolyGame.Multiplayer.MultiplayerUiCommands,
+        m_TargetAssemblyTypeName: EconomyGame.Multiplayer.MultiplayerUiCommands,
           Assembly-CSharp
         m_MethodName: SetPassword
         m_Mode: 0
@@ -3412,7 +3412,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 567356519}
-        m_TargetAssemblyTypeName: MonopolyGame.Multiplayer.UI.HubMenuPresenter, Assembly-CSharp
+        m_TargetAssemblyTypeName: EconomyGame.Multiplayer.UI.HubMenuPresenter, Assembly-CSharp
         m_MethodName: OpenJoinByCode
         m_Mode: 1
         m_Arguments:
@@ -3564,7 +3564,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d2fe4df1f0a2144d78f45369c662c004, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.UI.HubMenuPresenter
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.UI.HubMenuPresenter
   hub: {fileID: 353643863}
   uiCommands: {fileID: 1476316968}
   joinByCodePresenter: {fileID: 1340761907}
@@ -6491,7 +6491,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 567356519}
-        m_TargetAssemblyTypeName: MonopolyGame.Multiplayer.UI.HubMenuPresenter, Assembly-CSharp
+        m_TargetAssemblyTypeName: EconomyGame.Multiplayer.UI.HubMenuPresenter, Assembly-CSharp
         m_MethodName: OpenCreateLobby
         m_Mode: 1
         m_Arguments:
@@ -7226,7 +7226,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1476316968}
-        m_TargetAssemblyTypeName: MonopolyGame.Multiplayer.MultiplayerUiCommands,
+        m_TargetAssemblyTypeName: EconomyGame.Multiplayer.MultiplayerUiCommands,
           Assembly-CSharp
         m_MethodName: SignUp
         m_Mode: 1
@@ -7304,7 +7304,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 41c8db1ab2f0e45758df7e88e438632a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.SceneManagement.MultiplayerSceneManager
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.SceneManagement.MultiplayerSceneManager
   gameSceneName: Game
   loadingScreenCanvasGroup: {fileID: 0}
   fadeDuration: 0.3
@@ -8558,7 +8558,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2e00258c2f0004be3b1bbebc8563ff0f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.UI.LobbyWaitingRoomPresenter
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.UI.LobbyWaitingRoomPresenter
   lobbyNameText: {fileID: 1936831371}
   roleBadgeText: {fileID: 0}
   variantText: {fileID: 1047182836}
@@ -9038,7 +9038,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fd22da707fee8494bb58b60d9759aa41, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.UI.LobbyCreatorPresenter
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.UI.LobbyCreatorPresenter
   gameNameInput: {fileID: 583575278}
   maxPlayersDropdown: {fileID: 948576773}
   variantDropdown: {fileID: 1871505813}
@@ -9288,7 +9288,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4924d9d24cb644943a2efc7c80955a03, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.UI.LobbyBrowserPresenter
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.UI.LobbyBrowserPresenter
   lobbyListContainer: {fileID: 1274707797}
   lobbyListItemPrefab: {fileID: 533579351135043471, guid: e5296735e101947f5bbd61c19da754b8, type: 3}
   emptyStateText: {fileID: 1799751174}
@@ -9474,7 +9474,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a866ea52876624a8c9bbfad5af5c8454, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.UI.JoinByCodePresenter
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.UI.JoinByCodePresenter
   codeInputField: {fileID: 1412506731}
   joinButton: {fileID: 1457122273}
   instructionText: {fileID: 1199366856}
@@ -9507,13 +9507,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cb11690d36ce34840a8288967ea602c6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.MultiplayerUnityEventBridge
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.MultiplayerUnityEventBridge
   coordinator: {fileID: 0}
   StatusChanged:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1170958028}
-        m_TargetAssemblyTypeName: MonopolyGame.Multiplayer.AuthScreenPresenter, Assembly-CSharp
+        m_TargetAssemblyTypeName: EconomyGame.Multiplayer.AuthScreenPresenter, Assembly-CSharp
         m_MethodName: OnStatusChanged
         m_Mode: 0
         m_Arguments:
@@ -9552,7 +9552,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1363385378}
-        m_TargetAssemblyTypeName: MonopolyGame.Multiplayer.MultiplayerErrorPresenter,
+        m_TargetAssemblyTypeName: EconomyGame.Multiplayer.MultiplayerErrorPresenter,
           Assembly-CSharp
         m_MethodName: ShowErrorMessage
         m_Mode: 0
@@ -9673,7 +9673,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a36cfe5cef662465aabc922e6f35e5d9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.MultiplayerErrorPresenter
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.MultiplayerErrorPresenter
   errorRoot: {fileID: 2132470965}
   errorText: {fileID: 515233000}
   clearOnEnable: 1
@@ -11084,7 +11084,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a77587aeec75a49eb83ec82decba9964, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonopolyGame.Multiplayer.MultiplayerUiCommands
+  m_EditorClassIdentifier: Assembly-CSharp::EconomyGame.Multiplayer.MultiplayerUiCommands
   coordinator: {fileID: 90336227}
   username: 
   password: 
@@ -13136,7 +13136,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 567356519}
-        m_TargetAssemblyTypeName: MonopolyGame.Multiplayer.UI.HubMenuPresenter, Assembly-CSharp
+        m_TargetAssemblyTypeName: EconomyGame.Multiplayer.UI.HubMenuPresenter, Assembly-CSharp
         m_MethodName: OpenBrowser
         m_Mode: 1
         m_Arguments:
@@ -13672,7 +13672,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1476316968}
-        m_TargetAssemblyTypeName: MonopolyGame.Multiplayer.MultiplayerUiCommands,
+        m_TargetAssemblyTypeName: EconomyGame.Multiplayer.MultiplayerUiCommands,
           Assembly-CSharp
         m_MethodName: SetUsername
         m_Mode: 0
@@ -13935,7 +13935,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1476316968}
-        m_TargetAssemblyTypeName: MonopolyGame.Multiplayer.MultiplayerUiCommands,
+        m_TargetAssemblyTypeName: EconomyGame.Multiplayer.MultiplayerUiCommands,
           Assembly-CSharp
         m_MethodName: SignIn
         m_Mode: 1

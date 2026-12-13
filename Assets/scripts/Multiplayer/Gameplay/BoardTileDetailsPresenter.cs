@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using MonopolyGame.Board;
-using MonopolyGame.DesignSystem;
-using MonopolyGame.Multiplayer.Camera;
+using EconomyGame.Board;
+using EconomyGame.DesignSystem;
+using EconomyGame.Multiplayer.Camera;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed class BoardTileDetailsPresenter : MonoBehaviour
     {

@@ -1,7 +1,7 @@
 using System;
-using MonopolyGame.Pawns;
+using EconomyGame.Pawns;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public interface IGameSessionController
     {

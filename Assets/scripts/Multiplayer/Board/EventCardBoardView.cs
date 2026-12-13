@@ -1,7 +1,7 @@
-using MonopolyGame.Multiplayer.Gameplay;
+using EconomyGame.Multiplayer.Gameplay;
 using UnityEngine;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     public sealed class EventCardBoardView : CardPileBoardView
     {

@@ -1,16 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
-using MonopolyGame.Debugging;
-using MonopolyGame.DesignSystem;
-using MonopolyGame.Multiplayer.Gameplay;
+using EconomyGame.Debugging;
+using EconomyGame.DesignSystem;
+using EconomyGame.Multiplayer.Gameplay;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace MonopolyGame.Multiplayer.Debugging
+namespace EconomyGame.Multiplayer.Debugging
 {
     public sealed class DebugConsolePresenter : MonoBehaviour
     {

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     public enum EventCardOutcome
     {

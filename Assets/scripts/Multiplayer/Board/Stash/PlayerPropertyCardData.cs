@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MonopolyGame.Stash
+namespace EconomyGame.Stash
 {
     public readonly struct PlayerPropertyCardData
     {

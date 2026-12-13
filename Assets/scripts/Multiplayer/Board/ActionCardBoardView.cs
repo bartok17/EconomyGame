@@ -1,6 +1,6 @@
-using MonopolyGame.Multiplayer.Gameplay;
+using EconomyGame.Multiplayer.Gameplay;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     public sealed class ActionCardBoardView : CardPileBoardView
     {

@@ -1,8 +1,8 @@
 using System;
-using MonopolyGame.Cards;
+using EconomyGame.Cards;
 using Unity.Netcode;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     /// <summary>
     /// Owns the authoritative event-card deck on the server. Event cards resolve

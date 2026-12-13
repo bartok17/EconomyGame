@@ -1,6 +1,6 @@
 using System;
 
-namespace MonopolyGame.Cards
+namespace EconomyGame.Cards
 {
     public abstract class CardInstance
     {

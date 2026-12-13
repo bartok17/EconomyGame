@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace MonopolyGame.Board
+namespace EconomyGame.Board
 {
     /// <summary>
     /// Presentation for one generated tile. Holds references to the template

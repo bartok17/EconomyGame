@@ -1,6 +1,6 @@
 {
     "name": "MonopolyGame.UI",
-    "rootNamespace": "MonopolyGame.Multiplayer.UI",
+    "rootNamespace": "EconomyGame.Multiplayer.UI",
     "references": [
         "MonopolyGame.Core",
         "MonopolyGame.DesignSystem",

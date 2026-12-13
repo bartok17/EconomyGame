@@ -1,9 +1,9 @@
-﻿using MonopolyGame.DesignSystem;
+﻿using EconomyGame.DesignSystem;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MonopolyGame.Multiplayer.UI
+namespace EconomyGame.Multiplayer.UI
 {
     [RequireComponent(typeof(TMP_InputField))]
     [DisallowMultipleComponent]

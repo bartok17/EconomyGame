@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using MonopolyGame.Board;
-using MonopolyGame.Pawns;
+using EconomyGame.Board;
+using EconomyGame.Pawns;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed class PropertyBuildingService
     {

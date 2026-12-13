@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using MonopolyGame.Board;
-using MonopolyGame.Pawns;
+using EconomyGame.Board;
+using EconomyGame.Pawns;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed class TurnResolutionService
     {

@@ -2,13 +2,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using MonopolyGame.Board;
-using MonopolyGame.Pawns;
+using EconomyGame.Board;
+using EconomyGame.Pawns;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     [RequireComponent(typeof(NetworkObject))]
     public sealed class PlayerPawnNetworkSync : NetworkBehaviour

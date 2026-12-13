@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 61e08e257420d4fb49db119cafbc66dc, type: 3}
   m_Name: BoardDefinition
-  m_EditorClassIdentifier: MonopolyGame.Multiplayer::MonopolyGame.Board.BoardDefinition
+  m_EditorClassIdentifier: MonopolyGame.Multiplayer::EconomyGame.Board.BoardDefinition
   template: {fileID: 11400000, guid: 20ad0a7b4a1be4c12909dafb77f0a50d, type: 2}
   spaces:
   - index: 0

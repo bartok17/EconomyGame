@@ -1,11 +1,11 @@
-using MonopolyGame.Board;
-using MonopolyGame.Multiplayer;
-using MonopolyGame.Multiplayer.Camera;
-using MonopolyGame.Multiplayer.Gameplay;
-using MonopolyGame.Pawns;
+using EconomyGame.Board;
+using EconomyGame.Multiplayer;
+using EconomyGame.Multiplayer.Camera;
+using EconomyGame.Multiplayer.Gameplay;
+using EconomyGame.Pawns;
 using UnityEngine;
 
-namespace MonopolyGame.Multiplayer.SceneManagement
+namespace EconomyGame.Multiplayer.SceneManagement
 {
     public sealed class GameSceneInstaller : MonoBehaviour
     {

@@ -1,7 +1,7 @@
-using MonopolyGame.Board;
+using EconomyGame.Board;
 using UnityEngine;
 
-namespace MonopolyGame.Stash
+namespace EconomyGame.Stash
 {
     public readonly struct PlayerStashMetrics
     {

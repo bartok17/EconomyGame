@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace MonopolyGame.Debugging
+namespace EconomyGame.Debugging
 {
     /// <summary>Shared parsing for player and board-space tokens.</summary>
     public static class DebugTargets

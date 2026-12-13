@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
-using MonopolyGame.Board;
+using EconomyGame.Board;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace MonopolyGame.Multiplayer.Editor
+namespace EconomyGame.Multiplayer.Editor
 {
     /// <summary>
     /// One-time setup for the SCRUM-35 tile system. Builds the tile prefab,

@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     public static class InputValidator
     {

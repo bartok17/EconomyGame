@@ -1,6 +1,6 @@
 using System;
 
-namespace MonopolyGame.Multiplayer
+namespace EconomyGame.Multiplayer
 {
     public sealed class MultiplayerStatusStateMachine
     {

@@ -4,7 +4,7 @@ using System.Text;
 using Unity.Collections;
 using Unity.Netcode;
 
-namespace MonopolyGame.Multiplayer.Gameplay
+namespace EconomyGame.Multiplayer.Gameplay
 {
     public struct TradeOfferState : INetworkSerializable, IEquatable<TradeOfferState>
     {
