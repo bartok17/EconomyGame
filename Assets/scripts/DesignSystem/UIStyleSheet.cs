@@ -199,7 +199,16 @@ namespace EconomyGame.DesignSystem
 
             if (defaultFont != null)
             {
-                text.font = defaultFont;
+                if (text.font != defaultFont)
+                {
+                    text.font = defaultFont;
+                }
+                else if (text.fontSharedMaterial == null)
+                {
+                    // OnValidate can run while a scene is still deserializing, before TMP
+                    // restores its material reference; assigning the same font is a no-op then.
+                    text.fontSharedMaterial = defaultFont.material;
+                }
             }
 
             text.fontSize = GetTextSize(style);
@@ -213,6 +222,18 @@ namespace EconomyGame.DesignSystem
             if (text == null)
             {
                 return;
+            }
+
+            if (text.fontSharedMaterial == null)
+            {
+                TMPro.TMP_FontAsset font = text.font != null ? text.font : defaultFont;
+
+                if (font == null || font.material == null)
+                {
+                    return;
+                }
+
+                text.fontSharedMaterial = font.material;
             }
 
             text.outlineColor = textOutlineColor;

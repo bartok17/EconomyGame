@@ -290,8 +290,9 @@ namespace EconomyGame.Multiplayer.Gameplay
         {
             RectTransform header = CreateChild(panelRoot, "Header");
             var headerElement = header.gameObject.AddComponent<LayoutElement>();
+            // LayoutElement outranks the HorizontalLayoutGroup, so a fixed preferred
+            // height would clip wrapped titles instead of letting the header grow.
             headerElement.minHeight = 72f;
-            headerElement.preferredHeight = 72f;
 
             var horizontal = header.gameObject.AddComponent<HorizontalLayoutGroup>();
             horizontal.spacing = 12f;
@@ -323,7 +324,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             titleLayout.childForceExpandWidth = true;
             titleLayout.childForceExpandHeight = false;
 
-            titleText = CreateText(titleBlock, "Title", TextStyle.Title);
+            titleText = CreateText(titleBlock, "Title", TextStyle.Heading);
             titleText.text = "Tile";
             typeText = CreateText(titleBlock, "Type", TextStyle.Caption);
 

@@ -11,6 +11,8 @@ namespace EconomyGame.Board
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private const float LabelSidePadding = 0.08f;
+        private const float MinNameFontSize = 0.2f;
 
         [Header("Footprint")]
         [SerializeField] private Transform footprint;
@@ -57,6 +59,7 @@ namespace EconomyGame.Board
             }
 
             ApplyColors();
+            ApplyLabelWidths(placement.Size.x);
             ApplyLabels();
             ApplyIcon();
             SetOwner(null);
@@ -223,6 +226,21 @@ namespace EconomyGame.Board
             return style != null ? style.AccentTint : Color.white;
         }
 
+        private void ApplyLabelWidths(float tileWidth)
+        {
+            float width = Mathf.Max(0.4f, tileWidth - LabelSidePadding);
+
+            if (nameLabel != null)
+            {
+                nameLabel.rectTransform.sizeDelta = new Vector2(width, nameLabel.rectTransform.sizeDelta.y);
+            }
+
+            if (priceLabel != null)
+            {
+                priceLabel.rectTransform.sizeDelta = new Vector2(width, priceLabel.rectTransform.sizeDelta.y);
+            }
+        }
+
         private void ApplyLabels()
         {
             if (template == null || definition == null)
@@ -241,8 +259,13 @@ namespace EconomyGame.Board
 
                 if (showName)
                 {
-                    nameLabel.text = definition.DisplayName;
                     nameLabel.fontSize = template.NameFontSize;
+                    nameLabel.fontSizeMax = template.NameFontSize;
+                    nameLabel.fontSizeMin = Mathf.Min(template.NameFontSize, MinNameFontSize);
+                    nameLabel.enableAutoSizing = true;
+                    nameLabel.textWrappingMode = TextWrappingModes.Normal;
+                    nameLabel.overflowMode = TextOverflowModes.Truncate;
+                    nameLabel.text = definition.DisplayName;
                     nameLabel.color = labelColor;
                     nameLabel.raycastTarget = false;
 
@@ -261,6 +284,7 @@ namespace EconomyGame.Board
                 if (showPrice)
                 {
                     priceLabel.text = definition.Price.ToString();
+                    priceLabel.enableAutoSizing = false;
                     priceLabel.fontSize = template.PriceFontSize;
                     priceLabel.color = labelColor;
                     priceLabel.raycastTarget = false;

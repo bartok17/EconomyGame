@@ -260,11 +260,14 @@ namespace EconomyGame.Multiplayer.Editor
             var label = labelObject.GetComponent<TextMeshPro>();
             label.text = name == "NameLabel" ? "Tile" : "100";
             label.fontSize = fontSize;
+            label.fontSizeMax = fontSize;
+            label.fontSizeMin = 0.2f;
+            label.enableAutoSizing = true;
             label.alignment = TextAlignmentOptions.Center;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.textWrappingMode = TextWrappingModes.Normal;
             label.raycastTarget = false;
             label.color = Color.white;
-            label.rectTransform.sizeDelta = new Vector2(1.8f, 0.4f);
+            label.rectTransform.sizeDelta = new Vector2(1.1f, 0.4f);
 
             if (font != null)
             {

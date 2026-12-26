@@ -28,8 +28,27 @@ namespace EconomyGame.UI.DesignSystem
 
         private void OnValidate()
         {
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                // Restyling during deserialization creates TMP material instances too early.
+                UnityEditor.EditorApplication.delayCall -= ApplyStyleFromEditor;
+                UnityEditor.EditorApplication.delayCall += ApplyStyleFromEditor;
+                return;
+            }
+#endif
             ApplyStyle();
         }
+
+#if UNITY_EDITOR
+        private void ApplyStyleFromEditor()
+        {
+            if (this != null)
+            {
+                ApplyStyle();
+            }
+        }
+#endif
 
         private void Reset()
         {
