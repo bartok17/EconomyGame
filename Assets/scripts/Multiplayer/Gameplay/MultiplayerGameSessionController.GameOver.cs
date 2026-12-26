@@ -11,7 +11,7 @@ namespace EconomyGame.Multiplayer.Gameplay
     {
         [Header("Match Length")]
         [Tooltip("Full rounds before the match ends on length. 0 = play until one player is left.")]
-        [SerializeField] private int roundLimit = 150;
+        [SerializeField] private int roundLimit = 60;
 
         private readonly NetworkVariable<int> roundNumberNet = new NetworkVariable<int>(
             0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -82,7 +82,38 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return 0;
             }
 
-            return DebtLiquidationRules.NetWorth(_economyService.GetBalance(pawnSlot), GetLiquidationValues(pawnSlot));
+            int total = _economyService.GetBalance(pawnSlot);
+
+            if (boardManager == null)
+            {
+                return total;
+            }
+
+            IReadOnlyList<PropertyOwnershipState> ownerships = _economyService.GetAllPropertyOwnerships();
+            for (int i = 0; i < ownerships.Count; i++)
+            {
+                PropertyOwnershipState ownership = ownerships[i];
+                if (ownership.OwnerPawnSlot != pawnSlot)
+                {
+                    continue;
+                }
+
+                BoardSpaceView space = boardManager.GetSpace(ownership.SpaceIndex);
+                if (space == null)
+                {
+                    continue;
+                }
+
+                total += space.price;
+
+                int level = _economyService.GetPropertyHouses(ownership.SpaceIndex);
+                if (level > 0)
+                {
+                    total += level * space.houseCost;
+                }
+            }
+
+            return total;
         }
 
         public List<string> GetStandingsLines()
@@ -148,15 +179,13 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return;
             }
 
-            int nextRound = roundNumberNet.Value + 1;
-
-            if (MatchLengthRules.IsLimitReached(nextRound, roundLimitNet.Value))
+            if (MatchLengthRules.IsLimitReached(roundNumberNet.Value, roundLimitNet.Value))
             {
                 EndGameByRoundLimitServer();
                 return;
             }
 
-            roundNumberNet.Value = nextRound;
+            roundNumberNet.Value++;
         }
 
         private void EndGameByRoundLimitServer()
@@ -189,42 +218,6 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
 
             return best;
-        }
-
-        private IReadOnlyList<int> GetLiquidationValues(int pawnSlot)
-        {
-            var values = new List<int>();
-
-            if (_economyService == null || boardManager == null)
-            {
-                return values;
-            }
-
-            IReadOnlyList<PropertyOwnershipState> ownerships = _economyService.GetAllPropertyOwnerships();
-            for (int i = 0; i < ownerships.Count; i++)
-            {
-                PropertyOwnershipState ownership = ownerships[i];
-                if (ownership.OwnerPawnSlot != pawnSlot)
-                {
-                    continue;
-                }
-
-                BoardSpaceView space = boardManager.GetSpace(ownership.SpaceIndex);
-                if (space == null)
-                {
-                    continue;
-                }
-
-                values.Add(PropertyBuildingRules.PropertySellRefund(space.price));
-
-                int level = _economyService.GetPropertyHouses(ownership.SpaceIndex);
-                if (level > 0)
-                {
-                    values.Add(level * PropertyBuildingRules.SellRefund(space.houseCost));
-                }
-            }
-
-            return values;
         }
 
         private void EndGameServer(string winnerName, string message)
@@ -265,7 +258,10 @@ namespace EconomyGame.Multiplayer.Gameplay
                 state.DiceRoll,
                 state.ActivePlayerName,
                 state.ActiveClientId,
-                state.IsInitialized));
+                state.IsInitialized,
+                state.DiceFirst,
+                state.DiceSecond,
+                false));
             SetServerState(turnStateMachine.State);
         }
 

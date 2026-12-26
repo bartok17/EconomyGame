@@ -131,11 +131,12 @@ namespace EconomyGame.Multiplayer.Gameplay
             Debug.Log($"[Economy] {state.DisplayName} owes {amount} tax on {result.DisplayName}.");
         }
 
-        /// <summary>
-        /// Rent owed to another player is queued as a pending payment instead of
-        /// being transferred immediately, so the payer can react first.
-        /// </summary>
-        public void ResolveRent(PlayerPawnNetworkSync pawn, BoardLandingResult result)
+        /// <summary>Queued as a pending payment so the payer can react first.</summary>
+        public void ResolveRent(
+            PlayerPawnNetworkSync pawn,
+            BoardLandingResult result,
+            IReadOnlyList<int> rentTable = null,
+            bool fullSetBonus = false)
         {
             if (pawn == null || result == null || result.SpaceType != BoardSpaceType.Property || result.BaseRent <= 0)
             {
@@ -151,7 +152,12 @@ namespace EconomyGame.Multiplayer.Gameplay
             PlayerEconomyState payer = _economy.GetPlayerState(pawn.PawnSlot);
             PlayerEconomyState owner = _economy.GetPlayerState(ownerSlot);
 
-            int rentToPay = PropertyBuildingRules.CalculateRent(result.BaseRent, result.HousesBuilt, _rentMultipliers);
+            int rentToPay = PropertyBuildingRules.CalculateRent(
+                result.BaseRent,
+                result.HousesBuilt,
+                _rentMultipliers,
+                rentTable,
+                fullSetBonus);
             if (rentToPay <= 0)
             {
                 return;

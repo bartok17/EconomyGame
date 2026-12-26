@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 namespace EconomyGame.Board
 {
@@ -22,6 +23,7 @@ namespace EconomyGame.Board
         public int price; 
         public int baseRent; 
         public int houseCost;
+        public int[] rentTable;
         
         [Header("Current State")]
         public string ownerId = ""; 
@@ -53,6 +55,9 @@ namespace EconomyGame.Board
                 price = definition.Price;
                 baseRent = definition.BaseRent;
                 houseCost = definition.HouseCost;
+                rentTable = definition.RentTable != null
+                    ? new List<int>(definition.RentTable).ToArray()
+                    : null;
             }
 
             ownerId = string.Empty;

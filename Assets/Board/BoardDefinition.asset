@@ -32,6 +32,7 @@ MonoBehaviour:
     price: 60
     baseRent: 2
     houseCost: 50
+    rentTable: 020000000a0000001e0000005a000000a0000000fa000000
     colorGroup: 1
     iconKey: 
     description: 'Czynny o trzeciej w nocy, gdy reszta miasta śpi. Sos mieszany to standard.'
@@ -56,6 +57,7 @@ MonoBehaviour:
     price: 60
     baseRent: 4
     houseCost: 50
+    rentTable: 04000000140000003c000000b400000040010000c2010000
     colorGroup: 1
     iconKey: 
     description: 'Zupki i mrożona pizza zawsze w promocji, a przeceniony chleb znika zwykle przed wieczorem.'
@@ -92,6 +94,7 @@ MonoBehaviour:
     price: 100
     baseRent: 6
     houseCost: 50
+    rentTable: 060000001e0000005a0000000e0100009001000026020000
     colorGroup: 2
     iconKey: 
     description: 'O wolny bęben trzeba tu walczyć, a zostawiony bez opieki proszek znika szybciej niż wysycha pranie.'
@@ -116,6 +119,7 @@ MonoBehaviour:
     price: 100
     baseRent: 6
     houseCost: 50
+    rentTable: 060000001e0000005a0000000e0100009001000026020000
     colorGroup: 2
     iconKey: 
     description: 'Z czterech palników działa półtora. Zapach przypalonej patelni już tu został.'
@@ -128,6 +132,7 @@ MonoBehaviour:
     price: 120
     baseRent: 8
     houseCost: 50
+    rentTable: 0800000028000000640000002c010000c201000058020000
     colorGroup: 2
     iconKey: 
     description: 'Piętrowe łóżka pamiętają jeszcze poprzednią epokę, a współlokator puszcza wykłady bez słuchawek.'
@@ -152,6 +157,7 @@ MonoBehaviour:
     price: 140
     baseRent: 10
     houseCost: 100
+    rentTable: 0a0000003200000096000000c201000071020000ee020000
     colorGroup: 3
     iconKey: 
     description: 'Konspekt na trzy minuty przed wejściem na salę drukuje się tu od ręki: A5, dwustronnie, czcionka 4 pkt.'
@@ -176,6 +182,7 @@ MonoBehaviour:
     price: 140
     baseRent: 10
     houseCost: 100
+    rentTable: 0a0000003200000096000000c201000071020000ee020000
     colorGroup: 3
     iconKey: 
     description: 'Tu wymienia się przecieki z kolokwiów i najświeższe plotki z dziekanatu.'
@@ -188,6 +195,7 @@ MonoBehaviour:
     price: 160
     baseRent: 12
     houseCost: 100
+    rentTable: 0c0000003c000000b4000000f4010000bc02000084030000
     colorGroup: 3
     iconKey: 
     description: 'Zestaw dnia z kompotem smakuje jak u babci, a kotlet ma grubość płyty chodnikowej.'
@@ -210,8 +218,9 @@ MonoBehaviour:
     displayName: 'Klub studencki na kampusie'
     type: 1
     price: 200
-    baseRent: 25
-    houseCost: 0
+    baseRent: 14
+    houseCost: 100
+    rentTable: 0e00000046000000c800000026020000ee020000b6030000
     colorGroup: 4
     iconKey: 
     description: 'W czwartki lepiący się parkiet i napoje w plastikowych kubkach. Rano nikt nie pamięta drogi powrotnej do akademika.'
@@ -234,8 +243,9 @@ MonoBehaviour:
     displayName: 'Polanka grillowa na miasteczku'
     type: 1
     price: 200
-    baseRent: 25
-    houseCost: 0
+    baseRent: 14
+    houseCost: 100
+    rentTable: 0e00000046000000c800000026020000ee020000b6030000
     colorGroup: 4
     iconKey: 
     description: 'Zapach brykietu przez cały weekend. Ogień próbuje się rozpalić starymi notatkami z wykładów.'
@@ -246,8 +256,9 @@ MonoBehaviour:
     displayName: 'Korytarz DS w noc czwartkową'
     type: 1
     price: 200
-    baseRent: 25
-    houseCost: 0
+    baseRent: 16
+    houseCost: 100
+    rentTable: 1000000050000000dc0000005802000020030000e8030000
     colorGroup: 4
     iconKey: 
     description: 'Granica między pokojami jest tu umowna, a cisza nocna istnieje głównie w regulaminie.'
@@ -269,9 +280,10 @@ MonoBehaviour:
   - index: 21
     displayName: 'Czytelnia główna'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 220
+    baseRent: 18
+    houseCost: 150
+    rentTable: 120000005a000000fa000000bc0200006b0300001a040000
     colorGroup: 5
     iconKey: 
     description: 'Obowiązuje tu cisza, więc otwarcie puszki z napojem brzmi jak wybuch. Poza tym to ulubione miejsce drzemek nad skryptami.'
@@ -293,9 +305,10 @@ MonoBehaviour:
   - index: 23
     displayName: 'Uczelniana pracownia komputerowa'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 220
+    baseRent: 18
+    houseCost: 150
+    rentTable: 120000005a000000fa000000bc0200006b0300001a040000
     colorGroup: 5
     iconKey: 
     description: 'Myszki kulkowe i kompilatory pamiętające poprzednią dekadę. O wolne gniazdko 230 V toczy się tu prawdziwa wojna.'
@@ -305,9 +318,10 @@ MonoBehaviour:
   - index: 24
     displayName: 'Wielka aula'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 240
+    baseRent: 20
+    houseCost: 150
+    rentTable: 14000000640000002c010000ee0200009d0300004c040000
     colorGroup: 5
     iconKey: 
     description: 'Trzysta ponumerowanych miejsc. W dniu kolokwium kończą się nawet te na schodach.'
@@ -329,9 +343,10 @@ MonoBehaviour:
   - index: 26
     displayName: 'Katedra algorytmów i oprogramowania'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 260
+    baseRent: 22
+    houseCost: 150
+    rentTable: 160000006e0000004a01000020030000cf0300007e040000
     colorGroup: 6
     iconKey: 
     description: 'Kodowanie do świtu i puste puszki po napojach w każdej sali. Błędy wskaźników pamięci to tu codzienność.'
@@ -341,9 +356,10 @@ MonoBehaviour:
   - index: 27
     displayName: 'Laboratorium fizyki doświadczalnej'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 260
+    baseRent: 22
+    houseCost: 150
+    rentTable: 160000006e0000004a01000020030000cf0300007e040000
     colorGroup: 6
     iconKey: 
     description: 'Gdy wyniki pomiarów rozmijają się z teorią, zawsze można naciągnąć niepewność pomiarową.'
@@ -365,9 +381,10 @@ MonoBehaviour:
   - index: 29
     displayName: 'Instytut matematyki teoretycznej'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 280
+    baseRent: 24
+    houseCost: 150
+    rentTable: 1800000078000000680100005203000001040000b0040000
     colorGroup: 6
     iconKey: 
     description: 'Litery greckie dawno wyparły tu tradycyjne cyfry. Macierz osobliwa to dopiero rozgrzewka.'
@@ -389,9 +406,10 @@ MonoBehaviour:
   - index: 31
     displayName: 'Wydział prawa i administracji'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 300
+    baseRent: 26
+    houseCost: 200
+    rentTable: 1a0000008200000086010000840300004c040000fb040000
     colorGroup: 7
     iconKey: 
     description: 'Grube tomy prawa rzymskiego i garnitury na ćwiczeniach. O każdym paragrafie można tu dyskutować godzinami.'
@@ -401,9 +419,10 @@ MonoBehaviour:
   - index: 32
     displayName: 'Centrum nowych technologii'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 300
+    baseRent: 26
+    houseCost: 200
+    rentTable: 1a0000008200000086010000840300004c040000fb040000
     colorGroup: 7
     iconKey: 
     description: 'Przeszklone laboratoria i kawa specialty z ekspresu. Na sprzęt i badania są tu dotacje.'
@@ -425,9 +444,10 @@ MonoBehaviour:
   - index: 34
     displayName: 'Kolegium nauk medycznych'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 320
+    baseRent: 28
+    houseCost: 200
+    rentTable: 1c00000096000000c2010000e8030000b004000078050000
     colorGroup: 7
     iconKey: 
     description: 'Tysiące stron atlasu anatomii i zero wolnych weekendów. Życie na samej kofeinie nikogo tu nie dziwi.'
@@ -461,9 +481,10 @@ MonoBehaviour:
   - index: 37
     displayName: 'Siedziba samorządu studenckiego'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 350
+    baseRent: 35
+    houseCost: 200
+    rentTable: 23000000af000000f40100004c04000014050000dc050000
     colorGroup: 8
     iconKey: 
     description: 'Wejściówki na imprezy wydaje się tu od ręki, a leżaki plażowe czekają na lato w magazynku. Stąd też najbliżej do władz uczelni.'
@@ -485,9 +506,10 @@ MonoBehaviour:
   - index: 39
     displayName: 'Gabinet władz uczelni'
     type: 1
-    price: 200
-    baseRent: 15
-    houseCost: 100
+    price: 400
+    baseRent: 50
+    houseCost: 200
+    rentTable: 32000000c80000005802000078050000a4060000d0070000
     colorGroup: 8
     iconKey: 
     description: 'Dębowe biurko i atmosfera powagi. Wszystkie decyzje o dniach rektorskich zapadają właśnie tu.'

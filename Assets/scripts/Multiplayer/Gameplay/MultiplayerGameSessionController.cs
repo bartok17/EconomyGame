@@ -24,7 +24,7 @@ namespace EconomyGame.Multiplayer.Gameplay
         [SerializeField] private int startSpaceIndex = 0;
         [SerializeField] private int jailSpaceIndex = 10;
         [SerializeField] private int jailPenaltyTurns = 2;
-        [SerializeField] private int jailBailCost = 100;
+        [SerializeField] private int jailBailCost = 50;
         [SerializeField] private int passStartReward = 200;
         [SerializeField] private int housesPerLap = PropertyBuildingRules.DefaultHousesPerLap;
         [SerializeField] private int[] houseRentMultipliers = { 1, 2, 3, 4, 5, 7 };
@@ -86,6 +86,15 @@ namespace EconomyGame.Multiplayer.Gameplay
         private readonly NetworkVariable<int> lastDiceRollNet = new NetworkVariable<int>(
             0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+        private readonly NetworkVariable<int> lastDiceFirstNet = new NetworkVariable<int>(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+        private readonly NetworkVariable<int> lastDiceSecondNet = new NetworkVariable<int>(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+        private readonly NetworkVariable<bool> extraRollPendingNet = new NetworkVariable<bool>(
+            false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
         private readonly NetworkVariable<FixedString64Bytes> activePlayerNameNet = new NetworkVariable<FixedString64Bytes>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
@@ -143,6 +152,9 @@ namespace EconomyGame.Multiplayer.Gameplay
         public TurnPhase CurrentPhase { get; private set; } = TurnPhase.WaitingForSetup;
         public int CurrentTurnIndex { get; private set; }
         public int LastDiceRoll { get; private set; }
+        public int LastDiceFirst { get; private set; }
+        public int LastDiceSecond { get; private set; }
+        public bool ExtraRollPending { get; private set; }
         public string ActivePlayerName { get; private set; } = string.Empty;
         public ulong ActiveClientId { get; private set; }
         public bool IsInitialized { get; private set; }
@@ -150,7 +162,7 @@ namespace EconomyGame.Multiplayer.Gameplay
 
         public event Action<TurnPhase> PhaseChanged;
         public event Action<int, string> TurnChanged;
-        public event Action<int> DiceRolled;
+        public event Action<int, int> DiceRolled;
         public event Action<PlayerPawn, int> PawnMoved;
 
         private void Awake()
@@ -189,6 +201,9 @@ namespace EconomyGame.Multiplayer.Gameplay
             currentTurnIndexNet.OnValueChanged += HandleTurnIndexChanged;
             currentPhaseNet.OnValueChanged += HandlePhaseChanged;
             lastDiceRollNet.OnValueChanged += HandleDiceRollChanged;
+            lastDiceFirstNet.OnValueChanged += HandleDiceFaceChanged;
+            lastDiceSecondNet.OnValueChanged += HandleDiceFaceChanged;
+            extraRollPendingNet.OnValueChanged += HandleExtraRollPendingChanged;
             activePlayerNameNet.OnValueChanged += HandleActivePlayerChanged;
             activeClientIdNet.OnValueChanged += HandleActiveClientChanged;
             initializedNet.OnValueChanged += HandleInitializedChanged;
@@ -221,6 +236,9 @@ namespace EconomyGame.Multiplayer.Gameplay
             currentTurnIndexNet.OnValueChanged -= HandleTurnIndexChanged;
             currentPhaseNet.OnValueChanged -= HandlePhaseChanged;
             lastDiceRollNet.OnValueChanged -= HandleDiceRollChanged;
+            lastDiceFirstNet.OnValueChanged -= HandleDiceFaceChanged;
+            lastDiceSecondNet.OnValueChanged -= HandleDiceFaceChanged;
+            extraRollPendingNet.OnValueChanged -= HandleExtraRollPendingChanged;
             activePlayerNameNet.OnValueChanged -= HandleActivePlayerChanged;
             activeClientIdNet.OnValueChanged -= HandleActiveClientChanged;
             initializedNet.OnValueChanged -= HandleInitializedChanged;
@@ -352,10 +370,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             return localActionCardHand;
         }
 
-        /// <summary>
-        /// Public hand size for the table visuals. The card faces stay in the
-        /// local HUD/trade UI; the stash zones only show how many cards a player holds.
-        /// </summary>
+        /// <summary>Public count only; card faces stay in the local HUD/trade UI.</summary>
         public int GetActionCardHandCount(int pawnSlot)
         {
             if (pawnSlot < 0)
@@ -386,10 +401,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             return count;
         }
 
-        /// <summary>
-        /// Server-side entry point for granting an action card from any future
-        /// system. Landing on an ActionCard space uses the same path.
-        /// </summary>
+        /// <summary>Server-only; ActionCard spaces grant through this path.</summary>
         public ActionCardGrantResult GrantActionCard(int pawnSlot)
         {
             if (!IsServer)
@@ -416,10 +428,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
         }
 
-        /// <summary>
-        /// Server-side entry point for triggering an event card from any future
-        /// system. Landing on an EventCard space uses the same path.
-        /// </summary>
+        /// <summary>Server-only; EventCard spaces trigger through this path.</summary>
         public EventCardDrawResult TriggerEventCard(int pawnSlot)
         {
             if (!IsServer)
@@ -463,13 +472,9 @@ namespace EconomyGame.Multiplayer.Gameplay
             return players;
         }
 
-        /// <summary>True while a card is resolving; the turn is paused meanwhile.</summary>
         public bool IsResolvingCardAction => cardResolutionNet.Value;
 
-        /// <summary>
-        /// True when the card's activation window covers the current phase and
-        /// it is this client's turn. The server re-checks everything.
-        /// </summary>
+        /// <summary>Client-side gate; the server re-validates the play.</summary>
         public bool IsActionCardWindowOpen(CardActivationWindow window)
         {
             if (!IsInitialized || IsResolvingCardAction || HasActiveAuction)
@@ -639,10 +644,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             return space != null ? space.displayName : string.Empty;
         }
 
-        /// <summary>
-        /// Plays a card from the local player's hand. Returns false when the
-        /// card's activation window is closed or it is not this client's turn.
-        /// </summary>
+        /// <summary>Returns false when the card is unavailable or its activation window is closed.</summary>
         public bool RequestPlayActionCard(int instanceId, ActionCardParameters parameters)
         {
             if (!TryGetLocalCardDefinition(instanceId, out ActionCardDefinition definition))
@@ -803,9 +805,44 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
 
             BoardSpaceView space = boardManager.GetSpace(spaceIndex);
-            return space != null
-                ? PropertyBuildingRules.CalculateRent(space.baseRent, level, sanitizedRentMultipliers)
-                : 0;
+            if (space == null)
+            {
+                return 0;
+            }
+
+            int ownerSlot = GetPropertyOwnerSlot(spaceIndex);
+            bool fullSetBonus = level == 0 && ownerSlot >= 0 && OwnsFullColorSet(ownerSlot, space.colorGroup);
+
+            return PropertyBuildingRules.CalculateRent(
+                space.baseRent,
+                level,
+                sanitizedRentMultipliers,
+                space.rentTable,
+                fullSetBonus);
+        }
+
+        private bool OwnsFullColorSet(int ownerSlot, int colorGroup)
+        {
+            if (boardManager == null || _economyService == null || ownerSlot < 0 || colorGroup <= 0)
+            {
+                return false;
+            }
+
+            IReadOnlyList<BoardSpaceView> group = boardManager.GetPropertiesInGroup(colorGroup);
+            if (group == null || group.Count == 0)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < group.Count; i++)
+            {
+                if (_economyService.GetPropertyOwnerPawnSlot(group[i].index) != ownerSlot)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         public PropertyBuildCheck GetBuildStatus(int spaceIndex)
@@ -1030,6 +1067,11 @@ namespace EconomyGame.Multiplayer.Gameplay
                     : "Payment due";
             }
 
+            if (ExtraRollPending)
+            {
+                return "Roll again (doubles)";
+            }
+
             return CurrentPhase switch
             {
                 TurnPhase.WaitingForSetup   => "Setting up",
@@ -1160,8 +1202,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             ParticipantsChanged?.Invoke();
         }
 
-        // Server-authoritative card play: rejects everything the client must not be
-        // able to do — wrong turn, wrong phase, resolution in flight.
+        // Server-side validation rejects wrong turn, wrong phase, or in-flight resolution.
         private void HandlePlayActionCardServer(int actingPawnSlot, int instanceId, ActionCardParameters parameters)
         {
             if (!IsServer || !IsInitialized || isResolvingCard || HasActiveAuction)
@@ -1474,10 +1515,22 @@ namespace EconomyGame.Multiplayer.Gameplay
                 CurrentTurnIndex = currentTurnIndexNet.Value;
                 CurrentPhase     = (TurnPhase)currentPhaseNet.Value;
                 LastDiceRoll     = lastDiceRollNet.Value;
+                LastDiceFirst    = lastDiceFirstNet.Value;
+                LastDiceSecond   = lastDiceSecondNet.Value;
+                ExtraRollPending = extraRollPendingNet.Value;
                 ActivePlayerName = activePlayerNameNet.Value.ToString();
                 ActiveClientId   = activeClientIdNet.Value;
                 IsInitialized    = initializedNet.Value;
-                turnStateMachine.SetState(new TurnState(CurrentTurnIndex, CurrentPhase, LastDiceRoll, ActivePlayerName, ActiveClientId, IsInitialized));
+                turnStateMachine.SetState(new TurnState(
+                    CurrentTurnIndex,
+                    CurrentPhase,
+                    LastDiceRoll,
+                    ActivePlayerName,
+                    ActiveClientId,
+                    IsInitialized,
+                    LastDiceFirst,
+                    LastDiceSecond,
+                    ExtraRollPending));
                 PublishTurnState();
 
                 if (IsInitialized)
@@ -1494,29 +1547,60 @@ namespace EconomyGame.Multiplayer.Gameplay
             if (isResolvingCard) return;
             if (HasPendingPayment) return;
             if (HasActiveAuction) return;
-            if (CurrentPhase != TurnPhase.AwaitingRoll) return;
+
+            bool extraRollPending = CurrentPhase == TurnPhase.WaitingForEndTurn && turnStateMachine.State.ExtraRollPending;
+            bool normalRoll = CurrentPhase == TurnPhase.AwaitingRoll;
+            if (!normalRoll && !extraRollPending) return;
+            if (extraRollPending && HasPendingPurchase) return;
             if (!turnStateMachine.IsAuthorizedTurnRequest(senderClientId)) return;
 
             PlayerPawnNetworkSync activePawn = Registry.GetAtTurnIndex(CurrentTurnIndex);
             if (activePawn == null) return;
 
+            int dieA;
+            int dieB;
+            if (debugForcedDieFirst > 0)
+            {
+                dieA = debugForcedDieFirst;
+                dieB = debugForcedDieSecond;
+            }
+            else
+            {
+                dieA = UnityEngine.Random.Range(1, 7);
+                dieB = UnityEngine.Random.Range(1, 7);
+            }
+
+            debugForcedDieFirst = 0;
+            debugForcedDieSecond = 0;
+
+            int dice = dieA + dieB;
+            bool isDouble = dieA == dieB;
+            bool secondConsecutiveDouble = isDouble && extraRollPending;
+
             pendingPurchaseSpaceIndexNet.Value = -1;
-
-            int dice = debugForcedDice > 0 ? debugForcedDice : UnityEngine.Random.Range(1, 7);
-            debugForcedDice = 0;
-            int rawTargetSpaceIndex = activePawn.CurrentSpaceIndex + dice;
-            bool passedStart = boardManager != null && boardManager.SpaceCount > 0 && rawTargetSpaceIndex >= boardManager.SpaceCount;
-            int targetSpaceIndex = boardManager.NormalizeIndex(activePawn.CurrentSpaceIndex + dice);
-            ulong activeClientId = turnStateMachine.GetParticipantClientId(CurrentTurnIndex);
-
-            turnStateMachine.BeginRoll(dice);
+            turnStateMachine.BeginRoll(dice, dieA, dieB);
             SetServerState(turnStateMachine.State);
-            DiceRolled?.Invoke(dice);
-
-            MovePawnClientRpc(activePawn.PawnSlot, targetSpaceIndex, pawnMoveDuration);
+            DiceRolled?.Invoke(dieA, dieB);
 
             if (turnCoroutine != null) StopCoroutine(turnCoroutine);
-            turnCoroutine = StartCoroutine(ResolveAfterMoveRoutine(activePawn, targetSpaceIndex, passedStart));
+
+            if (secondConsecutiveDouble)
+            {
+                int jailIndex = _turnResolution.FindFirstSpaceIndexByType(boardManager, BoardSpaceType.Jail, jailSpaceIndex);
+                MovePawnClientRpc(activePawn.PawnSlot, jailIndex, pawnMoveDuration);
+                ApplyJailPenaltyOnServer(activePawn.PawnSlot, activePawn.DisplayName, endPreRollWindow: false);
+                _turnResolution.SetEconomyMessage(
+                    $"{ResolvePawnName(activePawn)} rolled doubles twice and was sent to Jail for {JailPenaltyTurns} {(JailPenaltyTurns == 1 ? "turn" : "turns")}.");
+                turnCoroutine = StartCoroutine(ResolveDoubleJailRoutine(activePawn, jailIndex));
+                return;
+            }
+
+            int rawTargetSpaceIndex = activePawn.CurrentSpaceIndex + dice;
+            bool passedStart = boardManager != null && boardManager.SpaceCount > 0 && rawTargetSpaceIndex >= boardManager.SpaceCount;
+            int targetSpaceIndex = boardManager.NormalizeIndex(rawTargetSpaceIndex);
+
+            MovePawnClientRpc(activePawn.PawnSlot, targetSpaceIndex, pawnMoveDuration);
+            turnCoroutine = StartCoroutine(ResolveAfterMoveRoutine(activePawn, targetSpaceIndex, passedStart, isDouble));
         }
 
         private void HandleEndTurnOnServer(ulong senderClientId)
@@ -1526,6 +1610,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             if (isResolvingCard) return;
             if (HasPendingPayment) return;
             if (HasActiveAuction) return;
+            if (turnStateMachine.State.ExtraRollPending) return;
             if (CurrentPhase == TurnPhase.WaitingForEndTurn && HasPendingPurchase) return;
             if (CurrentPhase != TurnPhase.WaitingForEndTurn && CurrentPhase != TurnPhase.InJail) return;
             if (!turnStateMachine.IsAuthorizedTurnRequest(senderClientId)) return;
@@ -1546,7 +1631,11 @@ namespace EconomyGame.Multiplayer.Gameplay
             AdvanceTurnServer();
         }
 
-        private IEnumerator ResolveAfterMoveRoutine(PlayerPawnNetworkSync activePawn, int targetSpaceIndex, bool passedStart)
+        private IEnumerator ResolveAfterMoveRoutine(
+            PlayerPawnNetworkSync activePawn,
+            int targetSpaceIndex,
+            bool passedStart,
+            bool rolledDouble)
         {
             yield return ResolveLandingEffectsRoutine(activePawn, targetSpaceIndex, passedStart, changeTurnPhase: true);
             
@@ -1556,10 +1645,43 @@ namespace EconomyGame.Multiplayer.Gameplay
                 yield break;
             }
 
-            turnStateMachine.BeginWaitingForEndTurn();
+            bool sentToJail = turnStateMachine.GetJailTurnsRemaining(activePawn.PawnSlot) > 0;
+            bool extraRoll = rolledDouble && !sentToJail;
+
+            turnStateMachine.BeginWaitingForEndTurn(extraRollPending: extraRoll);
             SetServerState(turnStateMachine.State);
 
             // Auto-advance must not skip an unpaid debt; AdvanceTurnServer clears payments.
+            if (autoAdvanceTurns && !HasPendingPayment && !extraRoll) AdvanceTurnServer();
+
+            turnCoroutine = null;
+        }
+
+        private IEnumerator ResolveDoubleJailRoutine(PlayerPawnNetworkSync activePawn, int jailIndex)
+        {
+            yield return new WaitForSeconds(pawnMoveDuration);
+
+            if (activePawn != null && activePawn.NetworkObject != null && !activePawn.NetworkObject.IsOwner)
+            {
+                activePawn.ForceSpaceIndex(jailIndex);
+            }
+
+            if (IsServer)
+            {
+                lastResolvedSpaceIndexNet.Value = jailIndex;
+            }
+
+            PawnMoved?.Invoke(activePawn != null ? activePawn.Pawn : null, jailIndex);
+
+            if (activePawn == null || IsParticipantEliminated(activePawn.PawnSlot))
+            {
+                turnCoroutine = null;
+                yield break;
+            }
+
+            turnStateMachine.BeginWaitingForEndTurn(extraRollPending: false);
+            SetServerState(turnStateMachine.State);
+
             if (autoAdvanceTurns && !HasPendingPayment) AdvanceTurnServer();
 
             turnCoroutine = null;
@@ -1616,7 +1738,14 @@ namespace EconomyGame.Multiplayer.Gameplay
             else
             {
                 _turnResolution.ResolveTaxPayment(activePawn, result, ResolveTaxAmountOnServer(activePawn, result));
-                _turnResolution.ResolveRent(activePawn, result);
+
+                BoardSpaceView rentSpace = boardManager != null && result != null
+                    ? boardManager.GetSpace(result.SpaceIndex)
+                    : null;
+                bool fullSetRent = rentSpace != null &&
+                                   result.HousesBuilt == 0 &&
+                                   OwnsFullColorSet(_economyService.GetPropertyOwnerPawnSlot(result.SpaceIndex), rentSpace.colorGroup);
+                _turnResolution.ResolveRent(activePawn, result, rentSpace != null ? rentSpace.rentTable : null, fullSetRent);
 
                 // A debt that triggered bankruptcy ends the landing here; the turn
                 // was already handed to the next player by the elimination path.
@@ -1834,6 +1963,9 @@ namespace EconomyGame.Multiplayer.Gameplay
             currentTurnIndexNet.Value = state.TurnIndex;
             currentPhaseNet.Value     = (int)state.Phase;
             lastDiceRollNet.Value     = state.DiceRoll;
+            lastDiceFirstNet.Value    = state.DiceFirst;
+            lastDiceSecondNet.Value   = state.DiceSecond;
+            extraRollPendingNet.Value = state.ExtraRollPending;
             activePlayerNameNet.Value = new FixedString64Bytes(state.ActivePlayerName ?? string.Empty);
             activeClientIdNet.Value   = state.ActiveClientId;
             initializedNet.Value      = state.IsInitialized;
@@ -1846,10 +1978,22 @@ namespace EconomyGame.Multiplayer.Gameplay
             CurrentTurnIndex = currentTurnIndexNet.Value;
             CurrentPhase     = (TurnPhase)currentPhaseNet.Value;
             LastDiceRoll     = lastDiceRollNet.Value;
+            LastDiceFirst    = lastDiceFirstNet.Value;
+            LastDiceSecond   = lastDiceSecondNet.Value;
+            ExtraRollPending = extraRollPendingNet.Value;
             ActivePlayerName = activePlayerNameNet.Value.ToString();
             ActiveClientId   = activeClientIdNet.Value;
             IsInitialized    = initializedNet.Value;
-            turnStateMachine.SetState(new TurnState(CurrentTurnIndex, CurrentPhase, LastDiceRoll, ActivePlayerName, ActiveClientId, IsInitialized));
+            turnStateMachine.SetState(new TurnState(
+                CurrentTurnIndex,
+                CurrentPhase,
+                LastDiceRoll,
+                ActivePlayerName,
+                ActiveClientId,
+                IsInitialized,
+                LastDiceFirst,
+                LastDiceSecond,
+                ExtraRollPending));
 
             PublishTurnState();
         }
@@ -1871,7 +2015,25 @@ namespace EconomyGame.Multiplayer.Gameplay
                 }
             }
         }
-        private void HandleDiceRollChanged(int _, int newValue)     { LastDiceRoll = newValue; DiceRolled?.Invoke(newValue); }
+        private void HandleDiceRollChanged(int _, int newValue)
+        {
+            LastDiceRoll = newValue;
+            DiceRolled?.Invoke(LastDiceFirst, LastDiceSecond);
+        }
+
+        private void HandleDiceFaceChanged(int _, int newValue)
+        {
+            LastDiceFirst = lastDiceFirstNet.Value;
+            LastDiceSecond = lastDiceSecondNet.Value;
+            DiceRolled?.Invoke(LastDiceFirst, LastDiceSecond);
+        }
+
+        private void HandleExtraRollPendingChanged(bool _, bool newValue)
+        {
+            ExtraRollPending = newValue;
+            PublishTurnState();
+        }
+
         private void HandleActivePlayerChanged(FixedString64Bytes _, FixedString64Bytes newValue) { ActivePlayerName = newValue.ToString(); PublishTurnState(); }
         private void HandleActiveClientChanged(ulong _, ulong newValue) { ActiveClientId = newValue; PublishTurnState(); }
         private void HandleInitializedChanged(bool _, bool newValue)

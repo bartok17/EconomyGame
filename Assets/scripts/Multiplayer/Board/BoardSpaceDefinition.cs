@@ -4,11 +4,7 @@ using UnityEngine;
 
 namespace EconomyGame.Board
 {
-    /// <summary>
-    /// Authoring data for a single board space. The board is generated from
-    /// these entries at runtime, so this is the single source of truth for
-    /// what each tile is and what it does.
-    /// </summary>
+    /// <summary>Authoring data for a single board space; the runtime board is generated from these entries.</summary>
     [Serializable]
     public sealed class BoardSpaceDefinition
     {
@@ -18,6 +14,7 @@ namespace EconomyGame.Board
         [SerializeField] private int price;
         [SerializeField] private int baseRent;
         [SerializeField] private int houseCost;
+        [SerializeField] private int[] rentTable;
         [SerializeField] private int colorGroup;
         [SerializeField] private string iconKey = string.Empty;
         [SerializeField, TextArea] private string description = string.Empty;
@@ -38,7 +35,8 @@ namespace EconomyGame.Board
             int houseCost = 0,
             int colorGroup = 0,
             string iconKey = "",
-            string description = "")
+            string description = "",
+            int[] rentTable = null)
         {
             this.index = index;
             this.displayName = displayName ?? string.Empty;
@@ -49,6 +47,7 @@ namespace EconomyGame.Board
             this.colorGroup = colorGroup;
             this.iconKey = iconKey ?? string.Empty;
             this.description = description ?? string.Empty;
+            this.rentTable = rentTable;
         }
 
         public int Index => index;
@@ -57,6 +56,7 @@ namespace EconomyGame.Board
         public int Price => price;
         public int BaseRent => baseRent;
         public int HouseCost => houseCost;
+        public IReadOnlyList<int> RentTable => rentTable;
         public int ColorGroup => colorGroup;
         public string IconKey => iconKey;
         public string Description => description;

@@ -372,7 +372,10 @@ namespace EconomyGame.Multiplayer.Editor
                         space.price,
                         space.baseRent,
                         space.houseCost,
-                        GetColorGroup(space.index)))
+                        GetColorGroup(space.index),
+                        rentTable: space.rentTable != null && space.rentTable.Length > 0
+                            ? space.rentTable
+                            : GetRentTable(space.baseRent)))
                     .ToList();
             }
             finally
@@ -533,7 +536,7 @@ namespace EconomyGame.Multiplayer.Editor
             for (int i = 0; i < count; i++)
             {
                 BoardSpaceType type = GetSpaceType(i);
-                GetSpaceData(i, type, out int price, out int baseRent, out int houseCost);
+                GetSpaceData(i, type, out int price, out int baseRent, out int houseCost, out int[] rentTable);
 
                 spaces.Add(new BoardSpaceDefinition(
                     i,
@@ -542,7 +545,8 @@ namespace EconomyGame.Multiplayer.Editor
                     price,
                     baseRent,
                     houseCost,
-                    GetColorGroup(i)));
+                    GetColorGroup(i),
+                    rentTable: rentTable));
             }
 
             return spaces;
@@ -575,11 +579,18 @@ namespace EconomyGame.Multiplayer.Editor
             };
         }
 
-        private static void GetSpaceData(int index, BoardSpaceType type, out int price, out int baseRent, out int houseCost)
+        private static void GetSpaceData(
+            int index,
+            BoardSpaceType type,
+            out int price,
+            out int baseRent,
+            out int houseCost,
+            out int[] rentTable)
         {
             price = 0;
             baseRent = 0;
             houseCost = 0;
+            rentTable = null;
 
             if (type == BoardSpaceType.Tax)
             {
@@ -599,42 +610,110 @@ namespace EconomyGame.Multiplayer.Editor
                     price = 60;
                     baseRent = index == 1 ? 2 : 4;
                     houseCost = 50;
-                    return;
+                    break;
                 case 6:
                 case 8:
                     price = 100;
                     baseRent = 6;
                     houseCost = 50;
-                    return;
+                    break;
                 case 9:
                     price = 120;
                     baseRent = 8;
                     houseCost = 50;
-                    return;
+                    break;
                 case 11:
                 case 13:
                     price = 140;
                     baseRent = 10;
                     houseCost = 100;
-                    return;
+                    break;
                 case 14:
                     price = 160;
                     baseRent = 12;
                     houseCost = 100;
-                    return;
+                    break;
                 case 16:
                 case 18:
+                    price = 200;
+                    baseRent = 14;
+                    houseCost = 100;
+                    break;
                 case 19:
                     price = 200;
-                    baseRent = 25;
-                    houseCost = 0;
-                    return;
-                default:
-                    price = 200;
-                    baseRent = 15;
+                    baseRent = 16;
                     houseCost = 100;
-                    return;
+                    break;
+                case 21:
+                case 23:
+                    price = 220;
+                    baseRent = 18;
+                    houseCost = 150;
+                    break;
+                case 24:
+                    price = 240;
+                    baseRent = 20;
+                    houseCost = 150;
+                    break;
+                case 26:
+                case 27:
+                    price = 260;
+                    baseRent = 22;
+                    houseCost = 150;
+                    break;
+                case 29:
+                    price = 280;
+                    baseRent = 24;
+                    houseCost = 150;
+                    break;
+                case 31:
+                case 32:
+                    price = 300;
+                    baseRent = 26;
+                    houseCost = 200;
+                    break;
+                case 34:
+                    price = 320;
+                    baseRent = 28;
+                    houseCost = 200;
+                    break;
+                case 37:
+                    price = 350;
+                    baseRent = 35;
+                    houseCost = 200;
+                    break;
+                case 39:
+                    price = 400;
+                    baseRent = 50;
+                    houseCost = 200;
+                    break;
             }
+
+            rentTable = GetRentTable(baseRent);
+        }
+
+        private static int[] GetRentTable(int baseRent)
+        {
+            return baseRent switch
+            {
+                2 => new[] { 2, 10, 30, 90, 160, 250 },
+                4 => new[] { 4, 20, 60, 180, 320, 450 },
+                6 => new[] { 6, 30, 90, 270, 400, 550 },
+                8 => new[] { 8, 40, 100, 300, 450, 600 },
+                10 => new[] { 10, 50, 150, 450, 625, 750 },
+                12 => new[] { 12, 60, 180, 500, 700, 900 },
+                14 => new[] { 14, 70, 200, 550, 750, 950 },
+                16 => new[] { 16, 80, 220, 600, 800, 1000 },
+                18 => new[] { 18, 90, 250, 700, 875, 1050 },
+                20 => new[] { 20, 100, 300, 750, 925, 1100 },
+                22 => new[] { 22, 110, 330, 800, 975, 1150 },
+                24 => new[] { 24, 120, 360, 850, 1025, 1200 },
+                26 => new[] { 26, 130, 390, 900, 1100, 1275 },
+                28 => new[] { 28, 150, 450, 1000, 1200, 1400 },
+                35 => new[] { 35, 175, 500, 1100, 1300, 1500 },
+                50 => new[] { 50, 200, 600, 1400, 1700, 2000 },
+                _ => null
+            };
         }
 
         private static int GetColorGroup(int index)

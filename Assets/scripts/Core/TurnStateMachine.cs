@@ -60,19 +60,46 @@ namespace EconomyGame.Multiplayer.Gameplay
                 true);
         }
 
-        public void BeginRoll(int diceRoll)
+        public void BeginRoll(int diceRoll, int diceFirst = 0, int diceSecond = 0)
         {
-            State = new TurnState(State.TurnIndex, TurnPhase.MovingPawn, diceRoll, State.ActivePlayerName, State.ActiveClientId, true);
+            State = new TurnState(
+                State.TurnIndex,
+                TurnPhase.MovingPawn,
+                diceRoll,
+                State.ActivePlayerName,
+                State.ActiveClientId,
+                true,
+                diceFirst,
+                diceSecond,
+                false);
         }
 
         public void BeginResolve()
         {
-            State = new TurnState(State.TurnIndex, TurnPhase.ResolvingSpace, State.DiceRoll, State.ActivePlayerName, State.ActiveClientId, true);
+            State = new TurnState(
+                State.TurnIndex,
+                TurnPhase.ResolvingSpace,
+                State.DiceRoll,
+                State.ActivePlayerName,
+                State.ActiveClientId,
+                true,
+                State.DiceFirst,
+                State.DiceSecond,
+                false);
         }
 
-        public void BeginWaitingForEndTurn()
+        public void BeginWaitingForEndTurn(bool extraRollPending = false)
         {
-            State = new TurnState(State.TurnIndex, TurnPhase.WaitingForEndTurn, State.DiceRoll, State.ActivePlayerName, State.ActiveClientId, true);
+            State = new TurnState(
+                State.TurnIndex,
+                TurnPhase.WaitingForEndTurn,
+                State.DiceRoll,
+                State.ActivePlayerName,
+                State.ActiveClientId,
+                true,
+                State.DiceFirst,
+                State.DiceSecond,
+                extraRollPending);
         }
 
         public IReadOnlyList<TurnParticipant> AdvanceTurn()
@@ -306,7 +333,10 @@ namespace EconomyGame.Multiplayer.Gameplay
                     State.DiceRoll,
                     State.ActivePlayerName,
                     State.ActiveClientId,
-                    State.IsInitialized);
+                    State.IsInitialized,
+                    State.DiceFirst,
+                    State.DiceSecond,
+                    false);
             }
         }
         
@@ -342,7 +372,10 @@ namespace EconomyGame.Multiplayer.Gameplay
                     State.DiceRoll,
                     State.ActivePlayerName,
                     newClientId,
-                    State.IsInitialized);
+                    State.IsInitialized,
+                    State.DiceFirst,
+                    State.DiceSecond,
+                    State.ExtraRollPending);
             }
 
             return true;

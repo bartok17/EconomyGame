@@ -8,10 +8,7 @@ using EconomyGame.Multiplayer.Gameplay;
 
 namespace EconomyGame.Multiplayer.Debugging
 {
-    /// <summary>
-    /// The single place every debug command is declared; handlers forward to the
-    /// server-only Debug* methods on the session controller.
-    /// </summary>
+    /// <summary>Declares every debug command; handlers forward to host-only Debug* methods.</summary>
     public static class DebugCommandTable
     {
         public static DebugConsole Create(
@@ -334,8 +331,8 @@ namespace EconomyGame.Multiplayer.Debugging
 
             console.Add(Command(
                 "roll",
-                "Roll the dice, optionally forcing the value.",
-                "roll [1-6]",
+                "Roll two dice, optionally forcing the total or the exact pair.",
+                "roll [2-12 | die1 die2]",
                 "Turn",
                 DebugCommandExecutionMode.Server,
                 args => Roll(session, args)));
@@ -828,14 +825,25 @@ namespace EconomyGame.Multiplayer.Debugging
 
         private static DebugCommandResult Roll(MultiplayerGameSessionController session, DebugConsoleArgs args)
         {
-            int forcedDice = 0;
-
-            if (args.Count > 0 && !args.TryGetInt(0, out forcedDice))
+            if (args.Count > 2)
             {
-                return DebugCommandResult.Fail("The dice value must be between 1 and 6.");
+                return DebugCommandResult.Fail("Usage: roll [2-12 | die1 die2]");
             }
 
-            return session.DebugRoll(forcedDice);
+            int first = 0;
+            int second = 0;
+
+            if (args.Count > 0 && !args.TryGetInt(0, out first))
+            {
+                return DebugCommandResult.Fail("The dice total must be between 2 and 12, or provide two dice values.");
+            }
+
+            if (args.Count > 1 && !args.TryGetInt(1, out second))
+            {
+                return DebugCommandResult.Fail("Both dice values must be between 1 and 6.");
+            }
+
+            return session.DebugRoll(first, second);
         }
 
         private static DebugCommandResult Reset(MultiplayerGameSessionController session, DebugConsoleArgs args)

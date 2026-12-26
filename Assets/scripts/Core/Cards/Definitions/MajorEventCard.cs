@@ -3,14 +3,14 @@ namespace EconomyGame.Cards.Definitions
     public sealed class MajorEventCard : EventCardDefinition
     {
         public const string Id = "major";
-        public const int Amount = 200;
+        public const int Amount = 300;
 
         public MajorEventCard(int quantity)
             : base(
                 Id,
                 "Drugi kierunek",
                 "Ktoś zapisał się na drugi kierunek dla sportu. Rachunek za ten sport dostaje najbogatszy.",
-                "KIERUNEK\n-200",
+                "KIERUNEK\n-300",
                 quantity)
         {
         }

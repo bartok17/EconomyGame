@@ -1,10 +1,8 @@
 namespace EconomyGame.Cards
 {
     /// <summary>
-    /// A card that resolves by itself when its condition is met. Passive cards
-    /// are never activated from the hand: the server checks the holder's hand
-    /// at the moment another player's card would affect them, so nothing is
-    /// revealed and nobody has to wait for a response.
+    /// Resolves automatically when its condition is met; the server checks the
+    /// holder's hand, so nothing is revealed and no response is awaited.
     /// </summary>
     public abstract class PassiveActionCardDefinition : ActionCardDefinition
     {
@@ -20,7 +18,6 @@ namespace EconomyGame.Cards
 
         public sealed override CardTiming Timing => CardTiming.Passive;
 
-        /// <summary>Passive cards are never played from the hand.</summary>
         public sealed override void Play(ActionCardPlayContext context)
         {
         }

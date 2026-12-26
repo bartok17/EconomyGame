@@ -68,6 +68,12 @@ namespace EconomyGame.Multiplayer.Debugging
                     "givecard 2 student_id"),
 
                 new DebugScenario(
+                    "doubles",
+                    "Player 0 rolls a forced 3 + 3: after landing they must roll again; repeating 3 + 3 sends them to Jail.",
+                    "reset turn",
+                    "roll 3 3"),
+
+                new DebugScenario(
                     "pass-start",
                     "Player 0 stands before Start and moves past it: +200, a drawn card and a refilled lap allowance.",
                     "reset turn",

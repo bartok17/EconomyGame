@@ -553,9 +553,9 @@ namespace EconomyGame.Multiplayer.Gameplay
             UpdateControls();
         }
 
-        private void HandleDiceRolled(int diceValue)
+        private void HandleDiceRolled(int firstDie, int secondDie)
         {
-            UpdateDiceText(diceValue);
+            UpdateDiceText();
         }
 
         private void HandleEconomyChanged()
@@ -584,7 +584,7 @@ namespace EconomyGame.Multiplayer.Gameplay
 
             UpdateTurnText(session.CurrentTurnIndex, session.ActivePlayerName);
             UpdatePhaseText();
-            UpdateDiceText(session.LastDiceRoll);
+            UpdateDiceText();
             RefreshDashboard();
             UpdateControls();
 
@@ -746,12 +746,29 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
         }
 
-        private void UpdateDiceText(int diceValue)
+        private void UpdateDiceText()
         {
-            if (diceText != null)
+            if (diceText == null)
             {
-                diceText.text = diceValue > 0 ? diceValue.ToString() : "–";
+                return;
             }
+
+            if (session == null || session.LastDiceRoll <= 0)
+            {
+                diceText.text = "–";
+                return;
+            }
+
+            if (session.LastDiceFirst > 0 && session.LastDiceSecond > 0)
+            {
+                diceText.enableAutoSizing = true;
+                diceText.fontSizeMin = 10f;
+                diceText.fontSizeMax = 20f;
+                diceText.text = $"{session.LastDiceFirst} + {session.LastDiceSecond} = {session.LastDiceRoll}";
+                return;
+            }
+
+            diceText.text = session.LastDiceRoll.ToString();
         }
 
                 private void UpdateControls()
@@ -782,8 +799,14 @@ namespace EconomyGame.Multiplayer.Gameplay
                                            session.CurrentPhase == TurnPhase.WaitingForEndTurn &&
                                            session.HasPendingPurchase;
             bool inJailTurn = isMyTurn && !resolvingCard && !paying && !auctioning && session.CurrentPhase == TurnPhase.InJail;
-            bool canRoll = isMyTurn && !resolvingCard && !paying && !auctioning && session.CurrentPhase == TurnPhase.AwaitingRoll;
+            bool extraRollPending = isMyTurn && session.ExtraRollPending;
+            bool canRoll = isMyTurn && !resolvingCard && !paying && !auctioning &&
+                           (session.CurrentPhase == TurnPhase.AwaitingRoll ||
+                            (session.CurrentPhase == TurnPhase.WaitingForEndTurn &&
+                             session.ExtraRollPending &&
+                             !session.HasPendingPurchase));
             bool canEnd = isMyTurn && !resolvingCard && !paying && !auctioning && !waitingPurchaseDecision &&
+                          !session.ExtraRollPending &&
                           (session.CurrentPhase == TurnPhase.WaitingForEndTurn || session.CurrentPhase == TurnPhase.InJail);
 
             if (rollButton != null)
@@ -829,7 +852,15 @@ namespace EconomyGame.Multiplayer.Gameplay
                 }
                 else if (waitingPurchaseDecision)
                 {
-                    hint = "Buy this property or start an auction before ending your turn.";
+                    hint = session.ExtraRollPending
+                        ? "Buy this property or start an auction before rolling again."
+                        : "Buy this property or start an auction before ending your turn.";
+                }
+                else if (extraRollPending)
+                {
+                    hint = paying
+                        ? "Pay the pending charge, then roll again."
+                        : "Doubles — roll again.";
                 }
                 else if (isMyTurn)
                 {

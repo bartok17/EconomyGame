@@ -19,7 +19,8 @@ namespace EconomyGame.Multiplayer.Gameplay
 
         private DebugConsoleBridge debugConsoleBridge;
         private Coroutine debugLandCoroutine;
-        private int debugForcedDice;
+        private int debugForcedDieFirst;
+        private int debugForcedDieSecond;
         private int debugForcedCardDie;
 
         public event Action<string, DebugCommandResult> DebugConsoleResponded;
@@ -431,7 +432,10 @@ namespace EconomyGame.Multiplayer.Gameplay
                     LastDiceRoll,
                     ActivePlayerName,
                     ActiveClientId,
-                    true));
+                    true,
+                    LastDiceFirst,
+                    LastDiceSecond,
+                    false));
                 SetServerState(turnStateMachine.State);
             }
 
@@ -764,12 +768,15 @@ namespace EconomyGame.Multiplayer.Gameplay
                 LastDiceRoll,
                 ActivePlayerName,
                 ActiveClientId,
-                true));
+                true,
+                LastDiceFirst,
+                LastDiceSecond,
+                false));
             SetServerState(turnStateMachine.State);
             return DebugCommandResult.Ok($"Phase forced to {phase}.");
         }
 
-        public DebugCommandResult DebugRoll(int forcedDice)
+        public DebugCommandResult DebugRoll(int forcedTotal, int forcedSecond = 0)
         {
             if (!TryPrepareDebug(out string error))
             {
@@ -786,19 +793,53 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return DebugCommandResult.Fail("Finish the pending payment first.");
             }
 
-            if (CurrentPhase != TurnPhase.AwaitingRoll)
+            bool extraRollPending = CurrentPhase == TurnPhase.WaitingForEndTurn && turnStateMachine.State.ExtraRollPending;
+            if (extraRollPending && HasPendingPurchase)
+            {
+                return DebugCommandResult.Fail("Resolve the property purchase first.");
+            }
+
+            if (CurrentPhase != TurnPhase.AwaitingRoll && !extraRollPending)
             {
                 return DebugCommandResult.Fail("The turn has already rolled. Use 'turn <slot>' or 'phase awaitingroll' first.");
             }
 
-            if (forcedDice != 0 && (forcedDice < 1 || forcedDice > 6))
+            int dieA = 0;
+            int dieB = 0;
+
+            if (forcedSecond > 0)
             {
-                return DebugCommandResult.Fail("The dice value must be between 1 and 6.");
+                if (forcedTotal < 1 || forcedTotal > 6 || forcedSecond < 1 || forcedSecond > 6)
+                {
+                    return DebugCommandResult.Fail("Both dice values must be between 1 and 6.");
+                }
+
+                dieA = forcedTotal;
+                dieB = forcedSecond;
+            }
+            else if (forcedTotal > 0)
+            {
+                if (forcedTotal < 2 || forcedTotal > 12)
+                {
+                    return DebugCommandResult.Fail("The dice total must be between 2 and 12.");
+                }
+
+                if (forcedTotal <= 7)
+                {
+                    dieA = 1;
+                    dieB = forcedTotal - 1;
+                }
+                else
+                {
+                    dieA = forcedTotal - 6;
+                    dieB = 6;
+                }
             }
 
-            debugForcedDice = forcedDice;
+            debugForcedDieFirst = dieA;
+            debugForcedDieSecond = dieB;
             HandleRollOnServer(turnStateMachine.GetParticipantClientId(CurrentTurnIndex));
-            return DebugCommandResult.Ok(forcedDice > 0 ? $"Rolling a forced {forcedDice}." : "Rolling.");
+            return DebugCommandResult.Ok(dieA > 0 ? $"Rolling {dieA} + {dieB}." : "Rolling.");
         }
 
         public DebugCommandResult DebugEndTurn()
@@ -816,6 +857,11 @@ namespace EconomyGame.Multiplayer.Gameplay
             if (HasPendingPayment)
             {
                 return DebugCommandResult.Fail("Finish the pending payment first.");
+            }
+
+            if (turnStateMachine.State.ExtraRollPending)
+            {
+                return DebugCommandResult.Fail("Roll the doubles extra roll first.");
             }
 
             if (CurrentPhase == TurnPhase.InJail)
@@ -898,9 +944,14 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return DebugCommandResult.Fail(error);
             }
 
+            string diceLabel = LastDiceFirst > 0
+                ? $"{LastDiceFirst} + {LastDiceSecond} = {LastDiceRoll}"
+                : LastDiceRoll.ToString();
+            string extraRollLabel = ExtraRollPending ? "  Extra roll: yes" : string.Empty;
+
             var lines = new List<string>
             {
-                $"Turn: {DebugPlayerName(CurrentTurnIndex)} (slot {CurrentTurnIndex})  Phase: {CurrentPhase}  Dice: {LastDiceRoll}",
+                $"Turn: {DebugPlayerName(CurrentTurnIndex)} (slot {CurrentTurnIndex})  Phase: {CurrentPhase}  Dice: {diceLabel}{extraRollLabel}",
                 $"Card resolving: {(isResolvingCard ? "yes" : "no")}  Pending payment: {(HasPendingPayment ? "yes" : "no")}  Queued payments: {queuedPayments.Count}",
                 $"Round: {RoundNumber}/{MatchLengthRules.Normalize(RoundLimit)}  Game over: {(IsGameOver ? $"yes (winner: {GameWinnerName})" : "no")}",
                 DescribePile("Action", actionCardPileStateNet.Value),
@@ -1300,7 +1351,8 @@ namespace EconomyGame.Multiplayer.Gameplay
             pendingPaymentNet.Value = default;
             ClearActiveTradeServer();
             ClearActiveAuctionServer();
-            debugForcedDice = 0;
+            debugForcedDieFirst = 0;
+            debugForcedDieSecond = 0;
             debugForcedCardDie = 0;
 
             if (turnCoroutine != null)
