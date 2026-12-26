@@ -8,9 +8,9 @@ namespace EconomyGame.Cards.Definitions
         public LateFeeEventCard(int quantity)
             : base(
                 Id,
-                "Late Fee",
-                "The next player after the drawer pays 100 to the bank.",
-                "NEXT\n-100",
+                "Przetrzymana książka",
+                "Książka z biblioteki leżała pod łóżkiem od października. Karę płaci następny w kolejce — tak jakoś wyszło.",
+                "KARA\n-100",
                 quantity)
         {
         }

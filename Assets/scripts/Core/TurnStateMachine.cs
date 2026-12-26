@@ -75,12 +75,14 @@ namespace EconomyGame.Multiplayer.Gameplay
             State = new TurnState(State.TurnIndex, TurnPhase.WaitingForEndTurn, State.DiceRoll, State.ActivePlayerName, State.ActiveClientId, true);
         }
 
-        public void AdvanceTurn()
+        public IReadOnlyList<TurnParticipant> AdvanceTurn()
         {
+            var skipped = new List<TurnParticipant>();
+
             if (participants.Count == 0)
             {
                 StartGame(State.TurnIndex);
-                return;
+                return skipped;
             }
 
             int currentListIndex = participants.FindIndex(p => p.TurnIndex == State.TurnIndex);
@@ -94,16 +96,31 @@ namespace EconomyGame.Multiplayer.Gameplay
             for (int step = 1; step <= participants.Count; step++)
             {
                 TurnParticipant candidate = participants[(currentListIndex + step) % participants.Count];
-                if (!candidate.IsEliminated)
+
+                if (candidate.IsEliminated)
                 {
-                    nextParticipant = candidate;
-                    break;
+                    continue;
                 }
+
+                if (candidate.SkipTurnsRemaining > 0)
+                {
+                    candidate.SkipTurnsRemaining--;
+                    skipped.Add(candidate);
+                    continue;
+                }
+
+                nextParticipant = candidate;
+                break;
             }
 
             if (nextParticipant == null)
             {
-                return;
+                nextParticipant = GetFirstActiveParticipant();
+            }
+
+            if (nextParticipant == null)
+            {
+                return skipped;
             }
 
             State = new TurnState(
@@ -113,6 +130,46 @@ namespace EconomyGame.Multiplayer.Gameplay
                 GetParticipantName(nextParticipant.TurnIndex),
                 nextParticipant.ClientId,
                 true);
+
+            return skipped;
+        }
+
+        public void SkipNextTurn(int slotIndex)
+        {
+            TurnParticipant participant = GetParticipant(slotIndex);
+
+            if (participant == null || participant.IsEliminated)
+            {
+                return;
+            }
+
+            participant.SkipTurnsRemaining++;
+        }
+
+        public void SetSkipTurns(int slotIndex, int turns)
+        {
+            TurnParticipant participant = GetParticipant(slotIndex);
+
+            if (participant == null || participant.IsEliminated)
+            {
+                return;
+            }
+
+            participant.SkipTurnsRemaining = turns < 0 ? 0 : turns;
+        }
+
+        public int GetSkipTurnsRemaining(int slotIndex)
+        {
+            TurnParticipant participant = GetParticipant(slotIndex);
+            return participant != null ? participant.SkipTurnsRemaining : 0;
+        }
+
+        public void ClearSkipTurns()
+        {
+            for (int i = 0; i < participants.Count; i++)
+            {
+                participants[i].SkipTurnsRemaining = 0;
+            }
         }
         
         public TurnParticipant GetParticipant(int slotIndex)
@@ -178,6 +235,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             participant.IsEliminated = true;
             participant.IsConnected = false;
             participant.JailTurnsRemaining = 0;
+            participant.SkipTurnsRemaining = 0;
         }
 
         public void MarkParticipantBankrupt(int slotIndex)
@@ -191,6 +249,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             participant.IsBankrupt = true;
             participant.IsEliminated = true;
             participant.JailTurnsRemaining = 0;
+            participant.SkipTurnsRemaining = 0;
             // IsConnected stays true: bankrupt players keep spectating the rest of the match.
         }
         public void ReviveParticipant(int slotIndex)
@@ -204,6 +263,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             participant.IsEliminated = false;
             participant.IsBankrupt = false;
             participant.JailTurnsRemaining = 0;
+            participant.SkipTurnsRemaining = 0;
         }
         
         public void SendToJail(int slotIndex, int turns)

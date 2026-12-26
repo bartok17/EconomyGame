@@ -353,6 +353,40 @@ namespace EconomyGame.Multiplayer.Gameplay
                 cancelledByCardId: reactionCardId);
         }
 
+        public bool TryRunPassiveTrigger(
+            int pawnSlot,
+            Func<PassiveActionCardDefinition, bool> trigger,
+            out ActionCardDefinition triggeredCard)
+        {
+            triggeredCard = null;
+
+            if (!IsValidHand(pawnSlot) || trigger == null)
+            {
+                return false;
+            }
+
+            ActionCardHand hand = hands[pawnSlot];
+
+            for (int i = 0; i < hand.Cards.Count; i++)
+            {
+                ActionCardInstance card = hand.Cards[i];
+
+                if (!(card.Definition is PassiveActionCardDefinition passive) || !trigger(passive))
+                {
+                    continue;
+                }
+
+                hand.TryTake(card.InstanceId, out _);
+                deck.Discard(card);
+                SyncPileState();
+                handChanged?.Invoke(pawnSlot, BuildHandEntries(pawnSlot));
+                triggeredCard = card.Definition;
+                return true;
+            }
+
+            return false;
+        }
+
         private bool TryRunReaction(
             int actingPawnSlot,
             int targetSlot,

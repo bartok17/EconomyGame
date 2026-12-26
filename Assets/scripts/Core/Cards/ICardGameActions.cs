@@ -12,5 +12,11 @@ namespace EconomyGame.Cards
         void DeductFunds(string playerId, int amount);
         void TransferFunds(string fromPlayerId, string toPlayerId, int amount);
         void RedirectNextPayment(string payerPlayerId, string recipientPlayerId);
+
+        int RollDie();
+
+        void SwapPositions(string firstPlayerId, string secondPlayerId);
+
+        void SkipNextTurn(string playerId);
     }
 }

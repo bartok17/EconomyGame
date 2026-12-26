@@ -208,6 +208,22 @@ namespace EconomyGame.Multiplayer.Debugging
                 DebugCommandExecutionMode.Server,
                 args => TriggerEvent(session, args),
                 "triggerevent"));
+
+            console.Add(Command(
+                "playcard",
+                "Play a card from a hand through the real server path.",
+                "playcard <player> <cardId> [target] [amount]",
+                "Cards",
+                DebugCommandExecutionMode.Server,
+                args => PlayCard(session, args)));
+
+            console.Add(Command(
+                "cardroll",
+                "Force the next card die (sprinter/index); 0 clears the force.",
+                "cardroll [1-6]",
+                "Cards",
+                DebugCommandExecutionMode.Server,
+                args => CardRoll(session, args)));
         }
 
         private static void AddMovementCommands(MultiplayerGameSessionController session, DebugConsole console)
@@ -332,6 +348,15 @@ namespace EconomyGame.Multiplayer.Debugging
                 DebugCommandExecutionMode.Server,
                 args => session.DebugEndTurn(),
                 "end"));
+
+            console.Add(Command(
+                "skip",
+                "Set how many upcoming turns a player skips.",
+                "skip <player> [turns]",
+                "Turn",
+                DebugCommandExecutionMode.Server,
+                args => SkipTurns(session, args),
+                "setskip"));
         }
 
         private static void AddMatchCommands(MultiplayerGameSessionController session, DebugConsole console)
@@ -585,6 +610,63 @@ namespace EconomyGame.Multiplayer.Debugging
             }
 
             return session.DebugTriggerEvent(slot);
+        }
+
+        private static DebugCommandResult PlayCard(MultiplayerGameSessionController session, DebugConsoleArgs args)
+        {
+            if (!TryReadPlayer(session, args, 0, out int slot, out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            if (!args.TryGet(1, out string cardId))
+            {
+                return DebugCommandResult.Fail("Usage: playcard <player> <cardId> [target] [amount]");
+            }
+
+            int target = ActionCardParameters.NoTarget;
+            int amount = 0;
+
+            if (args.Count > 2 && !TryResolveSinglePlayer(session, args.Get(2), out target, out error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            if (args.Count > 3 && !args.TryGetInt(3, out amount))
+            {
+                return DebugCommandResult.Fail("Amount must be a whole number.");
+            }
+
+            return session.DebugPlayCard(slot, cardId, target, amount);
+        }
+
+        private static DebugCommandResult CardRoll(MultiplayerGameSessionController session, DebugConsoleArgs args)
+        {
+            int die = 0;
+
+            if (args.Count > 0 && (!args.TryGetInt(0, out die) || die < 0 || die > 6))
+            {
+                return DebugCommandResult.Fail("The die value must be between 1 and 6.");
+            }
+
+            return session.DebugForceCardDie(die);
+        }
+
+        private static DebugCommandResult SkipTurns(MultiplayerGameSessionController session, DebugConsoleArgs args)
+        {
+            if (!TryReadPlayer(session, args, 0, out int slot, out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            int turns = 1;
+
+            if (args.Count > 1 && (!args.TryGetInt(1, out turns) || turns < 0))
+            {
+                return DebugCommandResult.Fail("Usage: skip <player> [turns]");
+            }
+
+            return session.DebugSetSkipTurns(slot, turns);
         }
 
         private static DebugCommandResult DescribeHand(MultiplayerGameSessionController session, DebugConsoleArgs args)

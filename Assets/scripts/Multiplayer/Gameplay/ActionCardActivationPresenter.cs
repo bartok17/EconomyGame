@@ -569,7 +569,7 @@ namespace EconomyGame.Multiplayer.Gameplay
 
                 if (spec.Kind == ActionCardParameterKind.PlayerTarget)
                 {
-                    target = session != null ? session.GetLocalPawnSlot() : ActionCardParameters.NoTarget;
+                    target = ResolveDefaultTarget(spec.AllowSelf);
                 }
                 else if (spec.Kind == ActionCardParameterKind.Amount)
                 {
@@ -578,6 +578,47 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
 
             return new ActionCardParameters(target, amount);
+        }
+
+        private int ResolveDefaultTarget(bool allowSelf)
+        {
+            if (session == null)
+            {
+                return ActionCardParameters.NoTarget;
+            }
+
+            int localSlot = session.GetLocalPawnSlot();
+            if (allowSelf)
+            {
+                return localSlot;
+            }
+
+            IReadOnlyList<PlayerEconomyState> states = session.GetPlayerEconomyStates();
+            int fallback = ActionCardParameters.NoTarget;
+
+            for (int i = 0; i < states.Count; i++)
+            {
+                int slot = states[i].PawnSlot;
+
+                if (slot == localSlot)
+                {
+                    continue;
+                }
+
+                if (fallback == ActionCardParameters.NoTarget)
+                {
+                    fallback = slot;
+                }
+
+                ParticipantSessionStatus status = session.GetParticipantStatus(slot);
+                if (status != ParticipantSessionStatus.Eliminated &&
+                    status != ParticipantSessionStatus.Bankrupt)
+                {
+                    return slot;
+                }
+            }
+
+            return fallback;
         }
 
         private bool TryGetSpec(ActionCardParameterKind kind, out ActionCardParameterSpec spec)

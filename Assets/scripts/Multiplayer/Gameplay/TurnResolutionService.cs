@@ -107,26 +107,28 @@ namespace EconomyGame.Multiplayer.Gameplay
             return true;
         }
 
-        public void ResolveTaxPayment(PlayerPawnNetworkSync pawn, BoardLandingResult result)
+        public void ResolveTaxPayment(PlayerPawnNetworkSync pawn, BoardLandingResult result, int amountOverride = -1)
         {
-            if (pawn == null || result == null || result.SpaceType != BoardSpaceType.Tax || result.Price <= 0)
+            if (pawn == null || result == null || result.SpaceType != BoardSpaceType.Tax)
+            {
+                return;
+            }
+
+            int amount = amountOverride >= 0 ? amountOverride : result.Price;
+
+            if (amount <= 0)
             {
                 return;
             }
 
             PlayerEconomyState state = _economy.GetPlayerState(pawn.PawnSlot);
 
-            if (result.Price <= 0)
-            {
-                return;
-            }
-
             // Taxes go through the pending-payment path so an unaffordable tax
             // triggers the same forced-sale / bankruptcy flow as rent.
-            _onPaymentDue?.Invoke(pawn.PawnSlot, -1, result.Price, $"Tax on {result.DisplayName}");
+            _onPaymentDue?.Invoke(pawn.PawnSlot, -1, amount, $"Tax on {result.DisplayName}");
 
-            SetEconomyMessage($"{state.DisplayName} owes {result.Price} tax on {result.DisplayName}.");
-            Debug.Log($"[Economy] {state.DisplayName} owes {result.Price} tax on {result.DisplayName}.");
+            SetEconomyMessage($"{state.DisplayName} owes {amount} tax on {result.DisplayName}.");
+            Debug.Log($"[Economy] {state.DisplayName} owes {amount} tax on {result.DisplayName}.");
         }
 
         /// <summary>

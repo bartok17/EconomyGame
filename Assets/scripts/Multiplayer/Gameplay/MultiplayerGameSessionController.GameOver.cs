@@ -240,6 +240,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             pendingPaymentNet.Value = default;
             pendingPurchaseSpaceIndexNet.Value = -1;
             pendingCardMoves.Clear();
+            pendingCardSwaps.Clear();
             ClearActiveTradeServer();
 
             gameWinnerNameNet.Value = new FixedString64Bytes(winnerName ?? string.Empty);
@@ -316,6 +317,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             pendingPaymentNet.Value = default;
             pendingPurchaseSpaceIndexNet.Value = -1;
             pendingCardMoves.Clear();
+            pendingCardSwaps.Clear();
             ClearActiveTradeServer();
             ClearActiveAuctionServer();
 

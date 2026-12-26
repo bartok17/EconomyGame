@@ -29,6 +29,19 @@ namespace EconomyGame.Cards
         /// Called on the server when another player's card may affect the
         /// holder. Return true when the card fires (it is then consumed).
         /// </summary>
-        public abstract bool TryReact(ActionCardReactionContext context);
+        public virtual bool TryReact(ActionCardReactionContext context)
+        {
+            return false;
+        }
+
+        public virtual bool TryEscapeJail()
+        {
+            return false;
+        }
+
+        public virtual int ApplyTaxDiscount(int amount)
+        {
+            return 0;
+        }
     }
 }

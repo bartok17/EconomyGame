@@ -5,23 +5,19 @@ namespace EconomyGame.Cards.Definitions
     public sealed class WindfallActionCard : ActionCardDefinition
     {
         public const string Id = "windfall";
-        public const int MinAmount = 50;
-        public const int MaxAmount = 500;
-        public const int AmountStep = 50;
-        public const int DefaultAmount = 200;
+        public const int Amount = 200;
 
         private static readonly ActionCardParameterSpec[] CardParameters =
         {
-            ActionCardParameterSpec.PlayerTarget("Who collects"),
-            ActionCardParameterSpec.Amount("Amount", MinAmount, MaxAmount, AmountStep, DefaultAmount)
+            ActionCardParameterSpec.PlayerTarget("Who collects")
         };
 
         public WindfallActionCard(int quantity)
             : base(
                 Id,
-                "Windfall",
-                "Choose a player; they collect 50-500 from the bank.",
-                "CASH\n50-500",
+                "Zapomoga",
+                "Wniosek z października wreszcie rozpatrzony. Przelew wpada na konto i nagle da się przeżyć do końca miesiąca.",
+                "ZAPOMOGA\n+200",
                 quantity)
         {
         }
@@ -35,12 +31,9 @@ namespace EconomyGame.Cards.Definitions
                 return;
             }
 
-            int amount = context.Parameters.Amount;
-            context.Actions.AddFunds(target.PlayerId, amount);
-            context.Report($"{target.Label} collects {amount} from the bank.");
+            context.Actions.AddFunds(target.PlayerId, Amount);
+            context.Report($"{target.Label} collects {Amount} from the bank.");
         }
-
-        public override CardActivationWindow ActivationWindow => CardActivationWindow.AnyTime;
 
         public override string DescribePreview(
             ActionCardParameters parameters,
@@ -48,7 +41,7 @@ namespace EconomyGame.Cards.Definitions
             ICardPreviewBoard board)
         {
             return ActionCardDefinition.TryFindPlayer(players, parameters.TargetPawnSlot, out CardPlayerState target)
-                ? $"{target.Label} · +{parameters.Amount}"
+                ? $"{target.Label} · +{Amount}"
                 : string.Empty;
         }
     }

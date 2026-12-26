@@ -33,6 +33,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             bool isActivePlayer,
             ParticipantSessionStatus status = ParticipantSessionStatus.Connected, 
             int jailTurnsRemaining = 0,
+            int skipTurnsRemaining = 0,
             int pawnSlot = -1,
             bool canTrade = false,
             string cardsSummary = "")
@@ -55,7 +56,10 @@ namespace EconomyGame.Multiplayer.Gameplay
                     ParticipantSessionStatus.Disconnected => $"{displayName} (Offline)",
                     ParticipantSessionStatus.Eliminated   => $"{displayName} (Left)",
                     ParticipantSessionStatus.Bankrupt     => $"{displayName} (Bankrupt)",
+                    _ when jailTurnsRemaining > 0 && skipTurnsRemaining > 0
+                        => $"{displayName} (Jail: {jailTurnsRemaining}, Skip: {skipTurnsRemaining})",
                     _ when jailTurnsRemaining > 0         => $"{displayName} (Jail: {jailTurnsRemaining})",
+                    _ when skipTurnsRemaining > 0         => $"{displayName} (Skip: {skipTurnsRemaining})",
                     _                                     => displayName
                 };
             }

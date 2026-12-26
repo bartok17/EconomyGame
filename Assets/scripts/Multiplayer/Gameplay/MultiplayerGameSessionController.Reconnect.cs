@@ -22,13 +22,20 @@ namespace EconomyGame.Multiplayer.Gameplay
         public ulong ClientId;
         public byte Status;
         public int JailTurnsRemaining;
+        public int SkipTurnsRemaining;
 
-        public ParticipantNetState(int pawnSlot, ulong clientId, ParticipantSessionStatus status, int jailTurnsRemaining = 0)
+        public ParticipantNetState(
+            int pawnSlot,
+            ulong clientId,
+            ParticipantSessionStatus status,
+            int jailTurnsRemaining = 0,
+            int skipTurnsRemaining = 0)
         {
             PawnSlot = pawnSlot;
             ClientId = clientId;
             Status = (byte)status;
             JailTurnsRemaining = jailTurnsRemaining;
+            SkipTurnsRemaining = skipTurnsRemaining;
         }
 
         public ParticipantSessionStatus SessionStatus => (ParticipantSessionStatus)Status;
@@ -40,6 +47,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             serializer.SerializeValue(ref ClientId);
             serializer.SerializeValue(ref Status);
             serializer.SerializeValue(ref JailTurnsRemaining);
+            serializer.SerializeValue(ref SkipTurnsRemaining);
         }
 
         public bool Equals(ParticipantNetState other)
@@ -47,7 +55,8 @@ namespace EconomyGame.Multiplayer.Gameplay
             return PawnSlot == other.PawnSlot &&
                    ClientId == other.ClientId &&
                    Status == other.Status &&
-                   JailTurnsRemaining == other.JailTurnsRemaining;
+                   JailTurnsRemaining == other.JailTurnsRemaining &&
+                   SkipTurnsRemaining == other.SkipTurnsRemaining;
         }
     }
 
@@ -168,6 +177,27 @@ namespace EconomyGame.Multiplayer.Gameplay
             return 0;
         }
 
+        public int GetParticipantSkipTurnsRemaining(int pawnSlot)
+        {
+            if (IsServer && turnStateMachine.ParticipantCount > 0)
+            {
+                return turnStateMachine.GetSkipTurnsRemaining(pawnSlot);
+            }
+
+            if (participantStatesNet != null)
+            {
+                for (int i = 0; i < participantStatesNet.Count; i++)
+                {
+                    if (participantStatesNet[i].PawnSlot == pawnSlot)
+                    {
+                        return participantStatesNet[i].SkipTurnsRemaining;
+                    }
+                }
+            }
+
+            return 0;
+        }
+
         public string GetRoomCode()
         {
             MultiplayerFlowCoordinator activeCoordinator = coordinator != null ? coordinator : MultiplayerFlowCoordinator.Instance;
@@ -218,7 +248,7 @@ namespace EconomyGame.Multiplayer.Gameplay
                 TurnParticipant p = turnStateMachine.Participants[i];
                 ParticipantSessionStatus status = ToSessionStatus(p);
 
-                participantStatesNet.Add(new ParticipantNetState(p.TurnIndex, p.ClientId, status, p.JailTurnsRemaining));
+                participantStatesNet.Add(new ParticipantNetState(p.TurnIndex, p.ClientId, status, p.JailTurnsRemaining, p.SkipTurnsRemaining));
             }
         }
 
@@ -243,7 +273,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
 
             ParticipantSessionStatus status = ToSessionStatus(p);
-            ParticipantNetState updated = new ParticipantNetState(p.TurnIndex, p.ClientId, status, p.JailTurnsRemaining);
+            ParticipantNetState updated = new ParticipantNetState(p.TurnIndex, p.ClientId, status, p.JailTurnsRemaining, p.SkipTurnsRemaining);
 
             for (int i = 0; i < participantStatesNet.Count; i++)
             {
@@ -603,6 +633,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             {
                 pendingPurchaseSpaceIndexNet.Value = -1;
                 pendingCardMoves.Clear();
+                pendingCardSwaps.Clear();
 
                 if (turnCoroutine != null)
                 {

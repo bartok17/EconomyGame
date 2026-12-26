@@ -5,22 +5,18 @@ namespace EconomyGame.Cards.Definitions
     public sealed class SprinterActionCard : ActionCardDefinition
     {
         public const string Id = "sprinter";
-        public const int MinSpaces = 1;
-        public const int MaxSpaces = 6;
-        public const int DefaultSpaces = 3;
 
         private static readonly ActionCardParameterSpec[] CardParameters =
         {
-            ActionCardParameterSpec.PlayerTarget("Target player"),
-            ActionCardParameterSpec.Amount("Spaces", MinSpaces, MaxSpaces, 1, DefaultSpaces, " spaces")
+            ActionCardParameterSpec.PlayerTarget("Target player")
         };
 
         public SprinterActionCard(int quantity)
             : base(
                 Id,
-                "Sprinter",
-                "Choose a player and move them 1-6 spaces forward.",
-                "MOVE\n1-6",
+                "Bieg na ósmą",
+                "Ósma rano, winda nie działa, a wykładowca już zamknął drzwi. Ktoś musi dobiec.",
+                "BIEG\n1-6",
                 quantity)
         {
         }
@@ -34,12 +30,10 @@ namespace EconomyGame.Cards.Definitions
                 return;
             }
 
-            int spaces = context.Parameters.Amount;
+            int spaces = context.Actions.RollDie();
             context.Actions.MovePlayer(target.PlayerId, spaces);
             context.Report($"{target.Label} moves {spaces} {(spaces == 1 ? "space" : "spaces")} forward.");
         }
-
-        public override CardActivationWindow ActivationWindow => CardActivationWindow.AnyTime;
 
         public override string DescribePreview(
             ActionCardParameters parameters,
@@ -53,19 +47,11 @@ namespace EconomyGame.Cards.Definitions
             }
 
             int from = board.GetPlayerSpaceIndex(target.PawnSlot);
+            string fromName = from >= 0 ? board.GetSpaceName(from) : string.Empty;
 
-            if (from < 0)
-            {
-                return $"{target.Label} moves {parameters.Amount} spaces.";
-            }
-
-            int to = board.NormalizeIndex(from + parameters.Amount);
-            string fromName = board.GetSpaceName(from);
-            string toName = board.GetSpaceName(to);
-
-            return string.IsNullOrEmpty(fromName) || string.IsNullOrEmpty(toName)
-                ? $"{target.Label} · tile {from} → {to}"
-                : $"{target.Label} · {fromName} → {toName}";
+            return string.IsNullOrEmpty(fromName)
+                ? $"{target.Label} moves a random 1-6 spaces."
+                : $"{target.Label} · from {fromName}, moves a random 1-6 spaces.";
         }
     }
 }

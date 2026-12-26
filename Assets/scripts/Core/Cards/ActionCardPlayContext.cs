@@ -40,6 +40,11 @@ namespace EconomyGame.Cards
             return ActionCardDefinition.TryFindPlayer(Players, slot, out player);
         }
 
+        public bool TryGetActor(out CardPlayerState player)
+        {
+            return ActionCardDefinition.TryFindPlayer(Players, ActingPawnSlot, out player);
+        }
+
         public void Report(string message)
         {
             if (!string.IsNullOrWhiteSpace(message))

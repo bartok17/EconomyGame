@@ -674,12 +674,14 @@ namespace EconomyGame.Multiplayer.Gameplay
 
                 ParticipantSessionStatus status = session.GetParticipantStatus(state.PawnSlot);
                 int jailTurns = session.GetParticipantJailTurnsRemaining(state.PawnSlot);
+                int skipTurns = session.GetParticipantSkipTurnsRemaining(state.PawnSlot);
                 playerEntries[entryIndex].Apply(
                     displayName,
                     state.Balance,
                     isActivePlayer,
                     status,
                     jailTurns,
+                    skipTurns,
                     state.PawnSlot,
                     canInitiateTrade,
                     BuildPlayerCardsSummary(state.PawnSlot));

@@ -12,6 +12,12 @@ namespace EconomyGame.Cards
     {
         public const int DefaultCardQuantity = 6;
         public const int PassiveCardQuantity = 4;
+        private const int TutoringQuantity = 4;
+        private const int IndexQuantity = 4;
+        private const int TruancyQuantity = 3;
+        private const int SwapQuantity = 3;
+        private const int AppealQuantity = 2;
+        private const int StudentIdQuantity = 2;
 
         private static readonly object SyncRoot = new object();
         private static IReadOnlyList<ActionCardDefinition> cachedDefinitions;
@@ -22,7 +28,13 @@ namespace EconomyGame.Cards
             {
                 new SprinterActionCard(DefaultCardQuantity),
                 new WindfallActionCard(DefaultCardQuantity),
-                new GuardActionCard(PassiveCardQuantity)
+                new TutoringActionCard(TutoringQuantity),
+                new IndexActionCard(IndexQuantity),
+                new TruancyActionCard(TruancyQuantity),
+                new SwapActionCard(SwapQuantity),
+                new GuardActionCard(PassiveCardQuantity),
+                new AppealActionCard(AppealQuantity),
+                new StudentIdActionCard(StudentIdQuantity)
             };
         }
 
