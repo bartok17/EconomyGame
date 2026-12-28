@@ -130,6 +130,10 @@ namespace EconomyGame.Multiplayer.UI
             Run(coordinator.StartGameAsHostAsync);
         }
 
+        public void AddBot() => Run(coordinator.AddBotAsync);
+
+        public void RemoveBot(string botName) => Run(() => coordinator.RemoveBotAsync(botName));
+
         public void Join(string joinCodeOrId)
         {
             if (string.IsNullOrWhiteSpace(joinCodeOrId))

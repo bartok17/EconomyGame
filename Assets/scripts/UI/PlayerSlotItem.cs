@@ -2,6 +2,7 @@ using EconomyGame.DesignSystem;
 using EconomyGame.UI.DesignSystem;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace EconomyGame.Multiplayer.UI
@@ -14,6 +15,8 @@ namespace EconomyGame.Multiplayer.UI
         [SerializeField] private GameObject emptySlotPlaceholder;
 
         private ThemedImage _avatarThemed;
+        private Button _actionButton;
+        private TextMeshProUGUI _actionLabel;
 
         private void Awake()
         {
@@ -30,6 +33,8 @@ namespace EconomyGame.Multiplayer.UI
 
         public void SetPlayer(string playerName, bool isReady, int colorIndex = -1)
         {
+            HideAction();
+
             if (emptySlotPlaceholder != null)
                 emptySlotPlaceholder.SetActive(false);
 
@@ -50,6 +55,8 @@ namespace EconomyGame.Multiplayer.UI
 
         public void SetEmpty()
         {
+            HideAction();
+
             if (emptySlotPlaceholder != null)
                 emptySlotPlaceholder.SetActive(true);
 
@@ -61,6 +68,53 @@ namespace EconomyGame.Multiplayer.UI
 
             if (avatarImage != null)
                 avatarImage.enabled = false;
+        }
+
+        public void ReplaceReadyTextWithAction(string label, ButtonRole role, UnityAction onClick)
+        {
+            if (_actionButton == null)
+                CreateActionButton();
+
+            if (readyStatusText != null)
+                readyStatusText.text = string.Empty;
+
+            _actionLabel.text = label;
+            _actionButton.GetComponent<ThemedButton>().SetRole(role);
+            _actionButton.onClick.RemoveAllListeners();
+            _actionButton.onClick.AddListener(onClick);
+            _actionButton.gameObject.SetActive(true);
+        }
+
+        private void HideAction()
+        {
+            if (_actionButton != null)
+                _actionButton.gameObject.SetActive(false);
+        }
+
+        private void CreateActionButton()
+        {
+            var buttonObject = new GameObject("ActionButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            var rect = (RectTransform)buttonObject.transform;
+            rect.SetParent(transform, false);
+            rect.anchorMin = new Vector2(1f, 0.5f);
+            rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.anchoredPosition = new Vector2(-8f, 0f);
+            _actionButton = buttonObject.GetComponent<Button>();
+            _actionButton.targetGraphic = buttonObject.GetComponent<Image>();
+
+            var labelObject = new GameObject("Text", typeof(RectTransform));
+            var labelRect = (RectTransform)labelObject.transform;
+            labelRect.SetParent(rect, false);
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+            _actionLabel = labelObject.AddComponent<TextMeshProUGUI>();
+            _actionLabel.raycastTarget = false;
+            _actionLabel.textWrappingMode = TextWrappingModes.NoWrap;
+
+            buttonObject.AddComponent<ThemedButton>().SetSize(ButtonSize.Compact);
         }
     }
 }

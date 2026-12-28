@@ -131,16 +131,25 @@ namespace EconomyGame.Multiplayer.UI
 
         private void UpdatePlayerList(LobbySnapshot lobby)
         {
-            ClearPlayerSlots();
-
             int totalSlots = Mathf.Min(lobby.MaxPlayers, maxDisplaySlots);
+
+            bool canReuseSlots = _playerSlots.Count == totalSlots;
+
+            if (!canReuseSlots)
+            {
+                ClearPlayerSlots();
+
+                for (int i = 0; i < totalSlots; i++)
+                {
+                    _playerSlots[i] = Instantiate(playerSlotPrefab, playerSlotContainer);
+                }
+            }
+
+            bool canManageBots = _playerRole == MultiplayerRole.Host && uiCommands != null;
 
             for (int i = 0; i < totalSlots; i++)
             {
-                GameObject slotGO = Instantiate(playerSlotPrefab, playerSlotContainer);
-                _playerSlots[i] = slotGO;
-
-                var slotUI = slotGO.GetComponent<PlayerSlotItem>();
+                var slotUI = _playerSlots[i].GetComponent<PlayerSlotItem>();
                 if (slotUI != null)
                 {
                     if (i < lobby.PlayerDisplayNames.Count)
@@ -148,10 +157,20 @@ namespace EconomyGame.Multiplayer.UI
                         string playerName = lobby.PlayerDisplayNames[i];
                         bool isReady = IsPlayerReady(i, lobby);
                         slotUI.SetPlayer(playerName, isReady, i);
+
+                        if (canManageBots && lobby.IsBotSeat(i))
+                        {
+                            slotUI.ReplaceReadyTextWithAction("Remove", ButtonRole.Danger, () => uiCommands.RemoveBot(playerName));
+                        }
                     }
                     else
                     {
                         slotUI.SetEmpty();
+
+                        if (canManageBots)
+                        {
+                            slotUI.ReplaceReadyTextWithAction("Add bot", ButtonRole.Primary, uiCommands.AddBot);
+                        }
                     }
                 }
             }
