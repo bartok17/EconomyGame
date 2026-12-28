@@ -32,6 +32,7 @@ namespace EconomyGame.Multiplayer
         public const string LobbyDataRelayJoinCodeKey = "relayJoinCode";
         public const string LobbyDataGameStartedKey = "gameStarted";
         public const string LobbyDataGameVersionKey = "gameVersion";
+        public const string LobbyDataBotsKey = "bots";
         public const string PlayerDataDisplayNameKey = "displayName";
     }
 
@@ -85,6 +86,8 @@ namespace EconomyGame.Multiplayer
         public string Name { get; }
         public int MaxPlayers { get; }
         public int PlayerCount { get; }
+        public int BotCount { get; }
+        public int HumanCount => PlayerCount - BotCount;
         public bool IsPrivate { get; }
         public string RelayJoinCode { get; }
         public IReadOnlyList<string> PlayerDisplayNames { get; }
@@ -101,7 +104,8 @@ namespace EconomyGame.Multiplayer
             string relayJoinCode,
             IReadOnlyList<string> playerDisplayNames,
             IReadOnlyDictionary<string, string> data,
-            IReadOnlyList<string> playerAuthIds = null)
+            IReadOnlyList<string> playerAuthIds = null,
+            int botCount = 0)
         {
             LobbyId = lobbyId;
             LobbyCode = lobbyCode;
@@ -113,6 +117,12 @@ namespace EconomyGame.Multiplayer
             PlayerDisplayNames = playerDisplayNames;
             PlayerAuthIds = playerAuthIds ?? Array.Empty<string>();
             Data = data;
+            BotCount = botCount;
+        }
+
+        public bool IsBotSeat(int seat)
+        {
+            return seat >= HumanCount && seat < PlayerCount;
         }
     }
 

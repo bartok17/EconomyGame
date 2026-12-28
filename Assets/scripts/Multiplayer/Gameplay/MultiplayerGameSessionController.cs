@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using EconomyGame.Board;
+using EconomyGame.Bots;
 using EconomyGame.Cards;
 using EconomyGame.Multiplayer;
 using EconomyGame.Pawns;
@@ -222,6 +223,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             InitializeReconnectCallbacks();
             InitializeTradeCallbacks();
             InitializeAuctionCallbacks();
+            StartBots();
             
             SyncLocalStateFromNetwork();
             
@@ -257,6 +259,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             CleanupReconnectCallbacks();
             CleanupTradeCallbacks();
             CleanupAuctionCallbacks();
+            StopBots();
             
             localActionCardHand.Clear();
         }
@@ -1219,14 +1222,7 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return;
             }
 
-            PlayerPawnNetworkSync actingPawn = Registry.FindBySlot(actingPawnSlot);
-
-            if (actingPawn == null || actingPawn.NetworkObject == null)
-            {
-                return;
-            }
-
-            if (!turnStateMachine.IsAuthorizedTurnRequest(actingPawn.NetworkObject.OwnerClientId))
+            if (!turnStateMachine.IsAuthorizedTurnRequest(turnStateMachine.GetParticipantClientId(actingPawnSlot)))
             {
                 return;
             }
@@ -1478,7 +1474,7 @@ namespace EconomyGame.Multiplayer.Gameplay
 
             if (IsServer)
             {
-                int expectedPlayers = coordinator.CurrentLobbySnapshot.PlayerCount;
+                int expectedPlayers = coordinator.CurrentLobbySnapshot.HumanCount;
                 while (NetworkManager.Singleton.ConnectedClientsIds.Count < expectedPlayers)
                 {
                     yield return null;
@@ -1496,7 +1492,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             if (IsServer)
             {
                 Registry.Populate(pawnSpawner.SpawnPawns(snapshot.PlayerDisplayNames, startSpaceIndex));
-                Registry.AssignOwnerships();
+                Registry.AssignOwnerships(snapshot);
                 turnStateMachine.SetParticipants(Registry.BuildParticipants(snapshot));
                 InitializeParticipantStatesNet();
                 InitializeEconomyState();
@@ -2240,6 +2236,11 @@ namespace EconomyGame.Multiplayer.Gameplay
             IReadOnlyList<ActionCardHandEntry> entries,
             ulong ownerClientId)
         {
+            if (BotRoster.IsBot(ownerClientId))
+            {
+                return;
+            }
+
             var payload = new ActionCardHandEntry[entries != null ? entries.Count : 0];
 
             for (int i = 0; i < payload.Length; i++)

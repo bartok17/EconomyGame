@@ -318,10 +318,7 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return DebugCommandResult.Fail("This card cannot be played in the current window.");
             }
 
-            PlayerPawnNetworkSync actingPawn = Registry.FindBySlot(pawnSlot);
-
-            if (actingPawn == null || actingPawn.NetworkObject == null ||
-                !turnStateMachine.IsAuthorizedTurnRequest(actingPawn.NetworkObject.OwnerClientId))
+            if (!turnStateMachine.IsAuthorizedTurnRequest(turnStateMachine.GetParticipantClientId(pawnSlot)))
             {
                 return DebugCommandResult.Fail($"It is not {DebugPlayerName(pawnSlot)}'s turn.");
             }
