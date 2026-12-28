@@ -121,7 +121,7 @@ namespace EconomyGame.Board
             return price > 0 ? price / 2 : 0;
         }
 
-        public static PropertyBuildCheck CheckSellProperty(int level, bool ownsProperty)
+        public static PropertyBuildCheck CheckSellProperty(int level, int highestLevelInGroup, bool ownsProperty)
         {
             if (!ownsProperty)
             {
@@ -131,6 +131,13 @@ namespace EconomyGame.Board
             if (level > 0)
             {
                 return PropertyBuildCheck.Denied("Sell the houses first.");
+            }
+
+            bool setHasBuildings = highestLevelInGroup > 0;
+
+            if (setHasBuildings)
+            {
+                return PropertyBuildCheck.Denied("Sell every building in this color set first.");
             }
 
             return PropertyBuildCheck.Permitted(0, 0);

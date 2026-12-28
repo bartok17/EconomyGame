@@ -90,6 +90,13 @@ namespace EconomyGame.Multiplayer.Gameplay
                 _housesPerLap);
         }
 
+        public int GetHighestGroupLevel(int spaceIndex)
+        {
+            return TryGetProperty(spaceIndex, out BoardSpaceView space)
+                ? GetHighestLevel(_board.GetPropertiesInGroup(space.colorGroup))
+                : 0;
+        }
+
         public PropertyBuildCheck EvaluateSell(int spaceIndex, int pawnSlot)
         {
             if (!TryGetProperty(spaceIndex, out BoardSpaceView space))

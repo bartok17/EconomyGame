@@ -697,7 +697,7 @@ namespace EconomyGame.Multiplayer.Gameplay
 
         public bool CanBuyCurrentProperty()
         {
-            if (!IsInitialized || IsResolvingCardAction || HasActiveAuction)
+            if (!IsInitialized || IsResolvingCardAction || HasActiveAuction || HasPendingPayment)
             {
                 return false;
             }
@@ -1266,7 +1266,7 @@ namespace EconomyGame.Multiplayer.Gameplay
 
             string message = BuildActionCardPlayMessage(actingPawnSlot, result);
 
-            if (!string.IsNullOrEmpty(message))
+            if (!string.IsNullOrEmpty(message) && !IsGameOver)
             {
                 _turnResolution.SetEconomyMessage(message);
             }
@@ -2136,7 +2136,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             EventCardDrawResult draw = TriggerEventCard(pawn.PawnSlot);
             string message = BuildEventCardMessage(pawn, draw);
 
-            if (!string.IsNullOrEmpty(message))
+            if (!string.IsNullOrEmpty(message) && !IsGameOver)
             {
                 _turnResolution.SetEconomyMessage(message);
             }
@@ -2269,6 +2269,14 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return;
             }
 
+            bool nobodyCanSettle = IsParticipantEliminated(payerPawnSlot) ||
+                                   (recipientPawnSlot >= 0 && IsParticipantEliminated(recipientPawnSlot));
+
+            if (nobodyCanSettle)
+            {
+                return;
+            }
+
             var payment = new PendingPaymentState(payerPawnSlot, recipientPawnSlot, amount, reason);
             queuedPayments.Add(payment);
 
@@ -2319,6 +2327,12 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return;
             }
 
+            SettlePendingPaymentServer(payment);
+        }
+
+        private void SettlePendingPaymentServer(PendingPaymentState payment, string messageOverride = "")
+        {
+            int payerSlot = payment.PayerPawnSlot;
             _economyService.DeductBalance(payerSlot, payment.Amount);
 
             if (payment.RecipientPawnSlot >= 0)
@@ -2334,7 +2348,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             string message = payment.RecipientPawnSlot >= 0
                 ? $"{payerName} paid {payment.Amount} to {RecipientName(payment.RecipientPawnSlot)}. {payment.Reason}"
                 : $"{payerName} paid {payment.Amount}. {payment.Reason}";
-            _turnResolution.SetEconomyMessage(message);
+            _turnResolution.SetEconomyMessage(string.IsNullOrEmpty(messageOverride) ? message : messageOverride);
             EconomyChanged?.Invoke();
             PromoteNextPayment();
         }
@@ -2350,7 +2364,7 @@ namespace EconomyGame.Multiplayer.Gameplay
         private void HandleBuyPropertyOnServer(ulong senderClientId)
         {
             if (!EnsureReadyForTurn()) return;
-            if (isResolvingCard || IsGameOver || HasActiveAuction) return;
+            if (isResolvingCard || IsGameOver || HasActiveAuction || HasPendingPayment) return;
             if (CurrentPhase != TurnPhase.WaitingForEndTurn && CurrentPhase != TurnPhase.AwaitingRoll) return;
             if (!turnStateMachine.IsAuthorizedTurnRequest(senderClientId)) return;
 

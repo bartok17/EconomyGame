@@ -98,11 +98,6 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return;
             }
 
-            if (economy.GetBalance(fromSlot) <= 0)
-            {
-                return;
-            }
-
             if (queuePayment != null)
             {
                 queuePayment(fromSlot, toSlot, amount, "Card payment");
@@ -110,6 +105,12 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
 
             int transfer = Mathf.Min(amount, economy.GetBalance(fromSlot));
+
+            if (transfer <= 0)
+            {
+                return;
+            }
+
             economy.DeductBalance(fromSlot, transfer);
             economy.AddBalance(toSlot, transfer);
             onEconomyChanged?.Invoke();
