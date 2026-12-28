@@ -1999,7 +1999,8 @@ namespace EconomyGame.Multiplayer.Gameplay
             lastDiceFirstNet.Value    = state.DiceFirst;
             lastDiceSecondNet.Value   = state.DiceSecond;
             extraRollPendingNet.Value = state.ExtraRollPending;
-            activePlayerNameNet.Value = new FixedString64Bytes(state.ActivePlayerName ?? string.Empty);
+            activePlayerNameNet.Value = new FixedString64Bytes(
+                TurnResolutionService.TruncateUtf8(state.ActivePlayerName, TurnResolutionService.MaxNameBytes));
             activeClientIdNet.Value   = state.ActiveClientId;
             initializedNet.Value      = state.IsInitialized;
 

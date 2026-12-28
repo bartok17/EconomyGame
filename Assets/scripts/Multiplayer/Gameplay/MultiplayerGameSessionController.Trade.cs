@@ -1234,28 +1234,7 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return;
             }
 
-            _turnResolution.SetEconomyMessage(TruncateForFixedString128(message));
-        }
-
-        private static string TruncateForFixedString128(string message, int maxBytes = 120)
-        {
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                return string.Empty;
-            }
-
-            if (System.Text.Encoding.UTF8.GetByteCount(message) <= maxBytes)
-            {
-                return message;
-            }
-
-            int length = message.Length;
-            while (length > 0 && System.Text.Encoding.UTF8.GetByteCount(message.Substring(0, length)) + 3 > maxBytes)
-            {
-                length--;
-            }
-
-            return length > 0 ? message.Substring(0, length) + "..." : string.Empty;
+            _turnResolution.SetEconomyMessage(message);
         }
     }
 }

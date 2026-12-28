@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using EconomyGame.Board;
 using EconomyGame.Pawns;
 using Unity.Collections;
@@ -10,6 +11,9 @@ namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed class TurnResolutionService
     {
+        private static int MaxMessageBytes => FixedString128Bytes.UTF8MaxLengthInBytes;
+        public static int MaxNameBytes => FixedString64Bytes.UTF8MaxLengthInBytes;
+
         private readonly IPlayerEconomyService _economy;
         private readonly NetworkVariable<int> _pendingPurchaseSpaceIndexNet;
         private readonly NetworkVariable<int> _lastResolvedSpaceIndexNet;
@@ -272,7 +276,46 @@ namespace EconomyGame.Multiplayer.Gameplay
 
         public void SetEconomyMessage(string message)
         {
-            _lastEconomyMessageNet.Value = new FixedString128Bytes(message ?? string.Empty);
+            _lastEconomyMessageNet.Value = new FixedString128Bytes(TruncateUtf8(message));
+        }
+
+        public static string TruncateUtf8(string text)
+        {
+            return TruncateUtf8(text, MaxMessageBytes);
+        }
+
+        public static string TruncateUtf8(string text, int maxBytes)
+        {
+            const string ellipsis = "...";
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return string.Empty;
+            }
+
+            if (Encoding.UTF8.GetByteCount(text) <= maxBytes)
+            {
+                return text;
+            }
+
+            int length = text.Length;
+
+            while (length > 0 && (EndsInsideCharacter(text, length) || !FitsWithEllipsis(text, length)))
+            {
+                length--;
+            }
+
+            return length > 0 ? text.Substring(0, length) + ellipsis : string.Empty;
+
+            static bool EndsInsideCharacter(string value, int end)
+            {
+                return char.IsHighSurrogate(value[end - 1]);
+            }
+
+            bool FitsWithEllipsis(string value, int end)
+            {
+                return Encoding.UTF8.GetByteCount(value.Substring(0, end)) + ellipsis.Length <= maxBytes;
+            }
         }
 
         public void SetLastResolvedSpaceIndex(int spaceIndex)

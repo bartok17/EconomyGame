@@ -21,7 +21,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             PayerPawnSlot = payerPawnSlot;
             RecipientPawnSlot = recipientPawnSlot;
             Amount = amount;
-            Reason = new FixedString128Bytes(reason ?? string.Empty);
+            Reason = new FixedString128Bytes(TurnResolutionService.TruncateUtf8(reason));
         }
 
         public bool HasPayment => PayerPawnSlot >= 0 && Amount > 0;

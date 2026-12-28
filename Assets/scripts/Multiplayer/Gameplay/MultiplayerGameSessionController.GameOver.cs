@@ -254,8 +254,9 @@ namespace EconomyGame.Multiplayer.Gameplay
             pendingCardSwaps.Clear();
             ClearActiveTradeServer();
 
-            gameWinnerNameNet.Value = new FixedString64Bytes(winnerName ?? string.Empty);
-            gameOverMessageNet.Value = new FixedString128Bytes(message ?? string.Empty);
+            gameWinnerNameNet.Value = new FixedString64Bytes(
+                TurnResolutionService.TruncateUtf8(winnerName, TurnResolutionService.MaxNameBytes));
+            gameOverMessageNet.Value = new FixedString128Bytes(TurnResolutionService.TruncateUtf8(message));
             gameOverNet.Value = true;
 
             SetPhaseServer(TurnPhase.GameOver);
