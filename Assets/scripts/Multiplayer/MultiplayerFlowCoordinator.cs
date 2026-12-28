@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using EconomyGame.Bots;
 using Unity.Netcode;
 using Unity.Services.Core;
 using Unity.Services.Lobbies;
@@ -35,6 +36,7 @@ namespace EconomyGame.Multiplayer
 
         private string _currentLobbyHostPlayerId;
         private bool _networkStartRequested;
+        private bool _isChangingBots;
 
         public MultiplayerStatus Status => _statusStateMachine.Status;
         public MultiplayerError LastError => _statusStateMachine.LastError;
@@ -545,6 +547,55 @@ namespace EconomyGame.Multiplayer
             {
                 _networkStartRequested = false;
                 RaiseError("client_start_failed", $"Client start failed: {ex.Message}", ex);
+            }
+        }
+
+        public Task AddBotAsync()
+        {
+            return ChangeBotsAsync(bots => bots.Add(BotRoster.NextName(bots)));
+        }
+
+        public Task RemoveBotAsync(string botName)
+        {
+            return ChangeBotsAsync(bots => bots.Remove(botName));
+        }
+
+        private async Task ChangeBotsAsync(Action<List<string>> change)
+        {
+            LobbySnapshot lobby = CurrentLobbySnapshot;
+
+            if (lobby == null || !IsLocalPlayerHost || _networkStartRequested || _isChangingBots)
+            {
+                return;
+            }
+
+            List<string> bots = lobby.PlayerDisplayNames.Skip(lobby.HumanCount).ToList();
+            change(bots);
+
+            if (lobby.HumanCount + bots.Count > lobby.MaxPlayers)
+            {
+                return;
+            }
+
+            _isChangingBots = true;
+
+            try
+            {
+                await _lobbyClient.UpdateLobbyDataAsync(new Dictionary<string, DataObject>
+                {
+                    {
+                        MultiplayerKeys.LobbyDataBotsKey,
+                        new DataObject(DataObject.VisibilityOptions.Public, BotRoster.Format(bots))
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                RaiseError("lobby_bots_failed", "Could not change the bots.", ex);
+            }
+            finally
+            {
+                _isChangingBots = false;
             }
         }
 

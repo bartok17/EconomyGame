@@ -128,7 +128,10 @@ namespace EconomyGame.Multiplayer.Gameplay
                     : PropertyBuildCheck.Denied("Another player owns this property.");
             }
 
-            return PropertyBuildingRules.CheckSellProperty(_economyService.GetPropertyHouses(spaceIndex), true);
+            return PropertyBuildingRules.CheckSellProperty(
+                _economyService.GetPropertyHouses(spaceIndex),
+                BuildingService.GetHighestGroupLevel(spaceIndex),
+                true);
         }
 
         private void HandlePaymentPromotedServer(PendingPaymentState payment)
@@ -179,11 +182,33 @@ namespace EconomyGame.Multiplayer.Gameplay
             if (HasSellableAssets(payerSlot))
             {
                 // Still solvent on paper: the forced-sale phase decides, not a failed Pay click.
-                StartDebtSettlementCountdown(payment);
+                bool countdownIsRunning = debtSettlementCoroutine != null;
+
+                if (!countdownIsRunning)
+                {
+                    StartDebtSettlementCountdown(payment);
+                }
+
                 return;
             }
 
+            PayCreditorFromBankruptcyServer(payment);
             BankruptPlayerOnServer(payerSlot, $"could not pay {payment.Amount}");
+        }
+
+        private void PayCreditorFromBankruptcyServer(PendingPaymentState payment)
+        {
+            int remaining = _economyService.GetBalance(payment.PayerPawnSlot);
+
+            if (payment.RecipientPawnSlot < 0 ||
+                remaining <= 0 ||
+                turnStateMachine.IsParticipantEliminated(payment.RecipientPawnSlot))
+            {
+                return;
+            }
+
+            _economyService.DeductBalance(payment.PayerPawnSlot, remaining);
+            _economyService.AddBalance(payment.RecipientPawnSlot, remaining);
         }
 
         private void AfterLiquidationSaleServer(int pawnSlot)
@@ -290,8 +315,7 @@ namespace EconomyGame.Multiplayer.Gameplay
 
             if (_economyService.GetBalance(payerSlot) >= payment.Amount)
             {
-                _turnResolution?.SetEconomyMessage($"{payerName} had {sold} asset(s) auto-sold to cover {payment.Amount}.");
-                EconomyChanged?.Invoke();
+                SettlePendingPaymentServer(payment, $"{payerName} had {sold} asset(s) auto-sold and paid {payment.Amount}.");
                 return;
             }
 
@@ -369,10 +393,13 @@ namespace EconomyGame.Multiplayer.Gameplay
                     continue;
                 }
 
-                options.Add(new ForcedSaleOption(
-                    ownership.SpaceIndex,
-                    PropertyBuildingRules.PropertySellRefund(space.price),
-                    false));
+                if (EvaluatePropertySale(ownership.SpaceIndex, pawnSlot).Allowed)
+                {
+                    options.Add(new ForcedSaleOption(
+                        ownership.SpaceIndex,
+                        PropertyBuildingRules.PropertySellRefund(space.price),
+                        false));
+                }
             }
 
             return options;

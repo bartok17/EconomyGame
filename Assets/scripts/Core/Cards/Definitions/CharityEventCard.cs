@@ -8,9 +8,9 @@ namespace EconomyGame.Cards.Definitions
         public CharityEventCard(int quantity)
             : base(
                 Id,
-                "Charity Drive",
-                "The poorest player collects 150 from the bank.",
-                "POOREST\n+150",
+                "Zrzutka",
+                "Cała grupa zrzuca się dla tego, komu brakuje do pierwszego. Nawet bank dorzuca, choć zwykle tylko zabiera.",
+                "ZRZUTKA\n+150",
                 quantity)
         {
         }

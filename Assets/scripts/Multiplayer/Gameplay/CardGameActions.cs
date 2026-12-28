@@ -16,17 +16,26 @@ namespace EconomyGame.Multiplayer.Gameplay
         private readonly Action onEconomyChanged;
         private readonly Action<string, int> movePlayer;
         private readonly Action<int, int, int, string> queuePayment;
+        private readonly Func<int> rollDie;
+        private readonly Action<string, string> swapPositions;
+        private readonly Action<string> skipNextTurn;
 
         public CardGameActions(
             IPlayerEconomyService economy,
             Action onEconomyChanged,
             Action<string, int> movePlayer,
-            Action<int, int, int, string> queuePayment = null)
+            Action<int, int, int, string> queuePayment = null,
+            Func<int> rollDie = null,
+            Action<string, string> swapPositions = null,
+            Action<string> skipNextTurn = null)
         {
             this.economy = economy ?? throw new ArgumentNullException(nameof(economy));
             this.onEconomyChanged = onEconomyChanged;
             this.movePlayer = movePlayer;
             this.queuePayment = queuePayment;
+            this.rollDie = rollDie;
+            this.swapPositions = swapPositions;
+            this.skipNextTurn = skipNextTurn;
         }
 
         public void MovePlayer(string playerId, int spaces)
@@ -89,11 +98,6 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return;
             }
 
-            if (economy.GetBalance(fromSlot) <= 0)
-            {
-                return;
-            }
-
             if (queuePayment != null)
             {
                 queuePayment(fromSlot, toSlot, amount, "Card payment");
@@ -101,6 +105,12 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
 
             int transfer = Mathf.Min(amount, economy.GetBalance(fromSlot));
+
+            if (transfer <= 0)
+            {
+                return;
+            }
+
             economy.DeductBalance(fromSlot, transfer);
             economy.AddBalance(toSlot, transfer);
             onEconomyChanged?.Invoke();
@@ -109,6 +119,33 @@ namespace EconomyGame.Multiplayer.Gameplay
         public void RedirectNextPayment(string payerPlayerId, string recipientPlayerId)
         {
             Debug.LogWarning("[Cards] Payment redirection is not supported yet.");
+        }
+
+        public int RollDie()
+        {
+            return rollDie != null ? rollDie() : UnityEngine.Random.Range(1, 7);
+        }
+
+        public void SwapPositions(string firstPlayerId, string secondPlayerId)
+        {
+            if (swapPositions == null)
+            {
+                Debug.LogWarning("[Cards] No position swapper is bound; swap effects are ignored.");
+                return;
+            }
+
+            swapPositions(firstPlayerId, secondPlayerId);
+        }
+
+        public void SkipNextTurn(string playerId)
+        {
+            if (skipNextTurn == null)
+            {
+                Debug.LogWarning("[Cards] No turn skipper is bound; skip effects are ignored.");
+                return;
+            }
+
+            skipNextTurn(playerId);
         }
 
         public bool TryGetPawnSlot(string playerId, out int pawnSlot)

@@ -31,6 +31,8 @@ namespace EconomyGame.Cards
 
         public virtual IReadOnlyList<ActionCardParameterSpec> Parameters => NoParameters;
 
+        public virtual bool IsHarmfulToTarget => true;
+
         /// <summary>
         /// Declarative validation of the player's choices. Override to add
         /// card-specific rules and call the base first.
@@ -68,6 +70,12 @@ namespace EconomyGame.Cards
                 if (!spec.AllowSelf && target.PawnSlot == actingPawnSlot)
                 {
                     error = "This card cannot target its owner.";
+                    return false;
+                }
+
+                if (!spec.AllowJailed && target.IsInJail)
+                {
+                    error = $"{target.Label} is in Jail and cannot be moved.";
                     return false;
                 }
             }

@@ -33,7 +33,30 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return 0;
             }
 
-            return PropertyBuildingRules.CalculateRent(space.baseRent, _economy.GetPropertyHouses(spaceIndex), _rentMultipliers);
+            int ownerSlot = _economy.GetPropertyOwnerPawnSlot(spaceIndex);
+            int level = _economy.GetPropertyHouses(spaceIndex);
+            bool fullSetBonus = level == 0 && ownerSlot >= 0 && OwnsFullColorSet(ownerSlot, space.colorGroup);
+
+            return PropertyBuildingRules.CalculateRent(space.baseRent, level, _rentMultipliers, space.rentTable, fullSetBonus);
+        }
+
+        private bool OwnsFullColorSet(int pawnSlot, int colorGroup)
+        {
+            IReadOnlyList<BoardSpaceView> group = _board != null ? _board.GetPropertiesInGroup(colorGroup) : null;
+            if (group == null || group.Count == 0)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < group.Count; i++)
+            {
+                if (_economy.GetPropertyOwnerPawnSlot(group[i].index) != pawnSlot)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         public PropertyBuildCheck EvaluateBuild(int spaceIndex, int pawnSlot)
@@ -65,6 +88,13 @@ namespace EconomyGame.Multiplayer.Gameplay
                 _economy.GetBalance(pawnSlot),
                 _economy.GetHousesBuiltThisLap(pawnSlot),
                 _housesPerLap);
+        }
+
+        public int GetHighestGroupLevel(int spaceIndex)
+        {
+            return TryGetProperty(spaceIndex, out BoardSpaceView space)
+                ? GetHighestLevel(_board.GetPropertiesInGroup(space.colorGroup))
+                : 0;
         }
 
         public PropertyBuildCheck EvaluateSell(int spaceIndex, int pawnSlot)

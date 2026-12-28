@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using EconomyGame.Bots;
 using EconomyGame.Pawns;
 using Unity.Netcode;
 
@@ -34,7 +35,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
         }
 
-        public void AssignOwnerships()
+        public void AssignOwnerships(LobbySnapshot snapshot)
         {
             if (NetworkManager.Singleton == null)
             {
@@ -51,6 +52,13 @@ namespace EconomyGame.Multiplayer.Gameplay
                 }
 
                 pawnSync.NetworkObject.DontDestroyWithOwner = true;
+
+                bool isPlayedByServer = snapshot.IsBotSeat(i);
+
+                if (isPlayedByServer)
+                {
+                    continue;
+                }
 
                 ulong ownerClientId = (ulong)i;
 
@@ -75,7 +83,9 @@ namespace EconomyGame.Multiplayer.Gameplay
                     continue;
                 }
 
-                ulong clientId = pawnSync.NetworkObject != null ? pawnSync.NetworkObject.OwnerClientId : (ulong)i;
+                ulong clientId = snapshot != null && snapshot.IsBotSeat(i) ? BotRoster.ClientIdForSeat(i)
+                    : pawnSync.NetworkObject != null ? pawnSync.NetworkObject.OwnerClientId
+                    : (ulong)i;
                 string authId = authIds != null && i < authIds.Count ? authIds[i] : string.Empty;
                 participants.Add(new TurnParticipant(i, pawnSync.DisplayName, clientId, authId));
             }

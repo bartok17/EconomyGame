@@ -55,11 +55,48 @@ namespace EconomyGame.Multiplayer.Debugging
 
                 new DebugScenario(
                     "cardlab",
-                    "Fresh decks and one of every card type in each hand.",
+                    "Fresh decks; every action-card type is dealt across the first three hands.",
                     "reset decks",
                     "givecard all sprinter",
                     "givecard all windfall",
-                    "givecard all guard"),
+                    "givecard all guard",
+                    "givecard 0 tutoring",
+                    "givecard 0 index",
+                    "givecard 1 truancy",
+                    "givecard 1 swap",
+                    "givecard 2 appeal",
+                    "givecard 2 student_id"),
+
+                new DebugScenario(
+                    "doubles",
+                    "Player 0 rolls a forced 3 + 3: after landing they must roll again; repeating 3 + 3 sends them to Jail.",
+                    "reset turn",
+                    "roll 3 3"),
+
+                new DebugScenario(
+                    "pass-start",
+                    "Player 0 stands before Start and moves past it: +200, a drawn card and a refilled lap allowance.",
+                    "reset turn",
+                    "reset decks",
+                    "teleport 0 38",
+                    "move 0 3"),
+
+                new DebugScenario(
+                    "appeal",
+                    "Player 1 is jailed with Odwołanie in hand; starting their jail turn releases them for free.",
+                    "reset turn",
+                    "reset decks",
+                    "givecard 1 appeal",
+                    "jail 1",
+                    "endturn"),
+
+                new DebugScenario(
+                    "tax-discount",
+                    "Player 0 holds Legitymacja studencka and lands on Warunek: the 100 tax is halved to 50.",
+                    "reset turn",
+                    "reset decks",
+                    "givecard 0 student_id",
+                    "land 0 38"),
 
                 new DebugScenario(
                     "assets",

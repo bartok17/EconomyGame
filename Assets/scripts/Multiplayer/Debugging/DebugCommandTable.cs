@@ -8,10 +8,7 @@ using EconomyGame.Multiplayer.Gameplay;
 
 namespace EconomyGame.Multiplayer.Debugging
 {
-    /// <summary>
-    /// The single place every debug command is declared; handlers forward to the
-    /// server-only Debug* methods on the session controller.
-    /// </summary>
+    /// <summary>Declares every debug command; handlers forward to host-only Debug* methods.</summary>
     public static class DebugCommandTable
     {
         public static DebugConsole Create(
@@ -208,6 +205,22 @@ namespace EconomyGame.Multiplayer.Debugging
                 DebugCommandExecutionMode.Server,
                 args => TriggerEvent(session, args),
                 "triggerevent"));
+
+            console.Add(Command(
+                "playcard",
+                "Play a card from a hand through the real server path.",
+                "playcard <player> <cardId> [target] [amount]",
+                "Cards",
+                DebugCommandExecutionMode.Server,
+                args => PlayCard(session, args)));
+
+            console.Add(Command(
+                "cardroll",
+                "Force the next card die (sprinter/index); 0 clears the force.",
+                "cardroll [1-6]",
+                "Cards",
+                DebugCommandExecutionMode.Server,
+                args => CardRoll(session, args)));
         }
 
         private static void AddMovementCommands(MultiplayerGameSessionController session, DebugConsole console)
@@ -318,8 +331,8 @@ namespace EconomyGame.Multiplayer.Debugging
 
             console.Add(Command(
                 "roll",
-                "Roll the dice, optionally forcing the value.",
-                "roll [1-6]",
+                "Roll two dice, optionally forcing the total or the exact pair.",
+                "roll [2-12 | die1 die2]",
                 "Turn",
                 DebugCommandExecutionMode.Server,
                 args => Roll(session, args)));
@@ -332,6 +345,15 @@ namespace EconomyGame.Multiplayer.Debugging
                 DebugCommandExecutionMode.Server,
                 args => session.DebugEndTurn(),
                 "end"));
+
+            console.Add(Command(
+                "skip",
+                "Set how many upcoming turns a player skips.",
+                "skip <player> [turns]",
+                "Turn",
+                DebugCommandExecutionMode.Server,
+                args => SkipTurns(session, args),
+                "setskip"));
         }
 
         private static void AddMatchCommands(MultiplayerGameSessionController session, DebugConsole console)
@@ -587,6 +609,63 @@ namespace EconomyGame.Multiplayer.Debugging
             return session.DebugTriggerEvent(slot);
         }
 
+        private static DebugCommandResult PlayCard(MultiplayerGameSessionController session, DebugConsoleArgs args)
+        {
+            if (!TryReadPlayer(session, args, 0, out int slot, out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            if (!args.TryGet(1, out string cardId))
+            {
+                return DebugCommandResult.Fail("Usage: playcard <player> <cardId> [target] [amount]");
+            }
+
+            int target = ActionCardParameters.NoTarget;
+            int amount = 0;
+
+            if (args.Count > 2 && !TryResolveSinglePlayer(session, args.Get(2), out target, out error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            if (args.Count > 3 && !args.TryGetInt(3, out amount))
+            {
+                return DebugCommandResult.Fail("Amount must be a whole number.");
+            }
+
+            return session.DebugPlayCard(slot, cardId, target, amount);
+        }
+
+        private static DebugCommandResult CardRoll(MultiplayerGameSessionController session, DebugConsoleArgs args)
+        {
+            int die = 0;
+
+            if (args.Count > 0 && (!args.TryGetInt(0, out die) || die < 0 || die > 6))
+            {
+                return DebugCommandResult.Fail("The die value must be between 1 and 6.");
+            }
+
+            return session.DebugForceCardDie(die);
+        }
+
+        private static DebugCommandResult SkipTurns(MultiplayerGameSessionController session, DebugConsoleArgs args)
+        {
+            if (!TryReadPlayer(session, args, 0, out int slot, out string error))
+            {
+                return DebugCommandResult.Fail(error);
+            }
+
+            int turns = 1;
+
+            if (args.Count > 1 && (!args.TryGetInt(1, out turns) || turns < 0))
+            {
+                return DebugCommandResult.Fail("Usage: skip <player> [turns]");
+            }
+
+            return session.DebugSetSkipTurns(slot, turns);
+        }
+
         private static DebugCommandResult DescribeHand(MultiplayerGameSessionController session, DebugConsoleArgs args)
         {
             if (!TryResolveOptionalPlayer(session, args, 0, out int slot, out string error))
@@ -746,14 +825,25 @@ namespace EconomyGame.Multiplayer.Debugging
 
         private static DebugCommandResult Roll(MultiplayerGameSessionController session, DebugConsoleArgs args)
         {
-            int forcedDice = 0;
-
-            if (args.Count > 0 && !args.TryGetInt(0, out forcedDice))
+            if (args.Count > 2)
             {
-                return DebugCommandResult.Fail("The dice value must be between 1 and 6.");
+                return DebugCommandResult.Fail("Usage: roll [2-12 | die1 die2]");
             }
 
-            return session.DebugRoll(forcedDice);
+            int first = 0;
+            int second = 0;
+
+            if (args.Count > 0 && !args.TryGetInt(0, out first))
+            {
+                return DebugCommandResult.Fail("The dice total must be between 2 and 12, or provide two dice values.");
+            }
+
+            if (args.Count > 1 && !args.TryGetInt(1, out second))
+            {
+                return DebugCommandResult.Fail("Both dice values must be between 1 and 6.");
+            }
+
+            return session.DebugRoll(first, second);
         }
 
         private static DebugCommandResult Reset(MultiplayerGameSessionController session, DebugConsoleArgs args)

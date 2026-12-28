@@ -79,11 +79,17 @@ MonoBehaviour:
   startingBalance: 1500
   startSpaceIndex: 0
   jailSpaceIndex: 10
+  jailPenaltyTurns: 2
+  jailBailCost: 100
   passStartReward: 200
+  housesPerLap: 6
+  houseRentMultipliers: 010000000200000003000000040000000500000007000000
   pawnMoveDuration: 0.45
   resolveDelay: 0.35
   autoAdvanceTurns: 0
   enableDebugConsole: 1
+  roundLimit: 60
+  debtSettlementTimeoutSeconds: 30
 --- !u!114 &2142190109402589789
 MonoBehaviour:
   m_ObjectHideFlags: 0

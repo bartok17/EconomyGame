@@ -39,6 +39,8 @@ namespace EconomyGame.Multiplayer
         Task JoinLobbyByIdAsync(string lobbyId);
         Task LeaveLobbyAsync();
         Task StartGameAsHostAsync();
+        Task AddBotAsync();
+        Task RemoveBotAsync(string botName);
         void AssignNetworkManager(NetworkManager manager);
     }
 }

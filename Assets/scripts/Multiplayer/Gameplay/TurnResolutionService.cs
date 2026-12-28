@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using EconomyGame.Board;
 using EconomyGame.Pawns;
 using Unity.Collections;
@@ -10,6 +11,9 @@ namespace EconomyGame.Multiplayer.Gameplay
 {
     public sealed class TurnResolutionService
     {
+        private static int MaxMessageBytes => FixedString128Bytes.UTF8MaxLengthInBytes;
+        public static int MaxNameBytes => FixedString64Bytes.UTF8MaxLengthInBytes;
+
         private readonly IPlayerEconomyService _economy;
         private readonly NetworkVariable<int> _pendingPurchaseSpaceIndexNet;
         private readonly NetworkVariable<int> _lastResolvedSpaceIndexNet;
@@ -87,17 +91,17 @@ namespace EconomyGame.Multiplayer.Gameplay
             PlayerPawnNetworkSync pawn,
             BoardLandingResult result,
             BoardManager boardManager,
-            Action<int, int, float> movePawnRpc)
+            Action<int, int, float> movePawnRpc,
+            out int jailIndex)
         {
+            jailIndex = -1;
+
             if (pawn == null || result == null || result.SpaceType != BoardSpaceType.GoToJail)
             {
                 return false;
             }
 
-            int jailIndex = FindFirstSpaceIndexByType(boardManager, BoardSpaceType.Jail, _jailSpaceIndex);
-
-            _pendingPurchaseSpaceIndexNet.Value = -1;
-            _lastResolvedSpaceIndexNet.Value = jailIndex;
+            jailIndex = FindFirstSpaceIndexByType(boardManager, BoardSpaceType.Jail, _jailSpaceIndex);
 
             movePawnRpc?.Invoke(pawn.PawnSlot, jailIndex, _pawnMoveDuration);
 
@@ -107,33 +111,41 @@ namespace EconomyGame.Multiplayer.Gameplay
             return true;
         }
 
-        public void ResolveTaxPayment(PlayerPawnNetworkSync pawn, BoardLandingResult result)
+        public void ResolveTaxPayment(
+            PlayerPawnNetworkSync pawn,
+            BoardLandingResult result,
+            int amountOverride = -1,
+            string discountSource = "")
         {
-            if (pawn == null || result == null || result.SpaceType != BoardSpaceType.Tax || result.Price <= 0)
+            if (pawn == null || result == null || result.SpaceType != BoardSpaceType.Tax)
+            {
+                return;
+            }
+
+            int amount = amountOverride >= 0 ? amountOverride : result.Price;
+
+            if (amount <= 0)
             {
                 return;
             }
 
             PlayerEconomyState state = _economy.GetPlayerState(pawn.PawnSlot);
 
-            if (result.Price <= 0)
-            {
-                return;
-            }
-
             // Taxes go through the pending-payment path so an unaffordable tax
             // triggers the same forced-sale / bankruptcy flow as rent.
-            _onPaymentDue?.Invoke(pawn.PawnSlot, -1, result.Price, $"Tax on {result.DisplayName}");
+            _onPaymentDue?.Invoke(pawn.PawnSlot, -1, amount, $"Tax on {result.DisplayName}");
 
-            SetEconomyMessage($"{state.DisplayName} owes {result.Price} tax on {result.DisplayName}.");
-            Debug.Log($"[Economy] {state.DisplayName} owes {result.Price} tax on {result.DisplayName}.");
+            string discount = string.IsNullOrEmpty(discountSource) ? string.Empty : $" ({discountSource}: was {result.Price})";
+            SetEconomyMessage($"{state.DisplayName} owes {amount} tax on {result.DisplayName}{discount}.");
+            Debug.Log($"[Economy] {state.DisplayName} owes {amount} tax on {result.DisplayName}.");
         }
 
-        /// <summary>
-        /// Rent owed to another player is queued as a pending payment instead of
-        /// being transferred immediately, so the payer can react first.
-        /// </summary>
-        public void ResolveRent(PlayerPawnNetworkSync pawn, BoardLandingResult result)
+        /// <summary>Queued as a pending payment so the payer can react first.</summary>
+        public void ResolveRent(
+            PlayerPawnNetworkSync pawn,
+            BoardLandingResult result,
+            IReadOnlyList<int> rentTable = null,
+            bool fullSetBonus = false)
         {
             if (pawn == null || result == null || result.SpaceType != BoardSpaceType.Property || result.BaseRent <= 0)
             {
@@ -149,7 +161,12 @@ namespace EconomyGame.Multiplayer.Gameplay
             PlayerEconomyState payer = _economy.GetPlayerState(pawn.PawnSlot);
             PlayerEconomyState owner = _economy.GetPlayerState(ownerSlot);
 
-            int rentToPay = PropertyBuildingRules.CalculateRent(result.BaseRent, result.HousesBuilt, _rentMultipliers);
+            int rentToPay = PropertyBuildingRules.CalculateRent(
+                result.BaseRent,
+                result.HousesBuilt,
+                _rentMultipliers,
+                rentTable,
+                fullSetBonus);
             if (rentToPay <= 0)
             {
                 return;
@@ -259,7 +276,46 @@ namespace EconomyGame.Multiplayer.Gameplay
 
         public void SetEconomyMessage(string message)
         {
-            _lastEconomyMessageNet.Value = new FixedString128Bytes(message ?? string.Empty);
+            _lastEconomyMessageNet.Value = new FixedString128Bytes(TruncateUtf8(message));
+        }
+
+        public static string TruncateUtf8(string text)
+        {
+            return TruncateUtf8(text, MaxMessageBytes);
+        }
+
+        public static string TruncateUtf8(string text, int maxBytes)
+        {
+            const string ellipsis = "...";
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return string.Empty;
+            }
+
+            if (Encoding.UTF8.GetByteCount(text) <= maxBytes)
+            {
+                return text;
+            }
+
+            int length = text.Length;
+
+            while (length > 0 && (EndsInsideCharacter(text, length) || !FitsWithEllipsis(text, length)))
+            {
+                length--;
+            }
+
+            return length > 0 ? text.Substring(0, length) + ellipsis : string.Empty;
+
+            static bool EndsInsideCharacter(string value, int end)
+            {
+                return char.IsHighSurrogate(value[end - 1]);
+            }
+
+            bool FitsWithEllipsis(string value, int end)
+            {
+                return Encoding.UTF8.GetByteCount(value.Substring(0, end)) + ellipsis.Length <= maxBytes;
+            }
         }
 
         public void SetLastResolvedSpaceIndex(int spaceIndex)

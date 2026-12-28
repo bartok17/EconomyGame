@@ -44,7 +44,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             {
                 case BoardSpaceType.Start:
                     facts.Add($"Collect {passStartReward} when you pass Start.");
-                    facts.Add("Passing Start also resets your building limit for the next lap.");
+                    facts.Add("Passing Start also draws an Action Card and resets your building limit.");
                     break;
 
                 case BoardSpaceType.Tax:
@@ -54,7 +54,7 @@ namespace EconomyGame.Multiplayer.Gameplay
 
                 case BoardSpaceType.ActionCard:
                     facts.Add("Draw an Action Card and add it to your hand.");
-                    facts.Add("Action Cards can be played before you move.");
+                    facts.Add("Active cards can be played before rolling or before ending your turn.");
                     break;
 
                 case BoardSpaceType.EventCard:

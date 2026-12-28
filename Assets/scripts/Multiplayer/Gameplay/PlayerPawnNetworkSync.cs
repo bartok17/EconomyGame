@@ -68,7 +68,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             this.boardManager = boardManager;
             pendingPawnSlot = pawnSlot;
             pendingPlayerId = playerId ?? string.Empty;
-            pendingDisplayName = displayName ?? string.Empty;
+            pendingDisplayName = TurnResolutionService.TruncateUtf8(displayName, TurnResolutionService.MaxNameBytes);
 
             if (pawn != null && boardManager != null)
             {

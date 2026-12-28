@@ -36,7 +36,7 @@ namespace EconomyGame.Board
     {
         public const int MaxHouses = 4;
         public const int HotelLevel = MaxHouses + 1;
-        public const int DefaultHousesPerLap = 4;
+        public const int DefaultHousesPerLap = 6;
 
         private static readonly int[] DefaultRentMultipliers = { 1, 2, 3, 4, 5, 7 };
 
@@ -68,26 +68,47 @@ namespace EconomyGame.Board
             return sanitized;
         }
 
-        public static int CalculateRent(int baseRent, int level, IReadOnlyList<int> rentMultipliers)
+        public static int CalculateRent(
+            int baseRent,
+            int level,
+            IReadOnlyList<int> rentMultipliers,
+            IReadOnlyList<int> rentTable = null,
+            bool fullSetBonus = false)
         {
             if (baseRent <= 0)
             {
                 return 0;
             }
 
-            IReadOnlyList<int> table = rentMultipliers != null && rentMultipliers.Count > 0
-                ? rentMultipliers
-                : DefaultRentMultipliers;
-
             int index = ClampLevel(level);
+            int rent;
 
-            if (index >= table.Count)
+            if (rentTable != null && rentTable.Count > 0)
             {
-                index = table.Count - 1;
+                int tableIndex = index >= rentTable.Count ? rentTable.Count - 1 : index;
+                rent = rentTable[tableIndex];
+            }
+            else
+            {
+                IReadOnlyList<int> multipliers = rentMultipliers != null && rentMultipliers.Count > 0
+                    ? rentMultipliers
+                    : DefaultRentMultipliers;
+
+                if (index >= multipliers.Count)
+                {
+                    index = multipliers.Count - 1;
+                }
+
+                int multiplier = multipliers[index];
+                rent = baseRent * (multiplier > 0 ? multiplier : 1);
             }
 
-            int multiplier = table[index];
-            return baseRent * (multiplier > 0 ? multiplier : 1);
+            if (rent <= 0)
+            {
+                return 0;
+            }
+
+            return fullSetBonus && ClampLevel(level) == 0 ? rent * 2 : rent;
         }
 
         public static int SellRefund(int houseCost)
@@ -100,7 +121,7 @@ namespace EconomyGame.Board
             return price > 0 ? price / 2 : 0;
         }
 
-        public static PropertyBuildCheck CheckSellProperty(int level, bool ownsProperty)
+        public static PropertyBuildCheck CheckSellProperty(int level, int highestLevelInGroup, bool ownsProperty)
         {
             if (!ownsProperty)
             {
@@ -110,6 +131,13 @@ namespace EconomyGame.Board
             if (level > 0)
             {
                 return PropertyBuildCheck.Denied("Sell the houses first.");
+            }
+
+            bool setHasBuildings = highestLevelInGroup > 0;
+
+            if (setHasBuildings)
+            {
+                return PropertyBuildCheck.Denied("Sell every building in this color set first.");
             }
 
             return PropertyBuildCheck.Permitted(0, 0);

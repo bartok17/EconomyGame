@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EconomyGame.Bots;
 using Unity.Services.Authentication;
 using Unity.Services.Lobbies.Models;
 
@@ -47,18 +48,25 @@ namespace EconomyGame.Multiplayer
             var playerAuthIds = lobby.Players == null
                 ? new List<string>()
                 : lobby.Players.Select(player => player.Id ?? string.Empty).ToList();
-            
+
+            string botsValue = lobby.Data != null && lobby.Data.TryGetValue(MultiplayerKeys.LobbyDataBotsKey, out var bots)
+                ? bots.Value
+                : null;
+            List<string> botNames = BotRoster.Parse(botsValue, lobby.MaxPlayers - playerNames.Count);
+            playerNames.AddRange(botNames);
+
             return new LobbySnapshot(
                 lobby.Id,
                 lobby.LobbyCode,
                 lobby.Name,
                 lobby.MaxPlayers,
-                lobby.Players?.Count ?? 0,
+                playerNames.Count,
                 lobby.IsPrivate,
                 relayJoinCode,
                 playerNames,
                 ToData(lobby.Data),
-                playerAuthIds);
+                playerAuthIds,
+                botNames.Count);
         }
 
         public static bool IsGameStarted(LobbySnapshot snapshot)

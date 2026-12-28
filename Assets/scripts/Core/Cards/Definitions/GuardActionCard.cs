@@ -12,9 +12,9 @@ namespace EconomyGame.Cards.Definitions
         public GuardActionCard(int quantity)
             : base(
                 Id,
-                "Guard",
-                "Passive: cancels an action card another player plays against you.",
-                "GUARD\nPASSIVE",
+                "Usprawiedliwienie",
+                "Pieczątka z lekarskiego załatwia sprawę. Cokolwiek ktoś na ciebie szykował, nagle cię nie dotyczy.",
+                "USPRAW.\nPASYWNA",
                 quantity)
         {
         }
@@ -22,13 +22,14 @@ namespace EconomyGame.Cards.Definitions
         public override bool TryReact(ActionCardReactionContext context)
         {
             if (!context.TargetsReactingPlayer ||
+                !context.IncomingCard.IsHarmfulToTarget ||
                 context.ActingPlayer.PawnSlot == context.ReactingPlayer.PawnSlot)
             {
                 return false;
             }
 
             context.Cancel(
-                $"{context.ReactingPlayer.Label}'s Guard cancelled {context.IncomingCard.DisplayName}.");
+                $"{context.ReactingPlayer.Label}'s {DisplayName} cancelled {context.IncomingCard.DisplayName}.");
             return true;
         }
     }

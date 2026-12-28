@@ -116,6 +116,7 @@ namespace EconomyGame.Multiplayer.Editor
             DrawRelative(space, "price");
             DrawRelative(space, "baseRent");
             DrawRelative(space, "houseCost");
+            DrawRelative(space, "rentTable");
             DrawRelative(space, "colorGroup");
             DrawRelative(space, "iconKey");
             DrawRelative(space, "accentOverride");

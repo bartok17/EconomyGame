@@ -21,7 +21,8 @@ namespace EconomyGame.Cards
             int step,
             int defaultValue,
             string suffix,
-            bool allowSelf)
+            bool allowSelf,
+            bool allowJailed)
         {
             Kind = kind;
             Label = label ?? string.Empty;
@@ -31,6 +32,7 @@ namespace EconomyGame.Cards
             DefaultValue = defaultValue;
             Suffix = suffix ?? string.Empty;
             AllowSelf = allowSelf;
+            AllowJailed = allowJailed;
         }
 
         public ActionCardParameterKind Kind { get; }
@@ -44,7 +46,12 @@ namespace EconomyGame.Cards
         /// <summary>Player targets only: may the activating player choose themselves?</summary>
         public bool AllowSelf { get; }
 
-        public static ActionCardParameterSpec PlayerTarget(string label, bool allowSelf = true)
+        public bool AllowJailed { get; }
+
+        public static ActionCardParameterSpec PlayerTarget(
+            string label,
+            bool allowSelf = true,
+            bool allowJailed = true)
         {
             return new ActionCardParameterSpec(
                 ActionCardParameterKind.PlayerTarget,
@@ -54,7 +61,8 @@ namespace EconomyGame.Cards
                 1,
                 ActionCardParameters.NoTarget,
                 string.Empty,
-                allowSelf);
+                allowSelf,
+                allowJailed);
         }
 
         public static ActionCardParameterSpec Amount(
@@ -73,6 +81,7 @@ namespace EconomyGame.Cards
                 step,
                 defaultValue,
                 suffix,
+                true,
                 true);
         }
 

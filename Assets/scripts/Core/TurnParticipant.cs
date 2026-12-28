@@ -10,7 +10,8 @@ namespace EconomyGame.Multiplayer.Gameplay
             bool isConnected = true,
             bool isEliminated = false,
             bool isBankrupt = false,
-            int jailTurnsRemaining = 0)
+            int jailTurnsRemaining = 0,
+            int skipTurnsRemaining = 0)
         {
             TurnIndex = turnIndex;
             DisplayName = displayName ?? string.Empty;
@@ -20,6 +21,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             IsEliminated = isEliminated;
             IsBankrupt = isBankrupt;
             JailTurnsRemaining = jailTurnsRemaining < 0 ? 0 : jailTurnsRemaining;
+            SkipTurnsRemaining = skipTurnsRemaining < 0 ? 0 : skipTurnsRemaining;
         }
 
         public int TurnIndex { get; }
@@ -30,6 +32,7 @@ namespace EconomyGame.Multiplayer.Gameplay
         public bool IsEliminated { get; set; }
         public bool IsBankrupt { get; set; }
         public int JailTurnsRemaining { get; set; }
+        public int SkipTurnsRemaining { get; set; }
         public bool IsInJail => JailTurnsRemaining > 0;
     }
 }

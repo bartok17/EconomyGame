@@ -21,6 +21,8 @@ namespace EconomyGame.Multiplayer.UI
         void Join();
         void Join(string joinCodeOrId);
         void StartGame();
+        void AddBot();
+        void RemoveBot(string botName);
         void LeaveLobby();
     }
 }

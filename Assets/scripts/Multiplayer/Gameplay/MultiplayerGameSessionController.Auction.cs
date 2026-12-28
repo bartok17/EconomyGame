@@ -665,7 +665,7 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return;
             }
 
-            _turnResolution.SetEconomyMessage(TruncateForFixedString128(message));
+            _turnResolution.SetEconomyMessage(message);
         }
     }
 }
