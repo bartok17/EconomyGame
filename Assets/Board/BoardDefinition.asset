@@ -32,7 +32,7 @@ MonoBehaviour:
     price: 60
     baseRent: 2
     houseCost: 50
-    rentTable: 020000000a0000001e0000005a000000a0000000fa000000
+    rentTable: 020000000f0000002d0000008c000000f000000077010000
     colorGroup: 1
     iconKey: 
     description: 'Czynny o trzeciej w nocy, gdy reszta miasta śpi. Sos mieszany to standard.'
@@ -57,7 +57,7 @@ MonoBehaviour:
     price: 60
     baseRent: 4
     houseCost: 50
-    rentTable: 04000000140000003c000000b400000040010000c2010000
+    rentTable: 040000001e0000005a000000fa0000009001000058020000
     colorGroup: 1
     iconKey: 
     description: 'Zupki i mrożona pizza zawsze w promocji, a przeceniony chleb znika zwykle przed wieczorem.'
@@ -94,7 +94,7 @@ MonoBehaviour:
     price: 100
     baseRent: 6
     houseCost: 50
-    rentTable: 060000001e0000005a0000000e0100009001000026020000
+    rentTable: 06000000230000006400000036010000cc01000076020000
     colorGroup: 2
     iconKey: 
     description: 'O wolny bęben trzeba tu walczyć, a zostawiony bez opieki proszek znika szybciej niż wysycha pranie.'
@@ -119,7 +119,7 @@ MonoBehaviour:
     price: 100
     baseRent: 6
     houseCost: 50
-    rentTable: 060000001e0000005a0000000e0100009001000026020000
+    rentTable: 06000000230000006400000036010000cc01000076020000
     colorGroup: 2
     iconKey: 
     description: 'Z czterech palników działa półtora. Zapach przypalonej patelni już tu został.'
@@ -132,7 +132,7 @@ MonoBehaviour:
     price: 120
     baseRent: 8
     houseCost: 50
-    rentTable: 0800000028000000640000002c010000c201000058020000
+    rentTable: 080000002d000000730000005901000008020000b2020000
     colorGroup: 2
     iconKey: 
     description: 'Piętrowe łóżka pamiętają jeszcze poprzednią epokę, a współlokator puszcza wykłady bez słuchawek.'
@@ -409,7 +409,7 @@ MonoBehaviour:
     price: 300
     baseRent: 26
     houseCost: 200
-    rentTable: 1a0000008200000086010000840300004c040000fb040000
+    rentTable: 1a00000091000000ae010000e8030000b004000078050000
     colorGroup: 7
     iconKey: 
     description: 'Grube tomy prawa rzymskiego i garnitury na ćwiczeniach. O każdym paragrafie można tu dyskutować godzinami.'
@@ -422,7 +422,7 @@ MonoBehaviour:
     price: 300
     baseRent: 26
     houseCost: 200
-    rentTable: 1a0000008200000086010000840300004c040000fb040000
+    rentTable: 1a00000091000000ae010000e8030000b004000078050000
     colorGroup: 7
     iconKey: 
     description: 'Przeszklone laboratoria i kawa specialty z ekspresu. Na sprzęt i badania są tu dotacje.'
@@ -447,7 +447,7 @@ MonoBehaviour:
     price: 320
     baseRent: 28
     houseCost: 200
-    rentTable: 1c00000096000000c2010000e8030000b004000078050000
+    rentTable: 1c000000a5000000ea0100003804000000050000c8050000
     colorGroup: 7
     iconKey: 
     description: 'Tysiące stron atlasu anatomii i zero wolnych weekendów. Życie na samej kofeinie nikogo tu nie dziwi.'

@@ -36,7 +36,7 @@ namespace EconomyGame.Board
     {
         public const int MaxHouses = 4;
         public const int HotelLevel = MaxHouses + 1;
-        public const int DefaultHousesPerLap = 4;
+        public const int DefaultHousesPerLap = 6;
 
         private static readonly int[] DefaultRentMultipliers = { 1, 2, 3, 4, 5, 7 };
 

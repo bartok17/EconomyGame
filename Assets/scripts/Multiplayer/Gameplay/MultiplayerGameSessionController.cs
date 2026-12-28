@@ -24,7 +24,7 @@ namespace EconomyGame.Multiplayer.Gameplay
         [SerializeField] private int startSpaceIndex = 0;
         [SerializeField] private int jailSpaceIndex = 10;
         [SerializeField] private int jailPenaltyTurns = 2;
-        [SerializeField] private int jailBailCost = 50;
+        [SerializeField] private int jailBailCost = 100;
         [SerializeField] private int passStartReward = 200;
         [SerializeField] private int housesPerLap = PropertyBuildingRules.DefaultHousesPerLap;
         [SerializeField] private int[] houseRentMultipliers = { 1, 2, 3, 4, 5, 7 };

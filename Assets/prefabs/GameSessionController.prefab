@@ -80,9 +80,9 @@ MonoBehaviour:
   startSpaceIndex: 0
   jailSpaceIndex: 10
   jailPenaltyTurns: 2
-  jailBailCost: 50
+  jailBailCost: 100
   passStartReward: 200
-  housesPerLap: 4
+  housesPerLap: 6
   houseRentMultipliers: 010000000200000003000000040000000500000007000000
   pawnMoveDuration: 0.45
   resolveDelay: 0.35
