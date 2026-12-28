@@ -78,7 +78,9 @@ namespace EconomyGame.Multiplayer.Gameplay
             playAgainButton.gameObject.SetActive(canPlayAgain);
             hostHintText.text = canPlayAgain
                 ? string.Empty
-                : "Waiting for the host to start a rematch…";
+                : session.IsHostAuthority
+                    ? "A rematch needs at least two connected players."
+                    : "Waiting for the host to start a rematch…";
         }
 
         private void EnsureUi()

@@ -66,6 +66,7 @@ namespace EconomyGame.Multiplayer.Gameplay
         [SerializeField] private float disconnectTimeoutSeconds = 60f;
 
         private readonly Dictionary<int, Coroutine> disconnectCoroutines = new Dictionary<int, Coroutine>();
+        private readonly HashSet<int> confirmedSeats = new HashSet<int>();
         private bool isEndingGame;
         private bool isReturningToMenu;
         private string localStatusOverrideMessage = string.Empty;
@@ -79,6 +80,7 @@ namespace EconomyGame.Multiplayer.Gameplay
             isEndingGame = false;
             isReturningToMenu = false;
             localStatusOverrideMessage = string.Empty;
+            confirmedSeats.Clear();
 
             if (participantStatesNet != null)
             {
@@ -376,12 +378,75 @@ namespace EconomyGame.Multiplayer.Gameplay
 
             ulong senderClientId = serverRpcParams.Receive.SenderClientId;
 
-            if (turnStateMachine.FindConnectedParticipantByClientId(senderClientId) != null)
+            TurnParticipant seated = turnStateMachine.FindConnectedParticipantByClientId(senderClientId);
+
+            if (seated != null)
             {
+                CorrectSeatOnServer(seated, senderClientId, authPlayerId);
                 return;
             }
 
             HandlePlayerReconnectedOnServer(senderClientId, authPlayerId, displayName);
+        }
+
+        private void CorrectSeatOnServer(TurnParticipant current, ulong clientId, string authPlayerId)
+        {
+            if (string.IsNullOrWhiteSpace(authPlayerId))
+            {
+                return;
+            }
+
+            if (string.Equals(current.AuthPlayerId, authPlayerId, StringComparison.Ordinal))
+            {
+                confirmedSeats.Add(current.TurnIndex);
+                return;
+            }
+
+            TurnParticipant expected = turnStateMachine.FindReconnectCandidate(authPlayerId, string.Empty);
+
+            if (expected == null || expected == current || expected.IsEliminated || !expected.IsConnected)
+            {
+                return;
+            }
+
+            bool claimerAlreadyHasSeat = confirmedSeats.Contains(current.TurnIndex);
+            bool seatBelongsToOther = confirmedSeats.Contains(expected.TurnIndex) || IsHostSeat(expected);
+
+            if (claimerAlreadyHasSeat || seatBelongsToOther)
+            {
+                Debug.LogWarning($"[Reconnect] Client {clientId} claimed seat {expected.TurnIndex}, which is already taken.");
+                return;
+            }
+
+            ulong displacedClientId = expected.ClientId;
+            SeatClientOnServer(expected.TurnIndex, clientId);
+            SeatClientOnServer(current.TurnIndex, displacedClientId);
+            confirmedSeats.Add(expected.TurnIndex);
+            SetServerState(turnStateMachine.State);
+
+            HandleActionCardHandChanged(expected.TurnIndex, _actionCardService.GetHandEntries(expected.TurnIndex));
+            HandleActionCardHandChanged(current.TurnIndex, _actionCardService.GetHandEntries(current.TurnIndex));
+            ParticipantsChanged?.Invoke();
+        }
+
+        private bool IsHostSeat(TurnParticipant participant)
+        {
+            return participant.ClientId == NetworkManager.ServerClientId &&
+                   coordinator != null &&
+                   string.Equals(participant.AuthPlayerId, coordinator.LocalPlayerId, StringComparison.Ordinal);
+        }
+
+        private void SeatClientOnServer(int slot, ulong clientId)
+        {
+            turnStateMachine.UpdateParticipantClientId(slot, clientId);
+            SyncParticipantNetState(slot);
+
+            NetworkObject pawnObject = Registry.FindBySlot(slot)?.NetworkObject;
+
+            if (pawnObject != null && pawnObject.IsSpawned && pawnObject.OwnerClientId != clientId)
+            {
+                pawnObject.ChangeOwnership(clientId);
+            }
         }
 
         private void HandlePlayerReconnectedOnServer(ulong newClientId, string authPlayerId, string displayName)

@@ -28,6 +28,8 @@ namespace EconomyGame.Multiplayer.Gameplay
         private readonly NetworkVariable<FixedString128Bytes> gameOverMessageNet = new NetworkVariable<FixedString128Bytes>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+        private const int MinRematchPlayers = 2;
+
         public event Action GameOverChanged;
         public event Action RoundChanged;
 
@@ -36,8 +38,24 @@ namespace EconomyGame.Multiplayer.Gameplay
         public bool IsGameOver => gameOverNet.Value;
         public string GameWinnerName => gameWinnerNameNet.Value.ToString();
         public string GameOverMessage => gameOverMessageNet.Value.ToString();
-        public bool CanRequestPlayAgain => IsGameOver && IsServer;
+        public bool CanRequestPlayAgain => IsGameOver && IsServer && CountConnectedParticipants() >= MinRematchPlayers;
         public bool IsLocalPlayerBankrupt => IsParticipantBankrupt(GetLocalPawnSlot());
+
+        private int CountConnectedParticipants()
+        {
+            int count = 0;
+            IReadOnlyList<TurnParticipant> participants = turnStateMachine.Participants;
+
+            for (int i = 0; i < participants.Count; i++)
+            {
+                if (participants[i] != null && participants[i].IsConnected)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
 
         private void HandleGameOverChanged(bool previousValue, bool currentValue)
         {
@@ -338,6 +356,13 @@ namespace EconomyGame.Multiplayer.Gameplay
                 else
                 {
                     _economyService.SetBalance(participant.TurnIndex, 0);
+
+                    bool leftAfterSurviving = !participant.IsEliminated;
+
+                    if (leftAfterSurviving)
+                    {
+                        turnStateMachine.MarkParticipantEliminated(participant.TurnIndex);
+                    }
                 }
 
                 SyncParticipantNetState(participant.TurnIndex);
