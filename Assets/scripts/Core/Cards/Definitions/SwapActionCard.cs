@@ -8,7 +8,7 @@ namespace EconomyGame.Cards.Definitions
 
         private static readonly ActionCardParameterSpec[] CardParameters =
         {
-            ActionCardParameterSpec.PlayerTarget("Swap with", allowSelf: false)
+            ActionCardParameterSpec.PlayerTarget("Swap with", allowSelf: false, allowJailed: false)
         };
 
         public SwapActionCard(int quantity)
@@ -22,6 +22,26 @@ namespace EconomyGame.Cards.Definitions
         }
 
         public override IReadOnlyList<ActionCardParameterSpec> Parameters => CardParameters;
+
+        public override bool TryValidate(
+            int actingPawnSlot,
+            ActionCardParameters parameters,
+            IReadOnlyList<CardPlayerState> players,
+            out string error)
+        {
+            if (!base.TryValidate(actingPawnSlot, parameters, players, out error))
+            {
+                return false;
+            }
+
+            if (TryFindPlayer(players, actingPawnSlot, out CardPlayerState actor) && actor.IsInJail)
+            {
+                error = "You cannot swap places while in Jail.";
+                return false;
+            }
+
+            return true;
+        }
 
         public override void Play(ActionCardPlayContext context)
         {

@@ -8,7 +8,7 @@ namespace EconomyGame.Cards.Definitions
 
         private static readonly ActionCardParameterSpec[] CardParameters =
         {
-            ActionCardParameterSpec.PlayerTarget("Target player")
+            ActionCardParameterSpec.PlayerTarget("Target player", allowJailed: false)
         };
 
         public SprinterActionCard(int quantity)

@@ -466,7 +466,8 @@ namespace EconomyGame.Multiplayer.Gameplay
                     state.PawnSlot,
                     state.PlayerId.ToString(),
                     state.DisplayName.ToString(),
-                    state.Balance));
+                    state.Balance,
+                    GetParticipantJailTurnsRemaining(state.PawnSlot) > 0));
             }
 
             return players;

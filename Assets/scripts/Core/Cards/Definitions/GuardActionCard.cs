@@ -22,6 +22,7 @@ namespace EconomyGame.Cards.Definitions
         public override bool TryReact(ActionCardReactionContext context)
         {
             if (!context.TargetsReactingPlayer ||
+                !context.IncomingCard.IsHarmfulToTarget ||
                 context.ActingPlayer.PawnSlot == context.ReactingPlayer.PawnSlot)
             {
                 return false;

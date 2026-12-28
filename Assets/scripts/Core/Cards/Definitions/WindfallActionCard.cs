@@ -24,6 +24,8 @@ namespace EconomyGame.Cards.Definitions
 
         public override IReadOnlyList<ActionCardParameterSpec> Parameters => CardParameters;
 
+        public override bool IsHarmfulToTarget => false;
+
         public override void Play(ActionCardPlayContext context)
         {
             if (!context.TryGetTarget(out CardPlayerState target))
