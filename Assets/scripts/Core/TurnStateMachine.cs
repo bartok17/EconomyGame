@@ -142,7 +142,7 @@ namespace EconomyGame.Multiplayer.Gameplay
 
             if (nextParticipant == null)
             {
-                nextParticipant = GetFirstActiveParticipant();
+                nextParticipant = GetNextActiveParticipant(currentListIndex);
             }
 
             if (nextParticipant == null)
@@ -219,6 +219,21 @@ namespace EconomyGame.Multiplayer.Gameplay
                 if (!participants[i].IsEliminated)
                 {
                     return participants[i];
+                }
+            }
+
+            return null;
+        }
+
+        private TurnParticipant GetNextActiveParticipant(int currentListIndex)
+        {
+            for (int step = 1; step <= participants.Count; step++)
+            {
+                TurnParticipant candidate = participants[(currentListIndex + step) % participants.Count];
+
+                if (!candidate.IsEliminated)
+                {
+                    return candidate;
                 }
             }
 

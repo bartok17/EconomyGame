@@ -1690,7 +1690,7 @@ namespace EconomyGame.Multiplayer.Gameplay
 
         // Shared by dice moves (which change the turn phase) and card-driven moves
         // (which leave the turn where it was).
-                private IEnumerator ResolveLandingEffectsRoutine(
+        private IEnumerator ResolveLandingEffectsRoutine(
             PlayerPawnNetworkSync activePawn,
             int targetSpaceIndex,
             bool passedStart,
@@ -1698,14 +1698,21 @@ namespace EconomyGame.Multiplayer.Gameplay
         {
             yield return new WaitForSeconds(pawnMoveDuration);
 
-            if (activePawn != null && !activePawn.NetworkObject.IsOwner)
+            bool leftWhileMoving = activePawn == null || IsParticipantEliminated(activePawn.PawnSlot);
+
+            if (leftWhileMoving)
+            {
+                yield break;
+            }
+
+            if (!activePawn.NetworkObject.IsOwner)
             {
                 activePawn.ForceSpaceIndex(targetSpaceIndex);
             }
 
             // Landing signal for local systems (e.g. camera focus). Clients get
             // the equivalent notification from HandlePhaseChanged below.
-            PawnMoved?.Invoke(activePawn != null ? activePawn.Pawn : null, targetSpaceIndex);
+            PawnMoved?.Invoke(activePawn.Pawn, targetSpaceIndex);
 
             if (changeTurnPhase)
             {
@@ -1717,7 +1724,10 @@ namespace EconomyGame.Multiplayer.Gameplay
             BoardLandingResult result = boardRuleResolver.Resolve(boardState, targetSpaceIndex, activePawn.PlayerId);
             boardManager.GetSpace(targetSpaceIndex).OnPlayerLanded(result);
             
-            if (IsServer && result != null)
+            bool isTurnOwner = activePawn.PawnSlot == CurrentTurnIndex;
+            bool updatesCurrentTile = isTurnOwner || !HasPendingPurchase;
+
+            if (IsServer && result != null && updatesCurrentTile)
             {
                 _turnResolution.SetLastResolvedSpaceIndex(result.SpaceIndex);
             }
@@ -1726,9 +1736,19 @@ namespace EconomyGame.Multiplayer.Gameplay
             ResolvePassStartActionCard(activePawn, passedStart);
             
             bool sentToJail = _turnResolution.ResolveGoToJail(activePawn, result, boardManager,
-                (slot, index, duration) => MovePawnClientRpc(slot, index, duration));
+                (slot, index, duration) => MovePawnClientRpc(slot, index, duration), out int jailIndex);
             if (sentToJail)
             {
+                if (isTurnOwner)
+                {
+                    pendingPurchaseSpaceIndexNet.Value = -1;
+                }
+
+                if (updatesCurrentTile)
+                {
+                    _turnResolution.SetLastResolvedSpaceIndex(jailIndex);
+                }
+
                 if (IsServer && activePawn != null)
                 {
                     ApplyJailPenaltyOnServer(activePawn.PawnSlot, activePawn.DisplayName, endPreRollWindow: !changeTurnPhase);
@@ -1738,7 +1758,8 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
             else
             {
-                _turnResolution.ResolveTaxPayment(activePawn, result, ResolveTaxAmountOnServer(activePawn, result));
+                int taxAmount = ResolveTaxAmountOnServer(activePawn, result, out string taxDiscountSource);
+                _turnResolution.ResolveTaxPayment(activePawn, result, taxAmount, taxDiscountSource);
 
                 BoardSpaceView rentSpace = boardManager != null && result != null
                     ? boardManager.GetSpace(result.SpaceIndex)
@@ -1759,7 +1780,11 @@ namespace EconomyGame.Multiplayer.Gameplay
                 _turnResolution.ResolveSpecialSpaceMessage(result);
                 ResolveActionCardLanding(activePawn, result);
                 ResolveEventCardLanding(activePawn, result);
-                _turnResolution.UpdatePendingPurchase(result, boardManager);
+
+                if (activePawn.PawnSlot == CurrentTurnIndex)
+                {
+                    _turnResolution.UpdatePendingPurchase(result, boardManager);
+                }
             }
 
             yield return new WaitForSeconds(resolveDelay);
@@ -1796,8 +1821,13 @@ namespace EconomyGame.Multiplayer.Gameplay
             }
         }
 
-        private int ResolveTaxAmountOnServer(PlayerPawnNetworkSync pawn, BoardLandingResult result)
+        private int ResolveTaxAmountOnServer(
+            PlayerPawnNetworkSync pawn,
+            BoardLandingResult result,
+            out string discountSource)
         {
+            discountSource = string.Empty;
+
             if (result == null)
             {
                 return 0;
@@ -1824,7 +1854,7 @@ namespace EconomyGame.Multiplayer.Gameplay
                 return result.Price;
             }
 
-            _turnResolution.SetEconomyMessage($"{ResolvePawnName(pawn)}'s {used.DisplayName} halved the tax to {discounted}.");
+            discountSource = used.DisplayName;
             return discounted;
         }
 
@@ -1857,8 +1887,10 @@ namespace EconomyGame.Multiplayer.Gameplay
             _turnResolution.SetEconomyMessage(
                 $"{playerName} was sent to Jail for {turns} {(turns == 1 ? "turn" : "turns")}.");
 
+            bool canStillRoll = CurrentPhase == TurnPhase.AwaitingRoll || turnStateMachine.State.ExtraRollPending;
+
             // Prevent rolling after a pre-roll card or debug land sends the active player to GoToJail.
-            if (endPreRollWindow && CurrentTurnIndex == pawnSlot && CurrentPhase == TurnPhase.AwaitingRoll)
+            if (endPreRollWindow && CurrentTurnIndex == pawnSlot && canStillRoll)
             {
                 turnStateMachine.BeginWaitingForEndTurn();
                 SetServerState(turnStateMachine.State);

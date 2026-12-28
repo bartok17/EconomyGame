@@ -87,17 +87,17 @@ namespace EconomyGame.Multiplayer.Gameplay
             PlayerPawnNetworkSync pawn,
             BoardLandingResult result,
             BoardManager boardManager,
-            Action<int, int, float> movePawnRpc)
+            Action<int, int, float> movePawnRpc,
+            out int jailIndex)
         {
+            jailIndex = -1;
+
             if (pawn == null || result == null || result.SpaceType != BoardSpaceType.GoToJail)
             {
                 return false;
             }
 
-            int jailIndex = FindFirstSpaceIndexByType(boardManager, BoardSpaceType.Jail, _jailSpaceIndex);
-
-            _pendingPurchaseSpaceIndexNet.Value = -1;
-            _lastResolvedSpaceIndexNet.Value = jailIndex;
+            jailIndex = FindFirstSpaceIndexByType(boardManager, BoardSpaceType.Jail, _jailSpaceIndex);
 
             movePawnRpc?.Invoke(pawn.PawnSlot, jailIndex, _pawnMoveDuration);
 
@@ -107,7 +107,11 @@ namespace EconomyGame.Multiplayer.Gameplay
             return true;
         }
 
-        public void ResolveTaxPayment(PlayerPawnNetworkSync pawn, BoardLandingResult result, int amountOverride = -1)
+        public void ResolveTaxPayment(
+            PlayerPawnNetworkSync pawn,
+            BoardLandingResult result,
+            int amountOverride = -1,
+            string discountSource = "")
         {
             if (pawn == null || result == null || result.SpaceType != BoardSpaceType.Tax)
             {
@@ -127,7 +131,8 @@ namespace EconomyGame.Multiplayer.Gameplay
             // triggers the same forced-sale / bankruptcy flow as rent.
             _onPaymentDue?.Invoke(pawn.PawnSlot, -1, amount, $"Tax on {result.DisplayName}");
 
-            SetEconomyMessage($"{state.DisplayName} owes {amount} tax on {result.DisplayName}.");
+            string discount = string.IsNullOrEmpty(discountSource) ? string.Empty : $" ({discountSource}: was {result.Price})";
+            SetEconomyMessage($"{state.DisplayName} owes {amount} tax on {result.DisplayName}{discount}.");
             Debug.Log($"[Economy] {state.DisplayName} owes {amount} tax on {result.DisplayName}.");
         }
 

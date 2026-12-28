@@ -670,7 +670,7 @@ namespace EconomyGame.Multiplayer.Gameplay
                 }
 
                 bool isActivePlayer = !string.IsNullOrEmpty(session.ActivePlayerName) &&
-                                      session.ActivePlayerName == displayName;
+                                      state.PawnSlot == session.CurrentTurnIndex;
 
                 ParticipantSessionStatus status = session.GetParticipantStatus(state.PawnSlot);
                 int jailTurns = session.GetParticipantJailTurnsRemaining(state.PawnSlot);
