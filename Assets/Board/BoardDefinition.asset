@@ -15,482 +15,482 @@ MonoBehaviour:
   template: {fileID: 11400000, guid: 20ad0a7b4a1be4c12909dafb77f0a50d, type: 2}
   spaces:
   - index: 0
-    displayName: Start
+    displayName: 'Przelew stypendium'
     type: 0
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Odbierz 200 PLN stypendium. Zastrzyk gotówki przyda się, zanim opłacisz zaległości.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 1
-    displayName: Property
+    displayName: 'Całodobowy kebab studencki'
     type: 1
     price: 60
     baseRent: 2
     houseCost: 50
     colorGroup: 1
     iconKey: 
-    description: 
+    description: 'Czynny o trzeciej w nocy, gdy reszta miasta śpi. Sos mieszany to standard.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 2
-    displayName: EventCard
+    displayName: 'Ogłoszenia na klatce'
     type: 3
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Kartka o promocji w dyskoncie i druga o kontroli liczników. Którą przeczytasz pierwszą?'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 3
-    displayName: Property
+    displayName: 'Osiedlowy dyskont spożywczy'
     type: 1
     price: 60
     baseRent: 4
     houseCost: 50
     colorGroup: 1
     iconKey: 
-    description: 
+    description: 'Zupki i mrożona pizza zawsze w promocji, a przeceniony chleb znika zwykle przed wieczorem.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 4
-    displayName: Tax
+    displayName: 'Płatny parking'
     type: 4
     price: 200
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Postój kosztuje tyle, co obiad w luksusowej restauracji. Nie możesz z niego wyjechać po zobaczeniu ceny.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 5
-    displayName: ActionCard
+    displayName: 'Automat z kawą'
     type: 2
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Kawa z automatu bywa przypalona, ale przed porannym wykładem nikt nie narzeka.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 6
-    displayName: Property
+    displayName: 'Pralnia w akademiku'
     type: 1
     price: 100
     baseRent: 6
     houseCost: 50
     colorGroup: 2
     iconKey: 
-    description: 
+    description: 'O wolny bęben trzeba tu walczyć, a zostawiony bez opieki proszek znika szybciej niż wysycha pranie.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 7
-    displayName: ActionCard
+    displayName: 'Świetlica w akademiku'
     type: 2
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Stara sofa, telewizor bez pilota i plany, które i tak się pozmieniają.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 8
-    displayName: Property
+    displayName: 'Wspólna kuchnia w segmencie'
     type: 1
     price: 100
     baseRent: 6
     houseCost: 50
     colorGroup: 2
     iconKey: 
-    description: 
+    description: 'Z czterech palników działa półtora. Zapach przypalonej patelni już tu został.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 9
-    displayName: Property
+    displayName: 'Pokój trzyosobowy w DS'
     type: 1
     price: 120
     baseRent: 8
     houseCost: 50
     colorGroup: 2
     iconKey: 
-    description: 
+    description: 'Piętrowe łóżka pamiętają jeszcze poprzednią epokę, a współlokator puszcza wykłady bez słuchawek.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 10
-    displayName: Jail
+    displayName: 'Zawieszenie w prawach studenta'
     type: 6
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Możesz odsiedzieć karę albo wpłacić magiczne 100 PLN i wrócić na zajęcia od razu.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 11
-    displayName: Property
+    displayName: 'Ekspresowe ksero studenckie'
     type: 1
     price: 140
     baseRent: 10
     houseCost: 100
     colorGroup: 3
     iconKey: 
-    description: 
+    description: 'Konspekt na trzy minuty przed wejściem na salę drukuje się tu od ręki: A5, dwustronnie, czcionka 4 pkt.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 12
-    displayName: EventCard
+    displayName: 'Słup ogłoszeniowy'
     type: 3
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Na jednej kartce: korepetycje, wynajem pokoju i ogłoszenie o zagubionym indeksie.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 13
-    displayName: Property
+    displayName: 'Ławka pod głównym gmachem'
     type: 1
     price: 140
     baseRent: 10
     houseCost: 100
     colorGroup: 3
     iconKey: 
-    description: 
+    description: 'Tu wymienia się przecieki z kolokwiów i najświeższe plotki z dziekanatu.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 14
-    displayName: Property
+    displayName: 'Bar mleczny „Obiady Domowe”'
     type: 1
     price: 160
     baseRent: 12
     houseCost: 100
     colorGroup: 3
     iconKey: 
-    description: 
+    description: 'Zestaw dnia z kompotem smakuje jak u babci, a kotlet ma grubość płyty chodnikowej.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 15
-    displayName: EventCard
+    displayName: 'Radiowęzeł'
     type: 3
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Komunikat z głośnika słychać w całym kampusie: dziś zmiana planu zajęć.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 16
-    displayName: Property
+    displayName: 'Klub studencki na kampusie'
     type: 1
     price: 200
     baseRent: 25
     houseCost: 0
     colorGroup: 4
     iconKey: 
-    description: 
+    description: 'W czwartki lepiący się parkiet i napoje w plastikowych kubkach. Rano nikt nie pamięta drogi powrotnej do akademika.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 17
-    displayName: EventCard
+    displayName: 'Impreza u sąsiadów'
     type: 3
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Muzyka trzęsie ścianami do trzeciej nad ranem. Rano i tak trzeba wstać na ósmą.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 18
-    displayName: Property
+    displayName: 'Polanka grillowa na miasteczku'
     type: 1
     price: 200
     baseRent: 25
     houseCost: 0
     colorGroup: 4
     iconKey: 
-    description: 
+    description: 'Zapach brykietu przez cały weekend. Ogień próbuje się rozpalić starymi notatkami z wykładów.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 19
-    displayName: Property
+    displayName: 'Korytarz DS w noc czwartkową'
     type: 1
     price: 200
     baseRent: 25
     houseCost: 0
     colorGroup: 4
     iconKey: 
-    description: 
+    description: 'Granica między pokojami jest tu umowna, a cisza nocna istnieje głównie w regulaminie.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 20
-    displayName: Parking
+    displayName: 'Darmowy parking'
     type: 5
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Nigdy nie ma miejsc, ale zawsze możesz spróbować.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 21
-    displayName: Property
+    displayName: 'Czytelnia główna'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 5
     iconKey: 
-    description: 
+    description: 'Obowiązuje tu cisza, więc otwarcie puszki z napojem brzmi jak wybuch. Poza tym to ulubione miejsce drzemek nad skryptami.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 22
-    displayName: ActionCard
+    displayName: 'Wypożyczalnia podręczników'
     type: 2
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Podręcznik do oddania za miesiąc. Przez ten czas zdąży się przydać wiele razy.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 23
-    displayName: Property
+    displayName: 'Uczelniana pracownia komputerowa'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 5
     iconKey: 
-    description: 
+    description: 'Myszki kulkowe i kompilatory pamiętające poprzednią dekadę. O wolne gniazdko 230 V toczy się tu prawdziwa wojna.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 24
-    displayName: Property
+    displayName: 'Wielka aula'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 5
     iconKey: 
-    description: 
+    description: 'Trzysta ponumerowanych miejsc. W dniu kolokwium kończą się nawet te na schodach.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 25
-    displayName: ActionCard
+    displayName: 'Punkt informacyjny'
     type: 2
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Mapa kampusu, plan zajęć i pani, która wie wszystko.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 26
-    displayName: Property
+    displayName: 'Katedra algorytmów i oprogramowania'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 6
     iconKey: 
-    description: 
+    description: 'Kodowanie do świtu i puste puszki po napojach w każdej sali. Błędy wskaźników pamięci to tu codzienność.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 27
-    displayName: Property
+    displayName: 'Laboratorium fizyki doświadczalnej'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 6
     iconKey: 
-    description: 
+    description: 'Gdy wyniki pomiarów rozmijają się z teorią, zawsze można naciągnąć niepewność pomiarową.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 28
-    displayName: EventCard
+    displayName: 'Wyniki egzaminu'
     type: 3
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Wyniki właśnie pojawiły się w systemie. Jedni odetchną, inni będą szukać terminu poprawki.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 29
-    displayName: Property
+    displayName: 'Instytut matematyki teoretycznej'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 6
     iconKey: 
-    description: 
+    description: 'Litery greckie dawno wyparły tu tradycyjne cyfry. Macierz osobliwa to dopiero rozgrzewka.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 30
-    displayName: Go To Jail
+    displayName: 'Przypał'
     type: 7
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Coś poszło nie tak. Trafiasz prosto na zawieszenie w prawach studenta.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 31
-    displayName: Property
+    displayName: 'Wydział prawa i administracji'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 7
     iconKey: 
-    description: 
+    description: 'Grube tomy prawa rzymskiego i garnitury na ćwiczeniach. O każdym paragrafie można tu dyskutować godzinami.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 32
-    displayName: Property
+    displayName: 'Centrum nowych technologii'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 7
     iconKey: 
-    description: 
+    description: 'Przeszklone laboratoria i kawa specialty z ekspresu. Na sprzęt i badania są tu dotacje.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 33
-    displayName: EventCard
+    displayName: 'Wiadomość z dziekanatu'
     type: 3
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Krótki mail, który potrafi wywrócić cały dzień do góry nogami.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 34
-    displayName: Property
+    displayName: 'Kolegium nauk medycznych'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 7
     iconKey: 
-    description: 
+    description: 'Tysiące stron atlasu anatomii i zero wolnych weekendów. Życie na samej kofeinie nikogo tu nie dziwi.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 35
-    displayName: ActionCard
+    displayName: 'Kiosk z energetykami'
     type: 2
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Puszka przed wieczorną nauką potrafi zdziałać cuda. Przynajmniej do północy.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 36
-    displayName: ActionCard
+    displayName: 'Biuro karier'
     type: 2
     price: 0
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Stos ulotek o stażach i praktykach. Jedna z nich może okazać się strzałem w dziesiątkę, a druga legalnym niewolnictwem.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 37
-    displayName: Property
+    displayName: 'Siedziba samorządu studenckiego'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 8
     iconKey: 
-    description: 
+    description: 'Wejściówki na imprezy wydaje się tu od ręki, a leżaki plażowe czekają na lato w magazynku. Stąd też najbliżej do władz uczelni.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 38
-    displayName: Tax
+    displayName: 'Warunek'
     type: 4
     price: 100
     baseRent: 0
     houseCost: 0
     colorGroup: 0
     iconKey: 
-    description: 
+    description: 'Powtórka przedmiotu kosztuje 100 PLN.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
   - index: 39
-    displayName: Property
+    displayName: 'Gabinet władz uczelni'
     type: 1
     price: 200
     baseRent: 15
     houseCost: 100
     colorGroup: 8
     iconKey: 
-    description: 
+    description: 'Dębowe biurko i atmosfera powagi. Wszystkie decyzje o dniach rektorskich zapadają właśnie tu.'
     accentOverride: {r: 1, g: 1, b: 1, a: 1}
     useAccentOverride: 0
     prefabOverride: {fileID: 0}
